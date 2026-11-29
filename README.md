@@ -119,7 +119,7 @@ recognizer = FasterWhisperBackend("models/telugu-asr-micro")
 print(recognizer.transcribe(Path("clip.wav")))
 ```
 
-When you publish the wheel, the install line becomes `pip install "telugu-speech[host]"`. The wheel is code only. Each host still places the weight folders themselves.
+When you publish the wheel, the install line becomes `pip install "vaani-x[host]"`. The wheel is code only. Each host still places the weight folders themselves. The Python import stays `telugu_speech`. Start the server with `vaani-api` or `telugu-api`.
 
 ```bash
 pip install build

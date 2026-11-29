@@ -40,3 +40,5 @@ lite/models/telugu-tiny-tts/
 *.mp3
 
 .engineering/reports/
+compare_out/
+build/

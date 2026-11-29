@@ -47,7 +47,7 @@ def test_dashboard_is_served() -> None:
     # Branding is Vaani X since v2.1 Part C - "Telugu Speech Engine" no longer appears.
     assert "Vaani X" in page.text
     assert "Telugu Voice API" in page.text
-    assert "telugu-speech" in page.text
+    assert "vaani-x" in page.text
     assert 'pip install -e ".[host]"' in page.text
     assert "lite/models/hima-tts-nano-te" in page.text
     assert "Run checks" not in page.text
