@@ -100,6 +100,10 @@
     }
     .cards { max-width: 68rem; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; }
     .cards article, .split article { background: white; border: 1px solid var(--line); border-radius: 20px; padding: 1rem 1.1rem; min-width: 0; }
+    .glance { max-width: 68rem; margin: 0 auto 0.5rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.7rem; }
+    .glance div { background: white; border: 1px solid var(--line); border-radius: 16px; padding: 0.8rem 0.9rem; }
+    .glance dt { color: var(--muted); font-size: 0.78rem; }
+    .glance dd { margin: 0.15rem 0 0; font-weight: 650; }
     .cards h3, .split h3 { margin: 0 0 0.35rem; font-size: 1.05rem; }
     .cards p, .split p { margin: 0; color: #433d4c; }
     .split p + p, .split p + pre, .split pre + p, .cards p + p { margin-top: 0.75rem; }
@@ -142,7 +146,7 @@
     @media (max-width: 800px) {
       header, nav { flex-wrap: wrap; }
       h1 { font-size: 2.3rem; }
-      .studio, .split, .cards { grid-template-columns: 1fr; }
+      .studio, .split, .cards, .glance { grid-template-columns: 1fr; }
       .hero { padding-top: 2.4rem; }
     }
   </style>
@@ -158,15 +162,27 @@
     </nav>
   </header>
   <section class="hero" id="top">
-    <p class="eyebrow">Vaani X · Self-hosted Telugu speech · OpenAI-compatible</p>
-    <h1>Telugu voice API in 60 MB, runs on a $5-class VPS</h1>
-    <p class="lede">One API for your services. It speaks Telugu and transcribes WAV files on your own machine — and any OpenAI SDK works against it with only a <code>base_url</code> change. 60 MB is the Piper-class voice size, not a measured Docker size; the shipped Hima pack is about 150 MB on disk. Honest accuracy: WER 0.2899 / CER 0.0811 on 10 clean clips — about 71% of words right, not 100%. Read the project page for what it includes, how much memory it uses, and how to call it.</p>
+    <p class="eyebrow">Open source · Low resource · Telugu only</p>
+    <h1>The self-hosted Telugu voice API</h1>
+    <p class="lede">వాణి X — తెలుగు వాయిస్, మీ సర్వర్‌లోనే, పేయిడ్ APIకి బదులుగా. Host it once and every site calls that server. Or import the Python package and skip HTTP. It is the cheap private slot, not the most accurate Telugu voice.</p>
     <div class="actions">
       <a class="pill dark" href="#voices">Try it</a>
       <a class="pill light" href="#project">Project</a>
     </div>
   </section>
   <main>
+    <h2>At a glance</h2>
+    <p class="section-note">What this repository actually runs. Piper, IndicF5, and a $5 VPS are research ideas, not this install.</p>
+    <dl class="glance">
+      <div><dt>Language</dt><dd>Telugu only</dd></div>
+      <div><dt>What it does</dt><dd>Speaks and transcribes</dd></div>
+      <div><dt>Voices</dt><dd>Srinivas and Sravani</dd></div>
+      <div><dt>Voice engine</dt><dd>Hima ONNX int8, about 150 MB</dd></div>
+      <div><dt>Recognizer</dt><dd>Tiny int8, WER 0.2899 on 10 clean clips</dd></div>
+      <div><dt>Voice check</dt><dd>Relative CER 0.081 on 12 sentences</dd></div>
+      <div><dt>Memory</dt><dd>260–470 MB one voice, 640–720 MB for two</dd></div>
+      <div><dt>API</dt><dd>OpenAI-style /v1/audio/*</dd></div>
+    </dl>
     <section class="stage" id="voices" aria-label="Voice studio">
       <div class="tabs" role="tablist">
         <button type="button" id="tab-tts" role="tab" aria-selected="true" aria-controls="panel-tts">Text to Speech</button>
@@ -180,8 +196,8 @@
               <button type="button" data-voice="telugu_sravani" aria-pressed="false">Sravani · Female</button>
             </div>
             <label class="meta" for="say"><span id="voice-label">Text for Srinivas</span><span id="count">0/2,000</span></label>
-            <textarea id="say">ఏమండీ, సాయంత్రం free గా ఉన్నారా? బయటికి వెళ్ళి coffee తాగుదాం.</textarea>
-            <p class="meta" id="pack-note">Both voices are in the package, in lite/models/hima-tts-nano-te.</p>
+            <textarea id="say">ధన్యవాదాలు. మళ్ళీ మాట్లాడుదాం.</textarea>
+            <p class="meta" id="pack-note">Srinivas and Sravani share one voice pack: lite/models/hima-tts-nano-te. Play on this computer needs no key.</p>
             <div class="playrow">
               <button type="button" class="pill dark" id="speak">Play</button>
               <button type="button" class="pill light" id="sample">Play sample</button>
@@ -231,37 +247,37 @@
       </div>
     </section>
 
-    <h2 id="project">Project</h2>
-    <p class="section-note">This page is the project overview. The same process serves the API and this site.</p>
+    <h2 id="project">Why host it</h2>
+    <p class="section-note">It is cheaper and private. It is not the most accurate Telugu voice. These figures are from this project’s own runs.</p>
     <div class="cards">
       <article>
-        <h3>What it is</h3>
-        <p>A single Python process named <code>telugu-speech</code>. Other apps call it for Telugu text to speech and speech to text. There is no separate cloud account.</p>
+        <h3>Cost</h3>
+        <p>After the computer is on, speech is $0 per minute and $0 per character. A paid Telugu API bills every minute. Sarvam speech-to-text was ₹0.49 per minute in a November 2026 price list. OpenAI whisper-1 was $0.006 per minute. Those prices move. Check the vendor before you quote them.</p>
       </article>
       <article>
-        <h3>Voices and language</h3>
-        <p>Srinivas and Sravani. Language code <code>te</code> only. Style is conversational. Text is limited to 2,000 characters.</p>
+        <h3>One server, many sites</h3>
+        <p>Start <code>telugu-api</code> once. Each website changes only the base URL. An OpenAI SDK works: <code>base_url="http://127.0.0.1:8000/v1"</code>.</p>
       </article>
       <article>
-        <h3>Memory</h3>
-        <p>One request keeps one speech engine, about 260–470 MB. Overlapping calls grow up to 8 engines, then drop back to one. Recognition is one shared model, about 350–540 MB when loaded.</p>
+        <h3>Small machine</h3>
+        <p>CPU only. One voice in memory is about 260–470 MB. Two voices speaking at the same time are about 640–720 MB. The recognizer adds about 350–540 MB. Short lines: about 6–8 new lines per second with 2 engines. Measured 20 Nov 2026 on an Apple M5.</p>
       </article>
       <article>
-        <h3>Who it is for</h3>
-        <p>Your own services sharing one host. Put TLS and a rate limit on a proxy. Set <code>TELUGU_SPEECH_AUTH=required</code> before anyone else can reach the port.</p>
+        <h3>Listening accuracy</h3>
+        <p>WER 0.2899 and CER 0.0811 on 10 clean clips (20 Nov 2026). About 71 of 100 words were exact. That is usable, not Sarvam-level. English words mixed into Telugu were 0 of 53 on a separate set.</p>
+      </article>
+      <article>
+        <h3>Speaking accuracy</h3>
+        <p>On 12 Telugu sentences (28 Nov 2026) this recognizer heard the voice back with relative CER 0.081. A second trained voice on the same test was 0.174, so the shipped Srinivas and Sravani voices were closer to the text. This is not a human score. A few words still come out wrong, including టీ and ఎప్పుడు.</p>
       </article>
       <article>
         <h3>What it does not do</h3>
-        <p>It does not translate. It does not speak other languages. It is not a measured match for Sarvam, and it is not 100% accurate — WER 0.2899 / CER 0.0811 on 10 clean clips (about 71% of words right). Voice naturalness against other services was not scored.</p>
-      </article>
-      <article>
-        <h3>Where the code lives</h3>
-        <p><code>src/telugu_speech</code> is the package. Weights stay in <code>models/telugu-asr-micro</code> and <code>lite/models/hima-tts-nano-te</code>. The full write-up is the repository README.</p>
+        <p>Telugu only. No translation. No other languages. The voice pack licence is <code>other</code>, so read the voice card before a paid product. Code licence is MIT.</p>
       </article>
     </div>
 
     <h2 id="host">Install</h2>
-    <p class="section-note">Clone the repository, then install <code>telugu-speech</code>. Srinivas and Sravani are already in that tree. Everything runs on your computer.</p>
+    <p class="section-note">Clone the GitHub repo to host the API. Install <code>telugu-speech</code> when a Python program should call the voices directly. Weights stay in <code>lite/models/hima-tts-nano-te</code> and <code>models/telugu-asr-micro</code>. They are not inside the wheel.</p>
     <div class="cards">
       <article>
         <h3>1. Clone</h3>
@@ -274,8 +290,8 @@
       </article>
       <article>
         <h3>3. Run</h3>
-        <p>On your own computer, no key is needed.</p>
-        <p><code>TELUGU_SPEECH_AUTH=local_open telugu-api</code></p>
+        <p>Set a key before anyone else can reach the port. On this computer the page can still press Play.</p>
+        <p><code>TELUGU_SPEECH_AUTH=required TELUGU_API_KEYS=replace-me telugu-api</code></p>
         <p>Then open <code>http://127.0.0.1:8000/</code>.</p>
       </article>
     </div>
@@ -314,8 +330,8 @@ print(engine.transcribe(Path("clip.wav")))</pre>
     </div>
   </main>
   <footer>
-    <span>Vaani X 0.2.0. MIT license. Not a Sarvam product. OpenAI-compatible: change only base_url.</span>
-    <span>Voice naturalness was not measured against another service.</span>
+    <span>Vaani X 0.2.0. Code is MIT. Voice weights are a separate licence. Not a Sarvam product.</span>
+    <span>Listening: WER 0.2899 on 10 clean clips. Speaking: relative CER 0.081 on 12 sentences.</span>
   </footer>
   <script>
     const voices = {
