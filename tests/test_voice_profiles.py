@@ -71,15 +71,15 @@ def test_second_voice_pack_releases_the_first() -> None:
     clear_shared_engines()
 
 
-def test_two_requests_get_two_engines() -> None:
+def test_two_requests_get_two_engines(monkeypatch) -> None:
     import threading
 
-    import time
-
+    monkeypatch.setenv("TELUGU_SPEECH_SLOTS", "2")
     clear_shared_engines()
     created = {"n": 0}
     inside = {"n": 0, "peak": 0}
     gate = threading.Lock()
+    both_inside = threading.Barrier(2)
     seen: list[int] = []
 
     def load() -> dict[str, int]:
@@ -93,9 +93,7 @@ def test_two_requests_get_two_engines() -> None:
                 inside["n"] += 1
                 inside["peak"] = max(inside["peak"], inside["n"])
                 seen.append(engine["id"])
-            time.sleep(0.05)
-            with gate:
-                inside["n"] -= 1
+            both_inside.wait(timeout=2)
 
     threads = [threading.Thread(target=work) for _ in range(2)]
     for thread in threads:
