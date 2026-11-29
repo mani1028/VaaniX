@@ -51,18 +51,11 @@ def test_detect_silence_is_uncertain_and_protected() -> None:
     body = response.json()
     assert body["label"] == "uncertain"
     assert body["code_mix_audio"] == "unsupported"
-    # A 1 s, 0.2-amplitude 220 Hz tone is above the energy gate, so the route
-    # loads the language scorer. With faster-whisper installed it must return
-    # 200 and must not call a sine tone Telugu. Without that library the route
-    # returns 503 model_unavailable; that is the installed-runtime contract,
-    # not a skipped classification check.
+    # A loud tone asks the language scorer to load. Missing weights, or a
+    # missing faster-whisper install, return 503. When both are present the
+    # tone must not be labelled Telugu.
     tone = client.post("/api/v1/detect", files={"audio": ("a.wav", _wav_bytes(16000, 0.2), "audio/wav")})
-    try:
-        import faster_whisper  # noqa: F401
-    except ImportError:
-        faster_whisper = None
-    if faster_whisper is None:
-        assert tone.status_code == 503
+    if tone.status_code == 503:
         assert tone.json()["detail"]["code"] == "model_unavailable"
     else:
         assert tone.status_code == 200

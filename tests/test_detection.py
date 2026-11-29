@@ -114,8 +114,11 @@ def test_indicconformer_without_nemo_is_not_measured(tmp_path: Path) -> None:
 
 
 def test_train_rejects_fleurs_overlap_and_still_refuses(tmp_path: Path) -> None:
+    row = json.dumps({"utt_id": "fleurs-1", "audio": "a.wav"}) + "\n"
+    held = tmp_path / "eval.jsonl"
+    held.write_text(row, encoding="utf-8")
     leaked = tmp_path / "train.jsonl"
-    leaked.write_text(Path("data/manifests/eval.jsonl").read_text(encoding="utf-8"), encoding="utf-8")
+    leaked.write_text(row, encoding="utf-8")
     config = tmp_path / "finetune.yaml"
     config.write_text(
         "\n".join(
@@ -126,7 +129,7 @@ def test_train_rejects_fleurs_overlap_and_still_refuses(tmp_path: Path) -> None:
                 "speaker_independent: true",
                 "datasets: [kathbath_te]",
                 "held_out: [fleurs_te]",
-                "held_out_manifest: data/manifests/eval.jsonl",
+                f'held_out_manifest: "{held}"',
                 f'train_manifest: "{leaked}"',
                 "",
             ]
