@@ -105,6 +105,15 @@ def _v1_routes_present() -> bool:
     return any(getattr(route, "path", None) == "/v1/audio/voices" for route in app.routes)
 
 
+def test_lfs_pointer_is_not_a_voice_file(tmp_path: Path) -> None:
+    from telugu_speech.tts.voices import _is_lfs_pointer, _usable_weight
+
+    pointer = tmp_path / "tokenizer.model"
+    pointer.write_text("version https://git-lfs.github.com/spec/v1\noid sha256:abc\nsize 10\n", encoding="utf-8")
+    assert _is_lfs_pointer(pointer) is True
+    assert _usable_weight(pointer) is False
+
+
 def test_v1_voices_lists_both_shipped_voices(tmp_path: Path) -> None:
     if not _v1_routes_present():
         pytest.skip("openai compat router not wired yet (Part 2)")

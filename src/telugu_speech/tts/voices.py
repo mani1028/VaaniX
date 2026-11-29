@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import urllib.request
 from pathlib import Path
 
 from telugu_speech.asr.infer import ModelUnavailable
@@ -79,11 +80,11 @@ def pack_dir(root: Path | None = None) -> Path:
     if root is not None:
         return root / PACK
     local = Path(".") / PACK
-    marker = Path("onnx") / "voices" / "step_int8.onnx"
-    if (local / marker).is_file():
+    marker = _WEIGHT_MARKER
+    if _usable_weight(local / marker):
         return local
     bundled = _bundled_pack()
-    if (bundled / marker).is_file():
+    if _usable_weight(bundled / marker):
         return bundled
     return local
 
@@ -100,9 +101,87 @@ def sample_dir(root: Path | None = None) -> Path:
     return local
 
 
+_WEIGHT_MARKER = Path("onnx") / "voices" / "step_int8.onnx"
+_HF_PACK = "https://huggingface.co/Prahaladha/hima-tts-nano-te-ONNX/resolve/main/"
+_WEIGHT_FILES = (
+    "config.yaml",
+    "prefix.safetensors",
+    "tokenizer.model",
+    "requirements.txt",
+    "hima_onnx/__init__.py",
+    "text/indic_languages.py",
+    "text/normalize.py",
+    "voices/voices.json",
+    "voices/voices.safetensors",
+    "onnx/decoder_int8.onnx",
+    "onnx/voices/frame_int8.onnx",
+    "onnx/voices/step_int8.onnx",
+)
+
+
+def _is_lfs_pointer(path: Path) -> bool:
+    if not path.is_file() or path.stat().st_size > 1024:
+        return False
+    try:
+        head = path.read_bytes()[:80]
+    except OSError:
+        return False
+    return head.startswith(b"version https://git-lfs.github.com/spec/v1")
+
+
+def _usable_weight(path: Path) -> bool:
+    return path.is_file() and path.stat().st_size > 0 and not _is_lfs_pointer(path)
+
+
+def _voice_cache() -> Path:
+    override = os.environ.get("VAANIX_VOICE_DIR", "").strip()
+    if override:
+        return Path(override)
+    return Path.home() / ".cache" / "vaanix" / "hima-tts-nano-te"
+
+
+def ensure_voice_weights() -> Path:
+    """Return a folder of real Hima files.
+
+    A checkout or wheel that still contains Git LFS pointers is not usable.
+    The real files are downloaded once into the user cache.
+    """
+    cached = _voice_cache()
+    marker = cached / _WEIGHT_MARKER
+    if _usable_weight(marker):
+        return cached
+    if os.environ.get("VAANIX_NO_VOICE_DOWNLOAD", "").strip() in {"1", "true", "yes"}:
+        raise ModelUnavailable("Voice files are Git LFS pointers and automatic download is off.")
+    cached.mkdir(parents=True, exist_ok=True)
+    for name in _WEIGHT_FILES:
+        dest = cached / name
+        if _usable_weight(dest):
+            continue
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        url = _HF_PACK + name
+        tmp = dest.with_suffix(dest.suffix + ".part")
+        log.info("downloading voice file %s", name)
+        request = urllib.request.Request(url, headers={"User-Agent": "vaanix"})
+        try:
+            with urllib.request.urlopen(request, timeout=120) as response, tmp.open("wb") as handle:
+                while True:
+                    block = response.read(1024 * 1024)
+                    if not block:
+                        break
+                    handle.write(block)
+        except OSError as exc:
+            tmp.unlink(missing_ok=True)
+            raise ModelUnavailable(f"Could not download voice file {name}.") from exc
+        tmp.replace(dest)
+    if not _usable_weight(marker):
+        raise ModelUnavailable("Voice download finished but the speech graph is still missing.")
+    return cached
+
+
 def pack_ready(root: Path | None = None) -> bool:
     path = pack_dir(root)
-    return (path / "onnx" / "voices" / "step_int8.onnx").is_file() and (path / "voices" / "voices.json").is_file()
+    marker = path / _WEIGHT_MARKER
+    return _usable_weight(marker) and (path / "voices" / "voices.json").is_file() and not _is_lfs_pointer(path / "voices" / "voices.json")
 
 
 SUPPORTED_STYLES = frozenset({"conversational"})
@@ -437,7 +516,12 @@ def backend_for_voice(voice: str, root: Path | None = None):
     spec = VOICES.get(voice)
     if spec is None:
         return None
-    return HimaTeluguBackend(str(pack_dir(root)), spec["speaker"], int(spec["seed"]))
+    folder = pack_dir(root)
+    if not _usable_weight(folder / _WEIGHT_MARKER):
+        if root is not None:
+            return None
+        folder = ensure_voice_weights()
+    return HimaTeluguBackend(str(folder), spec["speaker"], int(spec["seed"]))
 
 
 def default_voice() -> str:
