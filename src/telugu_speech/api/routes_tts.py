@@ -18,10 +18,10 @@ from telugu_speech.api.uploads import read_wav_upload
 from telugu_speech.asr.infer import ModelUnavailable
 from telugu_speech.text.normalization import contains_telugu, prepare_tts_text
 from telugu_speech.tts.voices import (
-    SAMPLE_DIR,
     SUPPORTED_STYLES,
     is_known_voice,
     list_installed_voices,
+    sample_dir,
     sample_names,
 )
 
@@ -255,8 +255,9 @@ def voice_sample(name: str) -> FileResponse:
     safe = Path(name).name
     if safe != name or safe not in sample_names():
         raise HTTPException(status_code=404, detail={"code": "unknown_sample", "message": "Sample was not found."})
-    path = (SAMPLE_DIR / safe).resolve()
-    if path.parent != SAMPLE_DIR.resolve() or not path.is_file():
+    root = sample_dir()
+    path = (root / safe).resolve()
+    if path.parent != root.resolve() or not path.is_file():
         raise HTTPException(status_code=404, detail={"code": "unknown_sample", "message": "Sample was not found."})
     return FileResponse(path, media_type="audio/wav", filename=safe, content_disposition_type="inline")
 

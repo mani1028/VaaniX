@@ -417,6 +417,8 @@ def effective_config(
 
 @app.get("/api/v1/models", response_model=list[ModelInfo])
 def models() -> list[ModelInfo]:
+    from telugu_speech.tts.voices import pack_ready
+
     stt_path = Path("models/telugu-asr-micro")
     tts_path = Path("models/telugu-tts-micro")
     stt_bytes = _model_bytes(stt_path)
@@ -435,7 +437,7 @@ def models() -> list[ModelInfo]:
         ModelInfo(
             id="lite/models/hima-tts-nano-te",
             task="tts",
-            available=(Path("lite/models/hima-tts-nano-te/onnx/voices/step_int8.onnx")).is_file(),
+            available=pack_ready(),
             note="Low-memory Telugu TTS. Trained voices telugu_srinivas and telugu_sravani. License: other.",
         ),
         ModelInfo(
@@ -458,6 +460,14 @@ def models() -> list[ModelInfo]:
 
 
 DASHBOARD = Path(__file__).resolve().parents[3] / "index.html"
+
+from telugu_speech.tts.voices import sample_dir
+
+_samples = sample_dir()
+if _samples.is_dir():
+    from fastapi.staticfiles import StaticFiles
+
+    app.mount("/lite/voices/samples", StaticFiles(directory=_samples), name="voice-samples")
 
 
 @app.get("/", include_in_schema=False)

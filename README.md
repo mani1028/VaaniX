@@ -34,8 +34,7 @@ Weights are not in the git tree. Put them next to the process, or the matching r
 | `lite/models/hima-tts-nano-te` | Text to speech. Srinivas and Sravani. |
 
 ```bash
-export TELUGU_SPEECH_AUTH=required
-export TELUGU_API_KEYS='replace-me'
+export TELUGU_SPEECH_AUTH=local_open
 export TELUGU_HOST=127.0.0.1
 export TELUGU_PORT=8000
 export BHASHA_ENABLE_PLATFORM=0
@@ -62,7 +61,7 @@ Only the base URL changes. The key is the one you set in `TELUGU_API_KEYS`.
 ```python
 from openai import OpenAI
 
-client = OpenAI(base_url="http://127.0.0.1:8000/v1", api_key="replace-me")
+client = OpenAI(base_url="http://127.0.0.1:8000/v1", api_key="local")
 
 with client.audio.speech.with_streaming_response.create(
     model="vaani-tts-hima",
@@ -119,7 +118,7 @@ recognizer = FasterWhisperBackend("models/telugu-asr-micro")
 print(recognizer.transcribe(Path("clip.wav")))
 ```
 
-When you publish the wheel, the install line becomes `pip install "vaani-x[host]"`. The wheel is code only. Each host still places the weight folders themselves. The Python import stays `telugu_speech`. Start the server with `vaani-api` or `telugu-api`.
+When you publish the wheel, the install line becomes `pip install "vaani-x[host]"`. The Hima voices (Srinivas and Sravani, about 156 MB, licence `other`) are inside that wheel. The recognizer weights are not. The Python import stays `telugu_speech`. Start the server with `vaani-api` or `telugu-api`.
 
 ```bash
 pip install build
@@ -130,8 +129,8 @@ python -m build
 
 | Id | API name | What you hear |
 | --- | --- | --- |
-| `telugu_srinivas` | `srinivas` | Male. Default. |
-| `telugu_sravani` | `sravani` | Female. |
+| `telugu_srinivas` | `srinivas` | Male. Default. [sample](lite/voices/samples/srinivas.wav) |
+| `telugu_sravani` | `sravani` | Female. [sample](lite/voices/samples/sravani.wav) |
 
 Both voices share `lite/models/hima-tts-nano-te`. Fetch that pack when the folder is missing:
 
@@ -159,7 +158,7 @@ Set `TELUGU_SPEECH_SLOTS=1` on a 1 GB machine.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `TELUGU_SPEECH_AUTH` | `required` | `local_open` skips the key. Use that only on your own machine. |
+| `TELUGU_SPEECH_AUTH` | `local_open` | No key. Set `required` and `TELUGU_API_KEYS` only if other computers can reach the port. |
 | `TELUGU_API_KEYS` | empty | Comma-separated bearer keys. |
 | `TELUGU_HOST` | `127.0.0.1` | Bind address. |
 | `TELUGU_PORT` | `8000` | Port. |

@@ -197,7 +197,9 @@
             </div>
             <label class="meta" for="say"><span id="voice-label">Text for Srinivas</span><span id="count">0/2,000</span></label>
             <textarea id="say">ధన్యవాదాలు. మళ్ళీ మాట్లాడుదాం.</textarea>
-            <p class="meta" id="pack-note">Srinivas and Sravani share one voice pack: lite/models/hima-tts-nano-te. Play on this computer needs no key.</p>
+            <p class="meta" id="pack-note">Srinivas and Sravani share one voice pack: lite/models/hima-tts-nano-te. Play on this computer needs no key. Saved samples play on GitHub too.</p>
+            <audio id="sample-srinivas" controls src="lite/voices/samples/srinivas.wav" preload="none"></audio>
+            <audio id="sample-sravani" controls src="lite/voices/samples/sravani.wav" preload="none" hidden></audio>
             <div class="playrow">
               <button type="button" class="pill dark" id="speak">Play</button>
               <button type="button" class="pill light" id="sample">Play sample</button>
@@ -277,7 +279,7 @@
     </div>
 
     <h2 id="host">Install</h2>
-    <p class="section-note">Clone the GitHub repo to host the API. Install <code>vaani-x</code> when a Python program should call the voices directly. Weights stay in <code>lite/models/hima-tts-nano-te</code> and <code>models/telugu-asr-micro</code>. They are not inside the wheel.</p>
+    <p class="section-note">Clone the GitHub repo to host the API. Install <code>vaani-x</code> when a Python program should call the voices directly. Srinivas and Sravani ship inside that package. The recognizer in <code>models/telugu-asr-micro</code> does not.</p>
     <div class="cards">
       <article>
         <h3>1. Clone</h3>
@@ -291,8 +293,8 @@
       </article>
       <article>
         <h3>3. Run</h3>
-        <p>Set a key before anyone else can reach the port. On this computer the page can still press Play.</p>
-        <p><code>TELUGU_SPEECH_AUTH=required TELUGU_API_KEYS=replace-me telugu-api</code></p>
+        <p>No key. The server listens on this computer.</p>
+        <p><code>telugu-api</code></p>
         <p>Then open <code>http://127.0.0.1:8000/</code>.</p>
       </article>
     </div>
@@ -310,7 +312,7 @@
         <p><strong>Make it listen.</strong> Send a normal WAV file. The reply field <code>text</code> is the transcript. Place the recognizer in <code>models/telugu-asr-micro</code>. Those weights are separate from the <code>vaani-x</code> package.</p>
         <pre>curl -s -F "audio=@clip.wav;type=audio/wav" \
   http://127.0.0.1:8000/api/v1/asr/transcribe</pre>
-        <p>If other computers can open this address, choose a password and start with <code>TELUGU_SPEECH_AUTH=required</code> and <code>TELUGU_API_KEYS=your-password</code>. Each request then sends <code>Authorization: Bearer your-password</code>.</p>
+        <p>No password is required. If you later let other computers reach this port, set <code>TELUGU_SPEECH_AUTH=required</code> and <code>TELUGU_API_KEYS</code>.</p>
       </article>
       <article>
         <h3>From your own Python code</h3>
@@ -360,18 +362,19 @@ print(engine.transcribe(Path("clip.wav")))</pre>
       button.addEventListener("click", async () => {
         selectVoice(button.dataset.voice);
         if (!button.classList.contains("scene")) return;
-        status.textContent = "Playing the saved sample.";
-        const response = await fetch("/api/v1/tts/voices/samples/" + voices[current].sample);
-        if (!response.ok) { status.textContent = "Sample was not found."; return; }
-        await playBlob(await response.blob());
+        playSavedSample();
       });
     });
-    document.getElementById("sample").onclick = async () => {
+    function playSavedSample() {
+      const file = voices[current].sample;
       status.textContent = "Playing the saved sample.";
-      const response = await fetch("/api/v1/tts/voices/samples/" + voices[current].sample);
-      if (!response.ok) { status.textContent = "Sample was not found."; return; }
-      await playBlob(await response.blob());
-    };
+      document.getElementById("sample-srinivas").hidden = file !== "srinivas.wav";
+      document.getElementById("sample-sravani").hidden = file !== "sravani.wav";
+      const clip = document.getElementById(file === "srinivas.wav" ? "sample-srinivas" : "sample-sravani");
+      clip.currentTime = 0;
+      clip.play().catch(() => { status.textContent = "Sample was not found."; });
+    }
+    document.getElementById("sample").onclick = () => playSavedSample();
     document.getElementById("speak").onclick = async () => {
       if (!say.value.trim()) { status.textContent = "Enter Telugu text first."; return; }
       status.textContent = "Speaking…";

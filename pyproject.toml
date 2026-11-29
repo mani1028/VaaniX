@@ -57,6 +57,9 @@ bhasha-catalog = "bhasha_platform.catalog:main"
 [tool.setuptools.packages.find]
 where = ["src", "platform/src"]
 
+[tool.setuptools.package-data]
+"telugu_speech" = ["_voices/**/*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src", "platform/src"]

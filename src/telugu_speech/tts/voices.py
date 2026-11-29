@@ -60,14 +60,48 @@ def cpu_threads() -> int:
 
 
 def _pack_bytes(base: Path) -> int | None:
-    path = base / PACK
+    path = pack_dir(base if base != Path(".") else None)
     if not path.is_dir():
         return None
     return sum(item.stat().st_size for item in path.rglob("*") if item.is_file())
 
 
+def _bundled_pack() -> Path:
+    return Path(__file__).resolve().parents[1] / "_voices" / "hima-tts-nano-te"
+
+
+def _bundled_samples() -> Path:
+    return Path(__file__).resolve().parents[1] / "_voices" / "samples"
+
+
+def pack_dir(root: Path | None = None) -> Path:
+    """Voice folder. A project checkout wins. Otherwise use the files shipped in the wheel."""
+    if root is not None:
+        return root / PACK
+    local = Path(".") / PACK
+    marker = Path("onnx") / "voices" / "step_int8.onnx"
+    if (local / marker).is_file():
+        return local
+    bundled = _bundled_pack()
+    if (bundled / marker).is_file():
+        return bundled
+    return local
+
+
+def sample_dir(root: Path | None = None) -> Path:
+    if root is not None:
+        return root / SAMPLE_DIR
+    local = Path(".") / SAMPLE_DIR
+    if local.is_dir():
+        return local
+    bundled = _bundled_samples()
+    if bundled.is_dir():
+        return bundled
+    return local
+
+
 def pack_ready(root: Path | None = None) -> bool:
-    path = (root or Path(".")) / PACK
+    path = pack_dir(root)
     return (path / "onnx" / "voices" / "step_int8.onnx").is_file() and (path / "voices" / "voices.json").is_file()
 
 
@@ -113,8 +147,9 @@ def is_known_voice(voice: str, root: Path | None = None) -> bool:
 def list_installed_voices(root: Path | None = None) -> list[dict[str, object]]:
     base = root or Path(".")
     allowed = selected_voices(base)
-    ready = pack_ready(base)
-    sample_root = base / SAMPLE_DIR
+    ready = pack_ready(root)
+    weights = pack_dir(root)
+    sample_root = sample_dir(root)
     voices: list[dict[str, object]] = []
     # v2: registry packs first (plugged-in voices, any engine).
     for pack in _registry_packs():
@@ -160,7 +195,7 @@ def list_installed_voices(root: Path | None = None) -> list[dict[str, object]]:
                 "styles": ["conversational"],
                 "license": "other (see lite/models/hima-tts-nano-te/README.md)",
                 "backend": ENGINE_ID,
-                "model_path": str(base / PACK),
+                "model_path": str(weights),
                 "model_version": "int8",
                 "size_bytes": _pack_bytes(base),
                 "compatibility": [ENGINE_ID],
@@ -169,7 +204,7 @@ def list_installed_voices(root: Path | None = None) -> list[dict[str, object]]:
                 "download_id": DOWNLOAD_ID,
                 "samples": [sample] if (sample_root / sample).is_file() else [],
                 "note": spec["note"] + " Both default voices share this one int8 pack. Not a Grok or Sarvam voice.",
-                "paths": [str(base / PACK)],
+                "paths": [str(weights)],
             }
         )
     return voices
@@ -402,7 +437,7 @@ def backend_for_voice(voice: str, root: Path | None = None):
     spec = VOICES.get(voice)
     if spec is None:
         return None
-    return HimaTeluguBackend(str(base / PACK), spec["speaker"], int(spec["seed"]))
+    return HimaTeluguBackend(str(pack_dir(root)), spec["speaker"], int(spec["seed"]))
 
 
 def default_voice() -> str:

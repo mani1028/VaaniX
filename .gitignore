@@ -35,7 +35,9 @@ lite/models/telugu-tts-micro/
 lite/models/telugu-tiny-tts/
 *.wav
 !lite/voices/samples/*.wav
+!src/telugu_speech/_voices/samples/*.wav
 !lite/models/hima-tts-nano-te/**/*.onnx
+!src/telugu_speech/_voices/**/*.onnx
 *.flac
 *.mp3
 

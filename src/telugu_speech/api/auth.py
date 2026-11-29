@@ -18,7 +18,7 @@ class Settings:
 
     @classmethod
     def from_env(cls) -> "Settings":
-        auth_mode = os.environ.get("TELUGU_SPEECH_AUTH", "required").strip() or "required"
+        auth_mode = os.environ.get("TELUGU_SPEECH_AUTH", "local_open").strip() or "local_open"
         if auth_mode not in {"required", "local_open"}:
             raise ValueError("TELUGU_SPEECH_AUTH must be required or local_open")
         raw_keys = os.environ.get("TELUGU_API_KEYS", "")
