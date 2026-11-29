@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vaanix"
-version = "0.2.3"
+version = "0.2.4"
 description = "Self-hosted low-memory Telugu speech-to-text and text-to-speech API."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -18,10 +18,14 @@ classifiers = [
 ]
 dependencies = [
   "fastapi>=0.115,<1",
+  "faster-whisper>=1.0,<2",
   "numpy>=1.26,<3",
+  "onnxruntime>=1.17,<2",
   "pydantic>=2.6,<3",
   "python-multipart>=0.0.9,<1",
   "pyyaml>=6.0,<7",
+  "safetensors>=0.4,<1",
+  "sentencepiece>=0.2,<1",
   "uvicorn>=0.30,<1",
 ]
 

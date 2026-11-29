@@ -23,7 +23,7 @@ git clone https://github.com/mani1028/VaaniX.git
 cd VaaniX
 python3.11 -m venv .venv311
 source .venv311/bin/activate
-pip install -e ".[host]"
+pip install vaanix
 ```
 
 Weights are not in the git tree. Put them next to the process, or the matching route returns 503.
@@ -103,7 +103,7 @@ The JSON includes `audio_url`. Download that URL with the same key.
 No server. Same engines. Install from this repo until the name is on PyPI.
 
 ```bash
-pip install -e ".[host]"
+pip install vaanix
 ```
 
 ```python
@@ -118,7 +118,7 @@ recognizer = FasterWhisperBackend("models/telugu-asr-micro")
 print(recognizer.transcribe(Path("clip.wav")))
 ```
 
-When you publish the wheel, the install line becomes `pip install "vaanix[host]"`. The Hima voices Srinivas and Sravani are inside that wheel (licence `other`). The extra custom-voice graphs are not, so the file stays under PyPI's size limit. Importing `telugu_speech` downloads the real Srinivas and Sravani weights when the installed files are Git LFS pointers, and stores them in `~/.cache/vaanix/`. A publish build refuses to upload a wheel that still contains those pointers. The recognizer weights are not. The Python import stays `telugu_speech`. Start the server with `vaani-api` or `telugu-api`.
+`pip install vaanix` installs the speech libraries. Srinivas and Sravani are inside the wheel (licence `other`), so speaking does not use the network after that install. The recognizer weights are not in the package. The Python import stays `telugu_speech`. Start the server with `vaani-api` or `telugu-api`.
 
 ```bash
 pip install build

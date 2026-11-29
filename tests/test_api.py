@@ -48,7 +48,7 @@ def test_dashboard_is_served() -> None:
     assert "Vaani X" in page.text
     assert "Telugu Voice API" in page.text
     assert "vaanix" in page.text
-    assert 'pip install -e ".[host]"' in page.text
+    assert "pip install vaanix" in page.text
     assert "lite/models/hima-tts-nano-te" in page.text
     assert "Run checks" not in page.text
 
