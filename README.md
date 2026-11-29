@@ -118,7 +118,7 @@ recognizer = FasterWhisperBackend("models/telugu-asr-micro")
 print(recognizer.transcribe(Path("clip.wav")))
 ```
 
-When you publish the wheel, the install line becomes `pip install "vaani-x[host]"`. The Hima voices (Srinivas and Sravani, about 156 MB, licence `other`) are inside that wheel. The recognizer weights are not. The Python import stays `telugu_speech`. Start the server with `vaani-api` or `telugu-api`.
+When you publish the wheel, the install line becomes `pip install "vaanix[host]"`. The Hima voices (Srinivas and Sravani, about 156 MB, licence `other`) are inside that wheel. The recognizer weights are not. The Python import stays `telugu_speech`. Start the server with `vaani-api` or `telugu-api`.
 
 ```bash
 pip install build

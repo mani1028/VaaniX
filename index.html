@@ -279,7 +279,7 @@
     </div>
 
     <h2 id="host">Install</h2>
-    <p class="section-note">Clone the GitHub repo to host the API. Install <code>vaani-x</code> when a Python program should call the voices directly. Srinivas and Sravani ship inside that package. The recognizer in <code>models/telugu-asr-micro</code> does not.</p>
+    <p class="section-note">Clone the GitHub repo to host the API. Install <code>vaanix</code> when a Python program should call the voices directly. Srinivas and Sravani ship inside that package. The recognizer in <code>models/telugu-asr-micro</code> does not.</p>
     <div class="cards">
       <article>
         <h3>1. Clone</h3>
@@ -289,7 +289,7 @@
         <h3>2. Install the package</h3>
         <p>Use Python 3.11, inside that clone.</p>
         <p><code>python -m pip install -e ".[host]"</code></p>
-        <p>Published name: <code>vaani-x</code>.</p>
+        <p>Published name: <code>vaanix</code>.</p>
       </article>
       <article>
         <h3>3. Run</h3>
@@ -309,14 +309,14 @@
         <pre id="snippet">curl -s -H "Content-Type: application/json" \
   -d '{"text":"నమస్కారం","language":"te","voice":"telugu_srinivas","format":"wav"}' \
   http://127.0.0.1:8000/api/v1/tts/generate</pre>
-        <p><strong>Make it listen.</strong> Send a normal WAV file. The reply field <code>text</code> is the transcript. Place the recognizer in <code>models/telugu-asr-micro</code>. Those weights are separate from the <code>vaani-x</code> package.</p>
+        <p><strong>Make it listen.</strong> Send a normal WAV file. The reply field <code>text</code> is the transcript. Place the recognizer in <code>models/telugu-asr-micro</code>. Those weights are separate from the <code>vaanix</code> package.</p>
         <pre>curl -s -F "audio=@clip.wav;type=audio/wav" \
   http://127.0.0.1:8000/api/v1/asr/transcribe</pre>
         <p>No password is required. If you later let other computers reach this port, set <code>TELUGU_SPEECH_AUTH=required</code> and <code>TELUGU_API_KEYS</code>.</p>
       </article>
       <article>
         <h3>From your own Python code</h3>
-        <p>Do not start a server. There is no key. Install <code>vaani-x</code> and import <code>telugu_speech</code> from your program.</p>
+        <p>Do not start a server. There is no key. Install <code>vaanix</code> and import <code>telugu_speech</code> from your program.</p>
         <p><strong>Make it speak.</strong> This writes <code>speech.wav</code> for the voice you picked.</p>
         <pre id="direct-tts">from pathlib import Path
 from telugu_speech.tts.voices import backend_for_voice
