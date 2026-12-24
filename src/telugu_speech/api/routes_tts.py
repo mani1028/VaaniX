@@ -13,6 +13,7 @@ from fastapi.responses import FileResponse, StreamingResponse
 from starlette.background import BackgroundTask
 
 from telugu_speech.api.auth import authorize
+from telugu_speech.api.public_names import public_engine, public_payload
 from telugu_speech.api.schemas import TtsRequest, TtsResponse
 from telugu_speech.api.uploads import read_wav_upload
 from telugu_speech.asr.infer import ModelUnavailable
@@ -53,9 +54,10 @@ def _checked_voice(body: TtsRequest, request: Request, authorization: str | None
                 "message": "Only conversational is supported. The installed models have no emotion control.",
             },
         )
-    from telugu_speech.tts.voices import backend_for_voice
+    from telugu_speech.tts.voices import backend_for_voice, preferred_voice
 
-    voice_id = "telugu_srinivas" if body.voice == "telugu_default" else body.voice
+    # "telugu_default" means the configured default voice (Sravani unless changed).
+    voice_id = preferred_voice() if body.voice == "telugu_default" else body.voice
     if not is_known_voice(voice_id):
         raise HTTPException(status_code=404, detail={"code": "unknown_voice", "message": "Voice is not installed."})
     try:
@@ -86,7 +88,7 @@ def generate(
     return TtsResponse(
         audio_path=written.name,
         audio_url=f"/api/v1/tts/audio/{written.name}",
-        backend=backend.name,
+        backend=public_engine(backend.name),
         sample_rate_hz=sample_rate,
     )
 
@@ -132,16 +134,16 @@ def stream_speech(
 
 @router.get("/voices")
 def voices() -> dict[str, object]:
-    installed = list_installed_voices()
+    installed = public_payload(list_installed_voices())
     return {
         "voices": installed,
-        "download_id": "hima-tts-nano-te",
+        "download_id": "vaanix-voices",
         "shared_weights": True,
         "custom_voice": "IndicF5 is not enabled. It needs an authorized reference recording.",
         "styles": sorted(SUPPORTED_STYLES),
         "providers": [
             {
-                "id": "hima-onnx-int8",
+                "id": public_engine("hima-onnx-int8"),
                 "license": "other",
                 "role": "low-memory voices shipped with the code",
             },

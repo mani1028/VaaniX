@@ -50,7 +50,7 @@ def generate_audio(text: str, voice: str) -> bytes:
     resp = httpx.post(
         f"{BASE}/v1/audio/speech",
         headers=HEADERS,
-        json={"model": "vaani-tts-hima", "voice": voice, "input": text, "response_format": "wav"},
+        json={"model": "vaani-tts", "voice": voice, "input": text, "response_format": "wav"},
         timeout=120,
     )
     resp.raise_for_status()

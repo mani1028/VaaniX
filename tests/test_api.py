@@ -49,7 +49,10 @@ def test_dashboard_is_served() -> None:
     assert "Telugu Voice API" in page.text
     assert "vaanix" in page.text
     assert "pip install vaanix" in page.text
-    assert "lite/models/hima-tts-nano-te" in page.text
+    # The dashboard names the pack neutrally; the upstream pack name is not shown.
+    assert "VaaniX voice pack" in page.text
+    assert "hima" not in page.text.lower()
+    assert 'data-voice="telugu_sravani" aria-pressed="true"' in page.text
     assert "Run checks" not in page.text
 
 

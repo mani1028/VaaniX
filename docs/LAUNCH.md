@@ -23,7 +23,7 @@ If any gate fails, launch later. A launch with a failing gate is how a project g
 - "Better than Sarvam" — not measured. Needs Sarvam scored with this normalizer on the same clips.
 - A Docker image size, a Pi 4 RTF, or a VPS RTF — all TBD until measured.
 - "CI green" — `.github/workflows/ci.yml` is a file, not live CI, until enabled in GitHub.
-- That `vaani-tts-piper` is Piper — it is an alias for the installed Hima engine. Piper is a future pack.
+- That `vaani-tts-piper` is Piper — it is an alias for the installed VaaniX engine. Piper is a future pack.
 - Stars, users, or quotes — none exist yet. Do not invent them.
 
 ## 3. README checklist (the Kitten TTS playbook)

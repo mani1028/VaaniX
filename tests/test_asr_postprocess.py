@@ -112,3 +112,27 @@ def test_decoding_from_env_rejects_bad_beam(monkeypatch: pytest.MonkeyPatch) -> 
     monkeypatch.setenv("VAANI_ASR_BEAM", "99")
     with pytest.raises(ValueError):
         decoding_from_env()
+
+
+def test_clean_transcript_removes_only_the_replacement_char() -> None:
+    from telugu_speech.text.postprocess import strip_broken_utf8
+
+    # The decoded string no longer says which letter was lost, so the
+    # vowel sign that follows the marker is kept rather than deleted.
+    # Restoring "ర" happens earlier, from the token bytes (see
+    # tests/test_utf8_repair.py).
+    raw = "\ufffdేపు ఉదయం"
+    cleaned = clean_transcript(raw)
+    assert "\ufffd" not in cleaned
+    assert cleaned == "ేపు ఉదయం"
+    assert strip_broken_utf8("hello \ufffd world") == "hello  world"
+    assert strip_broken_utf8("మ\ufffdా") == "మా"
+
+
+def test_clean_transcript_restores_common_english_loanwords() -> None:
+    from telugu_speech.text.postprocess import restore_english_loanwords
+
+    spoken = "గూగుల్ మ్యాప్స్ ఓపెన్ చేయండి ప్లీజ్"
+    assert restore_english_loanwords(spoken) == "Google Maps open చేయండి please"
+    assert clean_transcript(spoken) == "Google Maps open చేయండి please"
+    assert clean_transcript(spoken, restore_english=False) == spoken

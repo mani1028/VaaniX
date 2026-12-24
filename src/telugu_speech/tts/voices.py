@@ -48,7 +48,7 @@ VOICES = {
 
 # v2: the registry is the source of truth for plugged-in voices; the
 # dict above stays as the legacy fallback for the two shipped Hima voices.
-DEFAULT_VOICE = "telugu_srinivas"
+DEFAULT_VOICE = "telugu_sravani"
 
 
 def cpu_threads() -> int:
@@ -289,6 +289,80 @@ def list_installed_voices(root: Path | None = None) -> list[dict[str, object]]:
     return voices
 
 
+_DECODE_CHUNK_FRAMES = 56
+_DECODE_OVERLAP_FRAMES = 8
+_SAMPLES_PER_FRAME = 1920  # 24000 Hz / 12.5 fps
+
+
+def _build_low_memory_onnx_tts(root: Path, threads: int) -> object:
+    """Build OnnxTTS with bounded decoder memory and chunked overlap-add decode.
+
+    The codec decoder (decoder_int8.onnx) uses self-attention whose intermediate
+    tensors grow quadratically with frame count, and ONNX Runtime's default
+    BFCArena retains peak dynamic-shape buffers indefinitely. Disabling the CPU
+    arena/mem_pattern on the decoder session and decoding long sequences in
+    overlapping 56-frame windows keeps peak memory flat without changing short
+    outputs or perceptible audio quality (~30 dB SNR vs unchunked).
+    """
+    import sys
+
+    root_str = str(root)
+    if root_str not in sys.path:
+        sys.path.insert(0, root_str)
+    try:
+        import numpy as np
+        import onnxruntime as ort
+        from hima_onnx import OnnxTTS
+    except Exception as exc:
+        raise ModelUnavailable(
+            "The voice pack needs onnxruntime, numpy, safetensors, sentencepiece, and pyyaml."
+        ) from exc
+
+    class _LowMemoryOnnxTTS(OnnxTTS):
+        def _session(self, path):
+            so = ort.SessionOptions()
+            so.intra_op_num_threads = self._threads
+            so.inter_op_num_threads = 1
+            so.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+            is_decoder = os.path.basename(path).startswith("decoder")
+            if is_decoder:
+                so.enable_cpu_mem_arena = False
+                so.enable_mem_pattern = False
+                so.enable_mem_reuse = True
+            return ort.InferenceSession(path, so, providers=["CPUExecutionProvider"])
+
+        def decode(self, frames):
+            n = len(frames)
+            if n == 0:
+                return np.zeros(0, np.float32)
+            if n <= _DECODE_CHUNK_FRAMES:
+                return super().decode(frames)
+            hop = _DECODE_CHUNK_FRAMES - _DECODE_OVERLAP_FRAMES
+            out = np.zeros(n * _SAMPLES_PER_FRAME, dtype=np.float32)
+            weight = np.zeros(n * _SAMPLES_PER_FRAME, dtype=np.float32)
+            pos = 0
+            while pos < n:
+                end = min(n, pos + _DECODE_CHUNK_FRAMES)
+                wav = super().decode(frames[pos:end])
+                start_s = pos * _SAMPLES_PER_FRAME
+                end_s = min(start_s + len(wav), len(out))
+                wav = wav[: end_s - start_s]
+                w = np.ones(len(wav), dtype=np.float32)
+                fade = min(_DECODE_OVERLAP_FRAMES * _SAMPLES_PER_FRAME, len(wav) // 2)
+                if pos > 0 and fade > 0:
+                    w[:fade] = np.linspace(0.0, 1.0, fade, dtype=np.float32)
+                if end < n and fade > 0:
+                    w[-fade:] = np.linspace(1.0, 0.0, fade, dtype=np.float32)
+                out[start_s:end_s] += wav * w
+                weight[start_s:end_s] += w
+                if end == n:
+                    break
+                pos += hop
+            return np.divide(out, np.maximum(weight, 1e-6))
+
+    return _LowMemoryOnnxTTS(root_str, precision="int8", threads=threads)
+
+
 class HimaTeluguBackend:
     """One shipped Telugu voice, either a named speaker or a stable seed."""
 
@@ -305,45 +379,29 @@ class HimaTeluguBackend:
     def _load(self):
         root = Path(self.checkpoint)
         if not (root / "onnx" / "voices" / "step_int8.onnx").is_file():
-            raise ModelUnavailable("The Hima Telugu voice pack is not in lite/models/hima-tts-nano-te.")
+            raise ModelUnavailable("The VaaniX Telugu voice pack is not installed (expected in lite/models/hima-tts-nano-te).")
         from telugu_speech.tts.runtime import shared_engine
 
-        def build() -> object:
-            import sys
-
-            sys.path.insert(0, str(root))
-            try:
-                from hima_onnx import OnnxTTS
-            except Exception as exc:
-                raise ModelUnavailable(
-                    "The voice pack needs onnxruntime, numpy, safetensors, sentencepiece, and pyyaml."
-                ) from exc
-            return OnnxTTS(str(root), precision="int8", threads=cpu_threads())
-
-        self._engine = shared_engine(("hima-int8", str(root.resolve()), cpu_threads()), build)
+        threads = cpu_threads()
+        self._engine = shared_engine(
+            ("hima-int8", str(root.resolve()), threads),
+            lambda: _build_low_memory_onnx_tts(root, threads),
+        )
         return self._engine
 
     def synthesize(self, text: str, reference_audio: Path | None, reference_text: str, output_path: Path) -> Path:
         del reference_audio, reference_text
         root = Path(self.checkpoint)
         if not (root / "onnx" / "voices" / "step_int8.onnx").is_file():
-            raise ModelUnavailable("The Hima Telugu voice pack is not in lite/models/hima-tts-nano-te.")
+            raise ModelUnavailable("The VaaniX Telugu voice pack is not installed (expected in lite/models/hima-tts-nano-te).")
         from telugu_speech.tts.chunks import write_chunked_speech
         from telugu_speech.tts.runtime import borrow_engine
 
-        def build() -> object:
-            import sys
-
-            sys.path.insert(0, str(root))
-            try:
-                from hima_onnx import OnnxTTS
-            except Exception as exc:
-                raise ModelUnavailable(
-                    "The voice pack needs onnxruntime, numpy, safetensors, sentencepiece, and pyyaml."
-                ) from exc
-            return OnnxTTS(str(root), precision="int8", threads=cpu_threads())
-
-        with borrow_engine(("hima-int8", str(root.resolve()), cpu_threads()), build) as engine:
+        threads = cpu_threads()
+        with borrow_engine(
+            ("hima-int8", str(root.resolve()), threads),
+            lambda: _build_low_memory_onnx_tts(root, threads),
+        ) as engine:
             chunks = list(self._speak(engine, text))
         return write_chunked_speech(chunks, self.sample_rate_hz, output_path)
 
@@ -351,28 +409,26 @@ class HimaTeluguBackend:
         """Yield float32 audio for each piece while the engine stays loaded."""
         root = Path(self.checkpoint)
         if not (root / "onnx" / "voices" / "step_int8.onnx").is_file():
-            raise ModelUnavailable("The Hima Telugu voice pack is not in lite/models/hima-tts-nano-te.")
+            raise ModelUnavailable("The VaaniX Telugu voice pack is not installed (expected in lite/models/hima-tts-nano-te).")
         from telugu_speech.tts.runtime import borrow_engine
 
-        def build() -> object:
-            import sys
-
-            sys.path.insert(0, str(root))
-            try:
-                from hima_onnx import OnnxTTS
-            except Exception as exc:
-                raise ModelUnavailable(
-                    "The voice pack needs onnxruntime, numpy, safetensors, sentencepiece, and pyyaml."
-                ) from exc
-            return OnnxTTS(str(root), precision="int8", threads=cpu_threads())
-
-        with borrow_engine(("hima-int8", str(root.resolve()), cpu_threads()), build) as engine:
+        threads = cpu_threads()
+        with borrow_engine(
+            ("hima-int8", str(root.resolve()), threads),
+            lambda: _build_low_memory_onnx_tts(root, threads),
+        ) as engine:
             yield from self._speak(engine, text)
 
     def _speak(self, engine: object, text: str):
-        from telugu_speech.tts.chunks import speech_pieces
+        from telugu_speech.tts.chunks import SPEECH_PIECE_LIMIT, speech_pieces
 
-        for piece in speech_pieces(text):
+        try:
+            from telugu_speech.core.config import get_config
+
+            limit = int(get_config().max_chunk_chars)
+        except Exception:
+            limit = SPEECH_PIECE_LIMIT
+        for piece in speech_pieces(text, limit=limit):
             yield self._say_present(engine, piece)
 
     def _say_present(self, engine: object, piece: str):
@@ -409,7 +465,12 @@ class HimaTeluguBackend:
 
 
 def preferred_voice(root: Path | None = None) -> str:
-    """Voice a download should speak first. The full tree keeps Srinivas."""
+    """Voice a download should speak first.
+
+    The full tree (no voice_pack.json choice) uses the configured default
+    voice: tts.default_voice / VAANI_DEFAULT_VOICE, Sravani unless
+    changed.
+    """
     base = root or Path(".")
     payload = _marker(base)
     allowed = selected_voices(base)
@@ -423,7 +484,26 @@ def preferred_voice(root: Path | None = None) -> str:
             return chosen[0]
     if allowed is not None and voice in allowed:
         return voice
-    return "telugu_srinivas"
+    return configured_default_voice(base)
+
+
+def configured_default_voice(root: Path | None = None) -> str:
+    """The configured default voice id, if it is one this folder can speak."""
+    wanted = DEFAULT_VOICE
+    try:
+        from telugu_speech.core.config import get_config
+
+        wanted = str(get_config().default_voice).strip() or DEFAULT_VOICE
+    except Exception:
+        wanted = DEFAULT_VOICE
+    allowed = selected_voices(root or Path("."))
+    if wanted in VOICES and (allowed is None or wanted in allowed):
+        return wanted
+    if allowed:
+        for voice_id in VOICES:
+            if voice_id in allowed:
+                return voice_id
+    return DEFAULT_VOICE if DEFAULT_VOICE in VOICES else "telugu_srinivas"
 
 
 # ---------------------------------------------------------------------------
@@ -525,5 +605,5 @@ def backend_for_voice(voice: str, root: Path | None = None):
 
 
 def default_voice() -> str:
-    """v2 helper: the default voice id (unchanged: telugu_srinivas)."""
-    return DEFAULT_VOICE
+    """v2 helper: the default voice id (Sravani unless configured otherwise)."""
+    return preferred_voice()

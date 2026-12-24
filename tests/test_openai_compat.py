@@ -47,7 +47,9 @@ def _wav_bytes() -> bytes:
 
 
 def _routes() -> set[str]:
-    return {getattr(route, "path", "") for route in app.routes}
+    paths = {getattr(route, "path", "") for route in app.routes if getattr(route, "path", "")}
+    paths.update(app.openapi().get("paths", {}).keys())
+    return paths
 
 
 def _require_v1() -> None:

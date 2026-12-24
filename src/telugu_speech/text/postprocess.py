@@ -24,6 +24,7 @@ measured error class after script errors.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import os
 import re
 
 from telugu_speech.text.normalization import (
@@ -98,26 +99,129 @@ def apply_corrections(text: str, corrections: tuple[Correction, ...] = CORRECTIO
     return result, tuple(applied)
 
 
-def clean_transcript(text: str, corrections: tuple[Correction, ...] = CORRECTIONS) -> str:
+
+# U+FFFD marks bytes the decoder could not turn into a character. When the
+# recogniser drops the lead byte of a Telugu letter, the letter's own vowel
+# sign or consonant bytes follow the marker, so deleting anything besides
+# U+FFFD itself would delete recognised speech ("\ufffdేపు" would become
+# "పు"). The letter is restored earlier, from the token bytes, by
+# telugu_speech.asr.utf8_repair when that is unambiguous.
+
+
+# Common English words/commands frequently spoken in Telugu-English code-mix
+# (e.g. smart-glasses voice commands) that Whisper writes in Telugu script.
+# Ordered longest-first at match time; only unambiguous loanwords are listed
+# so native Telugu vocabulary is never altered. Disable with
+# VAANI_RESTORE_ENGLISH=0 or restore_english=False.
+ENGLISH_LOANWORD_MAP: dict[str, str] = {
+    "గూగుల్ మ్యాప్స్": "Google Maps",
+    "గూగుల్ మ్యాప్": "Google Maps",
+    "గూగుల్": "Google",
+    "యూట్యూబ్": "YouTube",
+    "వాట్సాప్": "WhatsApp",
+    "వైఫై": "WiFi",
+    "బ్లూటూత్": "Bluetooth",
+    "కెమెరా": "camera",
+    "బ్యాటరీ": "battery",
+    "వాల్యూమ్": "volume",
+    "మీటింగ్": "meeting",
+    "మెసేజ్": "message",
+    "లొకేషన్": "location",
+    "నావిగేషన్": "navigation",
+    "నోటిఫికేషన్": "notification",
+    "సెట్టింగ్స్": "settings",
+    "ఓపెన్": "open",
+    "క్లోజ్": "close",
+    "స్టార్ట్": "start",
+    "స్టాప్": "stop",
+    "పాజ్": "pause",
+    "ప్లే": "play",
+    "నెక్స్ట్": "next",
+    "సెర్చ్": "search",
+    "ఫోటో": "photo",
+    "వీడియో": "video",
+    "టైమర్": "timer",
+    "అలారం": "alarm",
+    "ప్లీజ్": "please",
+    "థాంక్యూ": "thank you",
+    "సారీ": "sorry",
+    "ఓకే": "OK",
+}
+
+_LOANWORD_PATTERN = re.compile(
+    r"(?<!\S)("
+    + "|".join(re.escape(k) for k in sorted(ENGLISH_LOANWORD_MAP, key=len, reverse=True))
+    + r")(?=$|[\s,.?!।])"
+)
+
+
+def strip_broken_utf8(text: str) -> str:
+    """Remove U+FFFD replacement characters, and nothing else.
+
+    This is the fallback for markers that asr.utf8_repair could not
+    resolve from the token bytes (ambiguous or unavailable). Only the
+    marker is removed: the characters after it were recognised and are
+    kept, even if a leading dependent vowel sign is left without its
+    base consonant. Deleting that sign would lose more of what was said.
+    """
+    if "\ufffd" not in text:
+        return text
+    return text.replace("\ufffd", "")
+
+
+def restore_english_loanwords(
+    text: str,
+    mapping: dict[str, str] | None = None,
+) -> str:
+    """Convert common English commands/terms written in Telugu script to Latin.
+
+    Matches whole tokens/phrases only (longest first). Native Telugu words
+    are untouched.
+    """
+    if not text:
+        return text
+    if mapping is None:
+        return _LOANWORD_PATTERN.sub(lambda m: ENGLISH_LOANWORD_MAP[m.group(1)], text)
+    if not mapping:
+        return text
+    pattern = re.compile(
+        r"(?<!\S)("
+        + "|".join(re.escape(k) for k in sorted(mapping, key=len, reverse=True))
+        + r")(?=$|[\s,.?!।])"
+    )
+    return pattern.sub(lambda m: mapping[m.group(1)], text)
+
+
+def _restore_english_enabled() -> bool:
+    raw = os.environ.get("VAANI_RESTORE_ENGLISH", "1").strip().lower()
+    return raw not in {"0", "false", "no", "off"}
+
+
+def clean_transcript(
+    text: str,
+    corrections: tuple[Correction, ...] = CORRECTIONS,
+    *,
+    restore_english: bool | None = None,
+) -> str:
     """Clean one ASR transcript for the API response (and the bench).
 
-    This is the ONLY rewriting the live transcribe path does, and it is
-    deliberately small: NFC normalisation (a decomposed vowel sign from
-    the decoder becomes its composed form), per-line whitespace collapse,
-    empty-line removal, and the (empty-by-default) correction table.
-    Sentence-per-line structure from ``accepted_transcript`` is kept:
-    lines are joined with ``\n``, never flattened to one line.
+    Applies NFC normalisation, strips broken UTF-8 replacement artifacts
+    (U+FFFD), collapses per-line whitespace, removes empty lines, applies
+    the correction table, and optionally restores unambiguous English
+    loanwords/commands written in Telugu script (controlled by
+    restore_english or VAANI_RESTORE_ENGLISH, default on).
 
-    What it does NOT do, on purpose: digits are kept exactly as spoken
-    (``5`` stays ``5`` — the bench normalizer expands digits to words
-    for SCORING, but the API must return what was said, not an
-    expansion); Latin code-mixed words are kept with their casing;
-    punctuation is kept. A transcript that is already clean comes back
-    unchanged, and the function is idempotent.
+    Digits, existing Latin code-mixed words, and punctuation are kept as
+    spoken. Sentence-per-line structure is preserved and the function is
+    idempotent.
     """
+    do_restore = _restore_english_enabled() if restore_english is None else restore_english
     lines: list[str] = []
-    for line in to_nfc(text).split("\n"):
-        cleaned, _applied = apply_corrections(_WHITESPACE.sub(" ", line).strip(), corrections)
+    for line in strip_broken_utf8(to_nfc(text)).split("\n"):
+        cleaned = _WHITESPACE.sub(" ", line).strip()
+        if do_restore:
+            cleaned = restore_english_loanwords(cleaned)
+        cleaned, _applied = apply_corrections(cleaned, corrections)
         if cleaned:
             lines.append(cleaned)
     return "\n".join(lines)

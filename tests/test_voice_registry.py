@@ -102,7 +102,9 @@ def _v1_routes_present() -> bool:
         return False
     from telugu_speech.api.main import app
 
-    return any(getattr(route, "path", None) == "/v1/audio/voices" for route in app.routes)
+    paths = {getattr(route, "path", "") for route in app.routes if getattr(route, "path", "")}
+    paths.update(app.openapi().get("paths", {}).keys())
+    return "/v1/audio/voices" in paths
 
 
 def test_lfs_pointer_is_not_a_voice_file(tmp_path: Path) -> None:
@@ -127,5 +129,7 @@ def test_v1_voices_lists_both_shipped_voices(tmp_path: Path) -> None:
     client = TestClient(app)
     response = client.get("/v1/audio/voices")
     assert response.status_code == 200
-    ids = {voice["id"] for voice in response.json()}
+    payload = response.json()
+    assert isinstance(payload, dict) and payload.get("object") == "list"
+    ids = {voice["id"] for voice in payload.get("data", [])}
     assert {"telugu_srinivas", "telugu_sravani"} <= ids

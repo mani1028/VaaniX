@@ -54,8 +54,10 @@ from fastapi.responses import JSONResponse, PlainTextResponse, Response, Streami
 
 from telugu_speech import __version__
 from telugu_speech.api.auth import authorize_any
+from telugu_speech.api.public_names import public_engine
 from telugu_speech.api.schemas import OpenAISpeechRequest
 from telugu_speech.asr.infer import FasterWhisperBackend, ModelUnavailable, accepted_transcript
+from telugu_speech.asr.utf8_repair import repair_segments
 from telugu_speech.text.normalization import contains_telugu, prepare_tts_text
 from telugu_speech.tts.chunks import speech_pieces
 from telugu_speech.tts.voices import backend_for_voice, is_known_voice, list_installed_voices
@@ -68,6 +70,9 @@ _RATE_WINDOW_SECONDS = 60.0
 _STARTED_AT = int(time.time())
 
 _TTS_MODELS = ("vaani-tts-piper", "vaani-tts-hima", "vaani-tts")
+# Listed publicly by GET /v1/models and /health. vaani-tts-hima stays accepted
+# for existing callers but is not advertised.
+_PUBLIC_TTS_MODELS = ("vaani-tts", "vaani-tts-nano", "vaani-tts-piper")
 _ASR_MODELS = ("vaani-asr-small", "vaani-asr")
 _AUDIO_FORMATS = ("mp3", "wav", "opus", "flac")
 _AUDIO_MIME = {
@@ -86,7 +91,6 @@ _VOICE_ALIASES = {
     "telugu_srinivas": "telugu_srinivas",
     "sravani": "telugu_sravani",
     "telugu_sravani": "telugu_sravani",
-    "telugu_default": "telugu_srinivas",
 }
 
 
@@ -291,7 +295,7 @@ def _registry_packs() -> list[_VoicePack] | None:
                     name=str(pack.name),
                     gender=str(pack.gender),
                     language=str(pack.language),
-                    engine=str(pack.engine),
+                    engine=public_engine(pack.engine),
                     sample_rate=int(pack.sample_rate),
                     licence=str(pack.licence),
                 )
@@ -317,7 +321,7 @@ def _list_voice_packs() -> list[_VoicePack]:
             name=str(item.get("name") or item["id"]),
             gender=str(item.get("gender", "unknown")),
             language="te",
-            engine=str(item.get("backend", "hima-onnx-int8")),
+            engine=public_engine(item.get("backend", "hima-onnx-int8")),
             sample_rate=24000,
             licence=str(item.get("license", "other")),
         )
@@ -331,7 +335,14 @@ def _list_voice_packs() -> list[_VoicePack]:
 
 
 def _resolve_tts_voice(requested: str) -> str:
-    canonical = _VOICE_ALIASES.get(requested.strip().lower())
+    key = requested.strip().lower()
+    if key in ("", "telugu_default", "default"):
+        # Omitted voice / telugu_default: the configured default voice (Sravani).
+        from telugu_speech.tts.voices import preferred_voice
+
+        canonical = preferred_voice()
+    else:
+        canonical = _VOICE_ALIASES.get(key)
     if canonical is None:
         raise _ApiError(
             400,
@@ -348,7 +359,7 @@ def _checked_tts_backend(body: OpenAISpeechRequest):
         raise _ApiError(
             404,
             "model_not_found",
-            f"Unknown model: {body.model!r}. Available models: {', '.join(_TTS_MODELS)}.",
+            f"Unknown model: {body.model!r}. Available models: {', '.join(_PUBLIC_TTS_MODELS)}.",
         )
     if body.response_format not in _AUDIO_FORMATS:
         raise _ApiError(
@@ -368,29 +379,78 @@ def _checked_tts_backend(body: OpenAISpeechRequest):
     return backend, prepare_tts_text(body.input), voice_id
 
 
+
+_PYAV_CODECS = {
+    # fmt: (container, encoder, encoder options, sample rate or None to keep the WAV rate)
+    "mp3": ("mp3", "libmp3lame", {}, None),
+    "opus": ("ogg", "libopus", {"b": "64000"}, 48000),
+    "flac": ("flac", "flac", {}, None),
+}
+
+
+def _transcode_wav_pyav(wav_path: Path, fmt: str) -> bytes:
+    """Convert a WAV file with PyAV (the bundled FFmpeg libraries), no ffmpeg binary needed."""
+    import av
+
+    container, codec, options, rate = _PYAV_CODECS[fmt]
+    buffer = io.BytesIO()
+    with av.open(str(wav_path)) as inp, av.open(buffer, "w", format=container) as out:
+        istream = inp.streams.audio[0]
+        ostream = out.add_stream(codec, rate=rate or istream.rate, layout="mono")
+        ostream.codec_context.options = dict(options)
+        resampler = av.AudioResampler(format=ostream.format.name, layout="mono", rate=ostream.rate)
+        for frame in inp.decode(istream):
+            frame.pts = None
+            for resampled in resampler.resample(frame):
+                for packet in ostream.encode(resampled):
+                    out.mux(packet)
+        for resampled in resampler.resample(None):
+            for packet in ostream.encode(resampled):
+                out.mux(packet)
+        for packet in ostream.encode(None):
+            out.mux(packet)
+    data = buffer.getvalue()
+    if not data:
+        raise RuntimeError("PyAV produced no audio")
+    return data
+
+
 def _transcode_wav(wav_path: Path, fmt: str) -> bytes:
-    """Convert a WAV file with ffmpeg. Raises _ApiError when unavailable."""
-    if shutil.which("ffmpeg") is None:
+    """Convert a WAV file. Uses the ffmpeg binary when it works, else PyAV.
+
+    The ffmpeg binary can be missing, or installed but broken (for example a
+    Homebrew ffmpeg linked against a mismatched library). In both cases PyAV,
+    which ships its own FFmpeg libraries, does the conversion instead.
+    """
+    ffmpeg_problem = "ffmpeg is not installed"
+    if shutil.which('ffmpeg') is not None:
+        codecs = {"mp3": ["-c:a", "libmp3lame", "-q:a", "4"], "opus": ["-c:a", "libopus", "-b:a", "64k"], "flac": ["-c:a", "flac"]}
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / f"speech.{fmt}"
+            try:
+                completed = subprocess.run(
+                    ["ffmpeg", "-y", "-i", str(wav_path), "-vn", *codecs[fmt], str(target)],
+                    capture_output=True,
+                    timeout=120,
+                    check=False,
+                )
+            except (OSError, subprocess.SubprocessError) as exc:
+                completed = None
+                ffmpeg_problem = f"ffmpeg could not run ({type(exc).__name__})"
+            if completed is not None and completed.returncode == 0 and target.is_file():
+                return target.read_bytes()
+            if completed is not None:
+                ffmpeg_problem = f"ffmpeg failed (exit code {completed.returncode})"
+    try:
+        return _transcode_wav_pyav(wav_path, fmt)
+    except Exception as exc:
         raise _ApiError(
-            400,
-            "unsupported_format",
-            f"{fmt} output needs ffmpeg installed on the host. Install ffmpeg or request response_format=wav.",
-        )
-    codecs = {"mp3": ["-c:a", "libmp3lame", "-q:a", "4"], "opus": ["-c:a", "libopus", "-b:a", "64k"], "flac": ["-c:a", "flac"]}
-    with tempfile.TemporaryDirectory() as directory:
-        target = Path(directory) / f"speech.{fmt}"
-        try:
-            completed = subprocess.run(
-                ["ffmpeg", "-y", "-i", str(wav_path), "-vn", *codecs[fmt], str(target)],
-                capture_output=True,
-                timeout=120,
-                check=False,
-            )
-        except (OSError, subprocess.SubprocessError) as exc:
-            raise _ApiError(500, "transcode_failed", f"Could not convert audio to {fmt}.", "server_error") from exc
-        if completed.returncode != 0 or not target.is_file():
-            raise _ApiError(500, "transcode_failed", f"Could not convert audio to {fmt}.", "server_error")
-        return target.read_bytes()
+            500,
+            "transcode_failed",
+            f"Could not convert audio to {fmt}: {ffmpeg_problem}, and the built-in converter failed too "
+            f"({type(exc).__name__}). Request response_format=wav, or repair ffmpeg on the host.",
+            "server_error",
+        ) from exc
 
 
 def _pcm_to_wav_bytes(audio: object, sample_rate: int) -> bytes:
@@ -551,26 +611,27 @@ def _transcribe_file(path: Path, backend) -> tuple[str, float, list[dict], list[
     if isinstance(backend, FasterWhisperBackend):
         config = backend.decoding
         model = backend._load()
-        segments, info = model.transcribe(
-            str(path),
-            language=config.language,
-            beam_size=config.beam_size,
-            temperature=config.temperature,
-            vad_filter=config.vad_enabled,
-            vad_parameters={
-                "threshold": config.vad_threshold,
-                "min_speech_duration_ms": config.vad_min_speech_duration_ms,
-                "min_silence_duration_ms": config.vad_min_silence_duration_ms,
-                "speech_pad_ms": config.vad_speech_pad_ms,
-            },
-            condition_on_previous_text=config.condition_on_previous_text,
-            log_prob_threshold=config.logprob_threshold,
-            no_speech_threshold=config.no_speech_threshold,
-            compression_ratio_threshold=config.compression_ratio_threshold,
-            word_timestamps=True,
-            hallucination_silence_threshold=config.hallucination_silence_threshold,
-        )
-        segment_list = list(segments)
+        with backend._infer_lock:
+            segments, info = model.transcribe(
+                str(path),
+                language=config.language,
+                beam_size=config.beam_size,
+                temperature=config.temperature,
+                vad_filter=config.vad_enabled,
+                vad_parameters={
+                    "threshold": config.vad_threshold,
+                    "min_speech_duration_ms": config.vad_min_speech_duration_ms,
+                    "min_silence_duration_ms": config.vad_min_silence_duration_ms,
+                    "speech_pad_ms": config.vad_speech_pad_ms,
+                },
+                condition_on_previous_text=config.condition_on_previous_text,
+                log_prob_threshold=config.logprob_threshold,
+                no_speech_threshold=config.no_speech_threshold,
+                compression_ratio_threshold=config.compression_ratio_threshold,
+                word_timestamps=True,
+                hallucination_silence_threshold=config.hallucination_silence_threshold,
+            )
+            segment_list = repair_segments(list(segments), model)
         text = accepted_transcript(segment_list)
         duration = float(getattr(info, "duration", 0.0) or 0.0)
         if duration <= 0.0:
@@ -715,17 +776,20 @@ async def transcriptions(
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / filename
             path.write_bytes(payload)
-            if suffix == ".wav":
-                from telugu_speech.api.uploads import UnreadableWav, require_readable_wav
+            from telugu_speech.api.uploads import UnreadableWav, require_readable_audio
 
-                try:
-                    require_readable_wav(path)
-                except UnreadableWav as exc:
-                    raise _ApiError(400, "invalid_audio", str(exc)) from exc
+            try:
+                require_readable_audio(path)
+            except UnreadableWav as exc:
+                raise _ApiError(400, "invalid_audio", str(exc)) from exc
             try:
                 text, duration, segments, words = await anyio.to_thread.run_sync(_transcribe_file, path, backend)
             except ModelUnavailable as exc:
                 raise _ApiError(503, "model_unavailable", str(exc), "server_error") from exc
+            except Exception as exc:
+                if "av." in type(exc).__module__ or "InvalidData" in type(exc).__name__:
+                    raise _ApiError(400, "invalid_audio", f"Audio could not be decoded: {exc}") from exc
+                raise
         if response_format == "json":
             return JSONResponse(content={"text": text})
         if response_format == "text":
@@ -768,7 +832,7 @@ def list_models(
         "object": "list",
         "data": [
             {"id": model_id, "object": "model", "created": _STARTED_AT, "owned_by": "vaani"}
-            for model_id in (*_TTS_MODELS, *_ASR_MODELS)
+            for model_id in (*_PUBLIC_TTS_MODELS, *_ASR_MODELS)
         ],
     }
 
@@ -817,7 +881,7 @@ def health(request: Request) -> dict[str, object]:
         "version": __version__,
         "auth_mode": settings.auth_mode if settings else "required",
         "voices": [pack.id for pack in _list_voice_packs()],
-        "models": [*_TTS_MODELS, *_ASR_MODELS],
+        "models": [*_PUBLIC_TTS_MODELS, *_ASR_MODELS],
         "slots": slots,
         "asr_backend": settings.asr_backend if settings else "faster_whisper",
     }

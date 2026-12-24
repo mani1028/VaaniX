@@ -132,7 +132,7 @@ class Settings:
     max_audio_mb: int = field(default_factory=lambda: _int("VAANI_MAX_AUDIO_MB", 25, minimum=1, maximum=100))
 
     # --- Voices --------------------------------------------------------------
-    default_voice: str = field(default_factory=lambda: _str("VAANI_DEFAULT_VOICE", "telugu_srinivas"))
+    default_voice: str = field(default_factory=lambda: _str("VAANI_DEFAULT_VOICE", "telugu_sravani"))
     # The only style shipped in v2 Part 1. Any other value is rejected
     # with a 400, not silently mapped.
     allowed_styles: tuple[str, ...] = ("conversational",)
@@ -242,7 +242,7 @@ _ENV_KEYS: dict[str, tuple[str, ...]] = {
 
 _DEFAULTS: dict[str, Any] = {
     "server.host": "127.0.0.1",
-    "server.port": 8000,
+    "server.port": 8030,
     "server.rate_limit_per_minute": 2000,
     "server.cors_origins": [],
     "server.limit_concurrency": 256,
@@ -251,7 +251,7 @@ _DEFAULTS: dict[str, Any] = {
     "asr.backend": "faster-whisper",
     "asr.decoding": "ctc",
     "tts.chain": ["hima-nano"],
-    "tts.default_voice": "telugu_srinivas",
+    "tts.default_voice": "telugu_sravani",
     "tts.default_engine": "hima-nano",
     "limits.tts_slots": 2,
     "limits.tts_queue": 128,
@@ -452,7 +452,7 @@ class EffectiveConfig:
     asr_backend: str = "faster-whisper"
     asr_decoding: str = "ctc"
     tts_chain: tuple[str, ...] = ("hima-nano",)
-    default_voice: str = "telugu_srinivas"
+    default_voice: str = "telugu_sravani"
     default_engine: str = "hima-nano"
     tts_slots: int = 2
     tts_queue: int = 128

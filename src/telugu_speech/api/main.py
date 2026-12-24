@@ -29,6 +29,7 @@ from telugu_speech.api.routes_detect import router as detect_router
 from telugu_speech.api.routes_openai import router as openai_router
 from telugu_speech.api.routes_stt import router as stt_router
 from telugu_speech.api.routes_tts import router as tts_router
+from telugu_speech.api.public_names import public_model, public_payload
 from telugu_speech.api.schemas import ModelInfo
 from telugu_speech.asr.infer import FasterWhisperBackend, IndicConformerBackend, decoding_from_env
 from telugu_speech.tts.infer import build_tts_backend
@@ -38,20 +39,53 @@ def _warm_default_voice() -> None:
 
     from telugu_speech.tts.voices import backend_for_voice
 
-    backend = backend_for_voice("telugu_srinivas")
+    from telugu_speech.tts.voices import preferred_voice
+
+    backend = backend_for_voice(preferred_voice())
     if backend is None:
         return
     with tempfile.TemporaryDirectory() as directory:
         backend.synthesize("నమస్కారం", None, "", Path(directory) / "warm.wav")
 
 
+_IDLE_THREAD_SWEEP_SECS = 15.0
+
+
+async def _sweep_idle_worker_threads() -> None:
+    """Retire idle AnyIO worker threads even when no request arrives.
+
+    Each worker thread that ran speech keeps about 50 MB of thread-local
+    buffers. AnyIO only retires threads that have been idle for 10 seconds
+    when a later request arrives, so after a burst of overlapping requests
+    that memory stayed held until someone sent another request. A no-op job
+    every 15 seconds lets AnyIO retire those idle threads, and their memory,
+    while the server is quiet.
+    """
+    import asyncio
+
+    import anyio
+
+    while True:
+        await asyncio.sleep(_IDLE_THREAD_SWEEP_SECS)
+        try:
+            await anyio.to_thread.run_sync(int)
+        except Exception:  # never let the sweep stop the server
+            pass
+
+
 @asynccontextmanager
 async def _lifespan(_app: FastAPI):
+    import asyncio
+
     if os.environ.get("TELUGU_WARMUP") == "1":
         import anyio
 
         await anyio.to_thread.run_sync(_warm_default_voice)
-    yield
+    sweeper = asyncio.create_task(_sweep_idle_worker_threads())
+    try:
+        yield
+    finally:
+        sweeper.cancel()
 
 
 app = FastAPI(
@@ -71,7 +105,8 @@ if _cors_origins:
         CORSMiddleware,
         allow_origins=_cors_origins,
         allow_methods=["GET", "POST", "OPTIONS"],
-        allow_headers=["Authorization", "Content-Type"],
+        allow_headers=["Authorization", "Content-Type", "X-API-Key"],
+        expose_headers=["X-Sample-Rate", "X-Vaani-Cache", "X-Vaani-Model", "X-Vaani-Voice"],
     )
 app.include_router(asr_router)
 app.include_router(detect_router)
@@ -118,10 +153,16 @@ async def _vaani_used_headers(request: Request, call_next):
     model = used.get("model")
     voice = used.get("voice")
     if model is None and body_json is not None:
-        model = TTS_MODEL_ALIASES.get(str(body_json.get("model", "")).strip())
-        voice = VOICE_ALIASES.get(str(body_json.get("voice", "")).strip().lower())
+        model = TTS_MODEL_ALIASES.get(str(body_json.get("model", "vaani-tts")).strip())
+        requested_voice = str(body_json.get("voice", "sravani")).strip().lower()
+        if requested_voice in ("", "telugu_default", "default"):
+            from telugu_speech.tts.voices import preferred_voice
+
+            voice = preferred_voice()
+        else:
+            voice = VOICE_ALIASES.get(requested_voice)
     if model:
-        response.headers["X-Vaani-Model"] = str(model)
+        response.headers["X-Vaani-Model"] = public_model(model)
     if voice:
         response.headers["X-Vaani-Voice"] = str(voice)
     return response
@@ -269,7 +310,7 @@ def health() -> dict:
         pool = get_pool()
     except Exception:
         pool = None
-    components = component_status(pool=pool, registry=registry, config=cfg, legacy_voices=legacy)
+    components = public_payload(component_status(pool=pool, registry=registry, config=cfg, legacy_voices=legacy))
     return {
         "status": components["overall"],
         "auth_mode": auth_mode,
@@ -348,7 +389,7 @@ def reload_server(
                 "warnings": [],
                 "voices": [],
                 "models": [],
-                "config": current.redacted(),
+                "config": public_payload(current.redacted()),
             },
         )
     try:
@@ -387,9 +428,10 @@ def reload_server(
             "errors": errors,
             "warnings": warnings,
             "voices": voices,
-            "models": [f"vaani-tts-{e}" for e in cfg.tts_chain] + [f"vaani-asr-{m}" for m in cfg.asr_chain],
+            "models": list(dict.fromkeys(public_model(f"vaani-tts-{e}") for e in cfg.tts_chain))
+            + [f"vaani-asr-{m}" for m in cfg.asr_chain],
             "rejected": reg_status.get("rejected", []),
-            "config": cfg.redacted(),
+            "config": public_payload(cfg.redacted()),
         },
     )
 
@@ -412,7 +454,7 @@ def effective_config(
         cfg = get_config()
     except ConfigError as exc:
         return JSONResponse(status_code=400, content={"error": {"message": str(exc), "type": "invalid_request_error", "code": "config_invalid"}})
-    return JSONResponse(content=cfg.redacted())
+    return JSONResponse(content=public_payload(cfg.redacted()))
 
 
 @app.get("/api/v1/models", response_model=list[ModelInfo])
@@ -435,7 +477,7 @@ def models() -> list[ModelInfo]:
             ),
         ),
         ModelInfo(
-            id="lite/models/hima-tts-nano-te",
+            id="vaanix-voices",
             task="tts",
             available=pack_ready(),
             note="Low-memory Telugu TTS. Trained voices telugu_srinivas and telugu_sravani. License: other.",
@@ -495,7 +537,25 @@ if os.environ.get("BHASHA_ENABLE_PLATFORM", "1") == "1":
             pass
 
 
+def _disable_macos_large_malloc_cache() -> None:
+    """Re-exec with MallocLargeCache=0 on macOS so freed ONNX/NumPy buffers return to the OS.
+
+    macOS libsystem_malloc keeps freed large allocations as dirty pages in
+    phys_footprint unless MallocLargeCache=0 is set before process start.
+    os.execv replaces the process in-place, preserving PID and arguments.
+    """
+    if sys.platform != "darwin" or "MallocLargeCache" in os.environ:
+        return
+    if not sys.argv or not sys.argv[0]:
+        return
+    if not Path(sys.argv[0]).is_file():
+        return
+    os.environ["MallocLargeCache"] = "0"
+    os.execv(sys.executable, [sys.executable, *sys.argv])
+
+
 def main() -> None:
+    _disable_macos_large_malloc_cache()
     import uvicorn
 
     # v2.1: host/port/concurrency come from the validated effective config

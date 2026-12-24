@@ -20,7 +20,7 @@ All dates 2026. Unverified items are marked as such — nothing here claims a te
 - New `src/telugu_speech/tts/providers/`: `base`, `hima_nano`, `piper`, `onnx_vits` behind one engine protocol.
 - `tts/voices.py` refactored, `backend_for_voice()` signature preserved exactly.
 - `configs/voices/srinivas.yaml` + `sravani.yaml`, `docs/ARCHITECTURE.md`, `docs/VOICE_PACK.md`.
-- Real Hima facts corrected: 62M params, ONNX int8, 24 kHz, 15.0× real-time at 4 threads, 84 MB model files; chunks cap 180 chars, text cap 2000.
+- Real VaaniX facts corrected: 62M params, ONNX int8, 24 kHz, 15.0× real-time at 4 threads, 84 MB model files; chunks cap 180 chars, text cap 2000.
 - **Blocker:** both manifests ship with a zero `sha256` — the registry rejects both packs until Mani fills the real hash (legacy fallback keeps voices working).
 
 ### Part 2 — OpenAI-compatible API
@@ -28,7 +28,7 @@ All dates 2026. Unverified items are marked as such — nothing here claims a te
 - New `src/telugu_speech/api/routes_openai.py`: `POST /v1/audio/speech`, `POST /v1/audio/transcriptions`, `GET /v1/models`, `GET /v1/audio/voices`, `GET /health`. Bearer or `X-API-Key`, 60 req/min per key on `/v1/audio/*`, OpenAI-shaped errors.
 - `docs/API_V2.md` with Python + JS SDK examples (only `base_url` changes).
 - Old `/api/v1/*` routes untouched.
-- Caveats: `vaani-tts-piper` is an alias for the installed Hima engine, not Piper; `speed` and ASR `temperature` are accepted no-ops; `mp3`/`opus`/`flac` need ffmpeg.
+- Caveats: `vaani-tts-piper` is an alias for the installed VaaniX engine, not Piper; `speed` and ASR `temperature` are accepted no-ops; `mp3`/`opus`/`flac` need ffmpeg.
 
 ### Part 3 — Benchmarks, Docker, tests
 
@@ -44,7 +44,7 @@ Unverified. No shell was available on the Mac for any part. Mani must run: `py_c
 ## 0.1.0 — Telugu Speech API (20 Nov 2026)
 
 - One Python process, FastAPI, Python 3.11. Telugu-only TTS + STT.
-- ASR: FasterWhisper tiny INT8 (`models/telugu-asr-micro`, ~42 MB). TTS: Hima Nano int8 pack (`lite/models/hima-tts-nano-te`, ~150 MB), voices Srinivas (male) and Sravani (female), 24 kHz.
+- ASR: FasterWhisper tiny INT8 (`models/telugu-asr-micro`, ~42 MB). TTS: VaaniX Nano int8 pack (`lite/models/hima-tts-nano-te`, ~150 MB), voices Srinivas (male) and Sravani (female), 24 kHz.
 - Routes: `POST /api/v1/tts/generate`, `POST /api/v1/asr/transcribe`, `POST /api/v1/tts/stream`, `GET /api/v1/health`.
 - Measured 20 Nov 2026: live decoder WER 0.2899 / CER 0.0811 on 10 clean clips (~71% of words right); tiny int8 on 10 FLEURS clips WER 0.4379 / CER 0.2760 / RTF 0.1095; 1 engine 260–470 MB, 2 engines 640–720 MB, recognizer +350–540 MB; ASR ~5× realtime; TTS 6–8 short lines/sec with 2 engines (Apple M5, 16 GB).
 - Known gaps: English words inside Telugu are often missed (English recall 0 of 53 on 16 Andhra clips); websocket answers a whole chunk with `streaming: false`; no measured Sarvam parity; voice naturalness not measured against other vendors.

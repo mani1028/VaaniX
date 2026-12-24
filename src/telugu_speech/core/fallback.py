@@ -169,7 +169,7 @@ VOICE_ALIASES = {
     "telugu_srinivas": "telugu_srinivas",
     "sravani": "telugu_sravani",
     "telugu_sravani": "telugu_sravani",
-    "telugu_default": "telugu_srinivas",
+    "telugu_default": "telugu_sravani",
 }
 
 
@@ -296,7 +296,7 @@ def component_status(pool: object | None = None,
     """
     cfg = config
     chain: list[str] = list(getattr(cfg, "asr_chain", ("telugu-asr-micro",))) if cfg is not None else ["telugu-asr-micro"]
-    default_voice = str(getattr(cfg, "default_voice", "telugu_srinivas")) if cfg is not None else "telugu_srinivas"
+    default_voice = str(getattr(cfg, "default_voice", "telugu_sravani")) if cfg is not None else "telugu_sravani"
 
     asr_entries = [probe_asr_entry(name).to_dict() for name in chain]
     asr_ok = [e for e in asr_entries if e["ok"]]

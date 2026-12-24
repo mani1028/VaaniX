@@ -60,9 +60,9 @@ class ErrorBody(BaseModel):
 class OpenAISpeechRequest(BaseModel):
     """POST /v1/audio/speech JSON body. Mirrors OpenAI's speech request."""
 
-    model: str = "vaani-tts-hima"
+    model: str = "vaani-tts"
     input: str = Field(min_length=1, max_length=4096)
-    voice: str = "srinivas"
+    voice: str = "sravani"
     response_format: str = "mp3"
     speed: float = Field(default=1.0, ge=0.25, le=4.0)
     stream: bool = False

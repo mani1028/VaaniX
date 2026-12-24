@@ -11,7 +11,7 @@ from fastapi import APIRouter, File, Header, HTTPException, Request, UploadFile
 
 from telugu_speech.api.auth import authorize
 from telugu_speech.api.schemas import AsrResponse
-from telugu_speech.api.uploads import UnreadableWav, read_wav_upload, require_readable_wav
+from telugu_speech.api.uploads import UnreadableWav, read_audio_upload, require_readable_audio
 from telugu_speech.asr.infer import ModelUnavailable
 from telugu_speech.text.normalization import NormalizationConfig, has_code_mix, normalize_text
 
@@ -32,14 +32,13 @@ async def transcribe(
         code = str(exc)
         status = 503 if code == "api_keys_not_configured" else 401
         raise HTTPException(status_code=status, detail={"code": code, "message": "Authentication failed."}) from exc
-    payload = await read_wav_upload(audio, settings.max_upload_bytes)
-    filename = Path(audio.filename or "audio.wav").name
+    payload, filename = await read_audio_upload(audio, settings.max_upload_bytes)
     backend = request.app.state.asr_backend
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory) / filename
         path.write_bytes(payload)
         try:
-            require_readable_wav(path)
+            require_readable_audio(path)
             hypothesis = await anyio.to_thread.run_sync(backend.transcribe, path)
         except UnreadableWav as exc:
             raise HTTPException(status_code=400, detail={"code": "invalid_audio", "message": str(exc)}) from exc

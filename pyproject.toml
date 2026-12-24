@@ -17,6 +17,7 @@ classifiers = [
   "Topic :: Multimedia :: Sound/Audio :: Speech",
 ]
 dependencies = [
+  "av>=11,<19",
   "fastapi>=0.115,<1",
   "faster-whisper>=1.0,<2",
   "numpy>=1.26,<3",
@@ -30,8 +31,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-asr = ["faster-whisper>=1.0,<2"]
+asr = ["av>=11,<19", "faster-whisper>=1.0,<2"]
 host = [
+  "av>=11,<19",
   "faster-whisper>=1.0,<2",
   "onnxruntime>=1.17,<2",
   "safetensors>=0.4,<1",

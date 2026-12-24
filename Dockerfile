@@ -1,4 +1,4 @@
-# Vaani X 0.2.0 — slim CPU image.
+# Vaani X 0.2.4 — slim CPU image.
 #
 # What is in this image: Python 3.11, ffmpeg, the telugu-speech package and
 # its [host] extra (faster-whisper + onnxruntime + safetensors +
@@ -16,14 +16,14 @@
 # configs/detection.yaml is missing. See docs/LIGHTWEIGHT.md.
 #
 # Build (from the repo root):
-#   docker build -t vaani-x:0.2.0-slim .
+#   docker build -t vaani-x:0.2.4-slim .
 # Run (see docs/DEPLOYMENT_TIERS.md for the tiers):
-#   docker run --rm -p 8000:8000 \
+#   docker run --rm -p 8030:8030 \
 #     -e TELUGU_API_KEYS='choose-a-long-random-key' \
 #     -v vaani-cache:/home/vaani/.cache/vaani \
 #     -v "$PWD/models:/app/models:ro" \
 #     -v "$PWD/lite:/app/lite:ro" \
-#     vaani-x:0.2.0-slim
+#     vaani-x:0.2.4-slim
 #
 # A :gpu image is a separate tag and is NOT built by this Dockerfile.
 # Image size is not claimed here: measure it with `docker images vaani-x`
@@ -34,7 +34,7 @@ ENV PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PATH=/home/vaani/.local/bin:$PATH \
     TELUGU_HOST=0.0.0.0 \
-    TELUGU_PORT=8000 \
+    TELUGU_PORT=8030 \
     BHASHA_ENABLE_PLATFORM=0 \
     VAANI_CACHE_DIR=/home/vaani/.cache/vaani
 
@@ -58,9 +58,9 @@ RUN pip install --user ".[host]" \
 COPY --chown=vaani:vaani scripts/docker-entrypoint.sh ./docker-entrypoint.sh
 RUN chmod +x ./docker-entrypoint.sh
 
-EXPOSE 8000
+EXPOSE 8030
 VOLUME ["/home/vaani/.cache/vaani"]
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=4)"
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8030/api/v1/health', timeout=4)"
 ENTRYPOINT ["/app/docker-entrypoint.sh"]
 CMD ["telugu-api"]

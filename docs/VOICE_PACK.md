@@ -77,7 +77,7 @@ and never silently substitutes another voice.
 | `telugu_srinivas` | Srinivas | male | `hima-nano` | Manifest template in `configs/voices/srinivas.yaml` — `sha256` / `licence` / `sample_rate` are **TBD** (Mac offline, pack unread). Fill them from `lite/models/hima-tts-nano-te/` before shipping. |
 | `telugu_sravani` | Sravani | female | `hima-nano` | Same as above — `configs/voices/sravani.yaml`. |
 
-Defaults are unchanged: default voice `telugu_srinivas`, style
+Default voice is `telugu_sravani`, style
 `conversational` only. Any other style is a 400, not a silent mapping.
 
 ## 6. What a voice pack must NOT do

@@ -22,13 +22,14 @@ models:
     kind: asr
     backend: faster_whisper
     repo: local
+    source_repo: vasista22/whisper-telugu-tiny
     local_path: models/telugu-asr-micro
     size_mb: 42
     ram_mb: ~360
     licence: Apache-2.0
     status: installed
-    revision: TBD
-    sha256: TBD
+    revision: local-ct2-int8
+    sha256: df225a17285eb5f400e639421c1ead155e214fef7ebb512120d515e66261007d
     expected_wer:
       test_set: FLEURS te_in, 10 clean clips, 20 Nov 2026 (this repo)
       wer: 0.4379

@@ -11,7 +11,7 @@
 //
 // What to expect:
 //   - speech.wav is written next to this file (24 kHz WAV from the
-//     installed Hima voice; model name vaani-tts-piper is an alias for
+//     installed VaaniX voice; model name vaani-tts-piper is an alias for
 //     that engine, not Piper — see docs/API_V2.md).
 //   - The transcript of clip.wav is printed. Telugu only.
 //
@@ -27,8 +27,8 @@ const client = new OpenAI({
 
 // --- Text to speech ---
 const speech = await client.audio.speech.create({
-  model: "vaani-tts-hima",
-  voice: "srinivas", // or "sravani", "telugu_srinivas", "telugu_sravani"
+  model: "vaani-tts",
+  voice: "sravani", // the default; or "srinivas", "telugu_srinivas", "telugu_sravani"
   input: "నమస్కారం",
   response_format: "wav", // wav always works; mp3/opus/flac need ffmpeg
 });

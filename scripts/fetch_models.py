@@ -75,6 +75,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--model", help="Model id from configs/models.yaml.")
     parser.add_argument("--list", action="store_true", help="List catalogue models and exit.")
     parser.add_argument("--dry-run", action="store_true", help="Print what would be fetched, download nothing.")
+    parser.add_argument("--verify", action="store_true", help="Verify an installed local model against its recorded sha256.")
     args = parser.parse_args(argv)
 
     try:
@@ -93,8 +94,28 @@ def main(argv: list[str] | None = None) -> int:
     if model is None:
         print(f"unknown model {args.model!r}; see --list", file=sys.stderr)
         return 2
+    if args.verify:
+        local_path = Path(str(model.get("local_path") or (MODELS_ROOT / str(args.model))))
+        expected_sha = str(model.get("sha256", "TBD"))
+        if not local_path.is_dir():
+            print(f"MISSING: {local_path} does not exist.", file=sys.stderr)
+            return 2
+        actual = combined_sha(local_path)
+        if expected_sha == "TBD":
+            print(f"{args.model}: present at {local_path}, combined sha256={actual} (no pinned sha256 in configs/models.yaml)")
+            return 0
+        if actual == expected_sha:
+            print(f"OK: {args.model} at {local_path} verified (sha256={actual}).")
+            return 0
+        print(f"SHA MISMATCH for {args.model}: got {actual}, expected {expected_sha}", file=sys.stderr)
+        return 3
     if model.get("repo") == "local":
-        print(f"{args.model} is a local model ({model.get('local_path')}); nothing to fetch.")
+        print(
+            f"{args.model} is built locally at {model.get('local_path')} "
+            f"(source: {model.get('source_repo', 'local')}). "
+            "Build with: python scripts/compress_models.py --asr-only ; "
+            f"verify with: python scripts/fetch_models.py --model {args.model} --verify"
+        )
         return 0
     revision = str(model.get("revision", "TBD"))
     expected_sha = str(model.get("sha256", "TBD"))

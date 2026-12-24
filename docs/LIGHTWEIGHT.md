@@ -40,15 +40,15 @@ dependency to remove, because torch was never declared.**
 | Dependency (pin) | Imported by (first use found) | Verdict |
 | --- | --- | --- |
 | `fastapi>=0.115,<1` (core) | `api/main.py`, all `api/routes_*.py`, `platform/.../api.py` | KEEP |
-| `numpy>=1.26,<3` (core) | `api/routes_openai.py`, `audio/*`, `tts/providers/hima_nano.py`, Hima pack `hima_onnx` | KEEP |
+| `numpy>=1.26,<3` (core) | `api/routes_openai.py`, `audio/*`, `tts/providers/hima_nano.py`, VaaniX pack `hima_onnx` | KEEP |
 | `pydantic>=2.6,<3` (core) | `api/schemas.py`, `platform/.../api.py` | KEEP |
 | `python-multipart>=0.0.9,<1` (core) | FastAPI `UploadFile`/`File(...)` in `routes_openai.py`, `routes_stt.py`, `routes_asr.py`, `routes_detect.py`, `routes_tts.py` | KEEP |
-| `pyyaml>=6.0,<7` (core) | `core/config.py` (`_load_yaml_file`, lazy import), `core/registry.py` (lazy, with a dependency-free fallback parser), `detection/lid.py` (top-level), `evaluation/benchmark.py`, `asr/train.py`, `tts/train.py`, Hima pack `hima_onnx` | KEEP |
+| `pyyaml>=6.0,<7` (core) | `core/config.py` (`_load_yaml_file`, lazy import), `core/registry.py` (lazy, with a dependency-free fallback parser), `detection/lid.py` (top-level), `evaluation/benchmark.py`, `asr/train.py`, `tts/train.py`, VaaniX pack `hima_onnx` | KEEP |
 | `uvicorn>=0.30,<1` (core) | `api/main.py:main()` (`uvicorn.run`), `telugu-api` entry point | KEEP |
 | `faster-whisper>=1.0,<2` (`asr`, `host`) | `asr/infer.py:FasterWhisperBackend._load` (lazy), `detection/lid.py` (lazy, int8) | KEEP |
-| `onnxruntime>=1.17,<2` (`host`) | Hima pack `hima_onnx` (top-level), `tts/providers/onnx_vits.py` (lazy) | KEEP |
-| `safetensors>=0.4,<1` (`host`) | Hima pack `hima_onnx` (`safe_open`, `load_file`) | KEEP |
-| `sentencepiece>=0.2,<1` (`host`) | Hima pack `hima_onnx:OnnxTTS.__init__` (`SentencePieceProcessor`, loads `tokenizer.model`) | KEEP |
+| `onnxruntime>=1.17,<2` (`host`) | VaaniX pack `hima_onnx` (top-level), `tts/providers/onnx_vits.py` (lazy) | KEEP |
+| `safetensors>=0.4,<1` (`host`) | VaaniX pack `hima_onnx` (`safe_open`, `load_file`) | KEEP |
+| `sentencepiece>=0.2,<1` (`host`) | VaaniX pack `hima_onnx:OnnxTTS.__init__` (`SentencePieceProcessor`, loads `tokenizer.model`) | KEEP |
 | `httpx>=0.27,<1` (`dev`) | `fastapi.testclient.TestClient` (used by `tests/test_api.py`, `test_openai_compat.py`, `test_engine_pool.py`, …) and `scripts/test_sarvam.py` (opt-in Sarvam comparison) | KEEP |
 | `pytest>=8,<9` (`dev`, `bench`) | the whole `tests/` suite | KEEP |
 | `jiwer>=3,<4` (`bench`) | `telugu_speech/bench.py --crosscheck-jiwer` only (lazy import inside the flag branch) | KEEP |
@@ -66,7 +66,7 @@ FastAPI, so any working FastAPI install provides them.
 | `torch` | `tts/infer.py` (`MmsTtsBackend._load`, `CompactMmsTtsBackend._load`, `IndicF5Backend._load` — all lazy), `asr/infer.py` (`IndicConformerBackend._load` — lazy), `audio/vad.py:silero_vad` (lazy), `compression/export_onnx.py` (lazy), `scripts/compress_models.py` (top-level, one-off model build) | Adding it to any installed extra would pull ~1–2 GB into the server install / Docker image. Every runtime use fails closed with `ModelUnavailable` when torch is absent. Install it manually only if a legacy MMS / IndicConformer / Silero path is actually needed. |
 | `transformers` | Same lazy `_load` paths as torch (`tts/infer.py`, `asr/infer.py` via NeMo), `platform/.../translate.py` (lazy, IndicTrans2), `scripts/fetch_mms_tts.py`, `scripts/compress_models.py` | Same as torch: lazy, optional, fails closed. |
 | `datasets`, `huggingface_hub` | `scripts/fetch_fleurs_sample.py` (`datasets` + `soundfile`, top-level), `scripts/fetch_models.py` + `scripts/fetch_lite_voice.py` (`huggingface_hub`, lazy) | One-off data/model fetch scripts, not the server. |
-| `soundfile` | `audio/resampling.py:read_wav` (optional, `try/except ImportError` → stdlib `wave` fallback), Hima pack `hima_onnx.save()` (never called by this repo — WAVs are written with stdlib `wave`), `scripts/fetch_fleurs_sample.py` | Not needed on the server path. Do not add. |
+| `soundfile` | `audio/resampling.py:read_wav` (optional, `try/except ImportError` → stdlib `wave` fallback), VaaniX pack `hima_onnx.save()` (never called by this repo — WAVs are written with stdlib `wave`), `scripts/fetch_fleurs_sample.py` | Not needed on the server path. Do not add. |
 | `piper-tts` | `tts/providers/piper.py` (lazy; raises a clear `EngineNotLoadedError` telling the operator to `pip install piper-tts`) | Optional future engine; no Piper pack is installed. |
 | `sounddevice` / `pyaudio` | `scripts/record_clips.py` (optional; refuses to record without one) | Recording script only. |
 
@@ -83,7 +83,7 @@ du -sh .venv311
 
 There is no `requirements*.txt` at the repo root; `pyproject.toml`
 is the only dependency declaration (the single `requirements.txt`
-in the tree is the Hima pack's own:
+in the tree is the VaaniX pack's own:
 `onnxruntime, numpy, safetensors, sentencepiece, soundfile, pyyaml` —
 all covered by core + `[host]` except `soundfile`, see above).
 
@@ -127,7 +127,7 @@ cold-start timing, that is a deliberate safety-vs-latency decision.
 Also documented, NOT changed: `app.state.tts_backend` (the legacy
 MMS backend object built in `configure()`) is never used for
 synthesis by any server route — `/api/v1/tts/generate` and
-`/v1/audio/speech` both go through `backend_for_voice()` (Hima
+`/v1/audio/speech` both go through `backend_for_voice()` (VaaniX
 int8). The only server read of it is the `.name` check in
 `/api/v1/tts/voices/custom` (IndicF5 gate). Its constructor is
 cheap and loads nothing, so removing it would save nothing
@@ -140,7 +140,7 @@ measurable and would touch two route files; left alone.
 | ASR default chain `asr.chain: [telugu-asr-micro]` (`configs/vaani.yaml`) | faster-whisper tiny, `models/telugu-asr-micro` (42.2 MiB on disk, BASELINE) | INT8 — `asr/decode.py:DecodingConfig.compute_type = "int8"` (default), passed as `compute_type=` to `WhisperModel` in `asr/infer.py:FasterWhisperBackend._load` |
 | ASR alternate `telugu-asr` (small, 241.4 MiB) | Same code path, `models/telugu-asr` | INT8 (same `compute_type`, same int8 `model.bin`) |
 | LID (`/api/v1/detect`) | faster-whisper multilingual tiny, `models/whisper-multilingual-tiny` | INT8 — hardcoded `compute_type="int8"` in `detection/lid.py` |
-| TTS default chain `tts.chain: [hima-nano]`, voice `telugu_srinivas` | Hima ONNX, `lite/models/hima-tts-nano-te` (62M params) | INT8 — `tts/voices.py` builds `OnnxTTS(..., precision="int8")`; loads `onnx/voices/step_int8.onnx` + `frame_int8.onnx` + `decoder_int8.onnx` |
+| TTS default chain `tts.chain: [hima-nano]`, voice `telugu_sravani` | VaaniX ONNX, `lite/models/hima-tts-nano-te` (62M params) | INT8 — `tts/voices.py` builds `OnnxTTS(..., precision="int8")`; loads `onnx/voices/step_int8.onnx` + `frame_int8.onnx` + `decoder_int8.onnx` |
 | TTS alternate voice `telugu_sravani` | Same shared pack, other speaker preset | INT8 (same pack) |
 
 FP32 paths that still exist, and why they were left alone:
@@ -157,11 +157,11 @@ explicit `mms` setting is routed to the compact backend by
   (`weights.int8.npz` + `scales.json`, 25.1 MiB) but dequantizes
   into FP32 torch tensors in RAM at `_load()` time — so its RAM
   footprint is FP32-sized. It is not on any default serving path
-  (see §2: the server synthesises through Hima), and it is only
+  (see §2: the server synthesises through VaaniX), and it is only
   reachable via the explicit `mms-micro` legacy backend or
   `scripts/e2e_offline.py`. Left as-is; do not present the micro
   MMS pack as an INT8-RAM option.
-* The vendored Hima pack's own default is `precision="fp32"`
+* The vendored VaaniX pack's own default is `precision="fp32"`
   (`hima_onnx/__init__.py:OnnxTTS.__init__`), but this repo always
   passes `precision="int8"`. Upstream default left untouched.
 * `IndicConformerBackend` / `IndicF5Backend` need torch +
@@ -229,10 +229,10 @@ right bound could not be verified from the file API alone.
 | --- | --- | --- |
 | Declared dependencies | core 6, `asr` 1, `host` 4, `dev` 2, `bench` 2 (`pyproject.toml`) | **Unchanged** — every one is imported; nothing dropped, nothing added |
 | Undeclared but used | torch / transformers / datasets / huggingface_hub / soundfile (BASELINE noted soundfile + datasets + huggingface_hub) | **Unchanged, now documented** in §1 + a `pyproject.toml` comment — deliberately not added |
-| Models on disk | `models/` 547,149,697 B (~521.8 MiB); Hima pack ~151 MB | **Unchanged** — no model added, moved, or deleted |
+| Models on disk | `models/` 547,149,697 B (~521.8 MiB); VaaniX pack ~151 MB | **Unchanged** — no model added, moved, or deleted |
 | Model load at import/startup | None (constructors lazy; verified by re-reading `main.py`, `core/engine.py`, `asr/infer.py`, `tts/infer.py`, `tts/voices.py`) | **Unchanged, now pinned** by `tests/test_lightweight.py` (5 tests) |
 | Default ASR precision | int8 (`compute_type="int8"`) | **Unchanged** |
-| Default TTS precision | Hima int8 (`precision="int8"`) | **Unchanged** |
+| Default TTS precision | VaaniX int8 (`precision="int8"`) | **Unchanged** |
 | FP32 MMS on any default path | None | **Unchanged** (reachable only via explicit `TELUGU_TTS_BACKEND=mms` + missing micro dir) |
 | Dockerfile | slim, no `configs/` | **+1 COPY line** (`configs/`); base, install, entrypoint unchanged |
 | docker-compose.yml | models + lite mounted read-only, cache volume | **Unchanged** |
@@ -267,7 +267,7 @@ curl -s http://127.0.0.1:8000/health
 curl -s -H "Authorization: Bearer $KEY" http://127.0.0.1:8000/v1/models
 curl -s -H "Authorization: Bearer $KEY" http://127.0.0.1:8000/v1/audio/voices
 curl -s -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
-  -d '{"model": "vaani-tts-hima", "input": "నమస్కారం", "voice": "srinivas", "response_format": "wav"}' \
+  -d '{"model": "vaani-tts", "input": "నమస్కారం", "voice": "sravani", "response_format": "wav"}' \
   http://127.0.0.1:8000/v1/audio/speech -o /tmp/vaani-smoke.wav && ls -l /tmp/vaani-smoke.wav
 curl -s -H "Authorization: Bearer $KEY" -F file=@data/raw/fleurs_te/fleurs_000.wav \
   -F model=vaani-asr-small http://127.0.0.1:8000/v1/audio/transcriptions

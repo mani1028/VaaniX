@@ -25,7 +25,7 @@ def test_listed_voices_are_spread_across_one_pack() -> None:
     assert not Path("pro").exists()
     default = backend_for_voice("telugu_default")
     assert default is not None
-    assert default.speaker == "Srinivas"
+    assert default.speaker == "Sravani"
     assert default.requires_reference is False
 
 

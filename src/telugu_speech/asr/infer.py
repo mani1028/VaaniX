@@ -8,6 +8,7 @@ import threading
 from typing import Protocol
 
 from telugu_speech.asr.decode import DecodingConfig, segment_quality, word_quality
+from telugu_speech.asr.utf8_repair import repair_segments
 from telugu_speech.text.postprocess import clean_transcript
 
 
@@ -236,6 +237,7 @@ class FasterWhisperBackend:
                 word_timestamps=True,
                 hallucination_silence_threshold=config.hallucination_silence_threshold,
             )
+            segments = repair_segments(list(segments), model)
             kept: list[TranscribedSegment] = []
             for segment in segments:
                 if not _segment_kept(segment, config):

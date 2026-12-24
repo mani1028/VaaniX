@@ -23,7 +23,7 @@ docs/benchmark_results.md. Do not quote a tier number that is still TBD.
 
 | Tier | Hardware | What runs | Slots | Expected behaviour |
 | --- | --- | --- | ---: | --- |
-| **Pi 4 (edge)** | Raspberry Pi 4, 2–4 GB RAM, ARM | Hima int8 voice only; ASR only if the tiny model is validated on ARM (Piper is a future pack, not the shipped engine) | `TELUGU_SPEECH_SLOTS=1` | TBD — Pi 4 RTF/RAM not measured yet |
+| **Pi 4 (edge)** | Raspberry Pi 4, 2–4 GB RAM, ARM | VaaniX int8 voice only; ASR only if the tiny model is validated on ARM (Piper is a future pack, not the shipped engine) | `TELUGU_SPEECH_SLOTS=1` | TBD — Pi 4 RTF/RAM not measured yet |
 | **Tiny VPS (the #1 claim)** | 1–2 GB RAM, 2 vCPU, no GPU | 1 ASR model + 1 voice pack, lazy-loaded | `TELUGU_SPEECH_SLOTS=1` (1 GB) or `2` (2 GB) | 1 engine 260–470 MB (M5 figure; VPS figure TBD). Load ONE ASR model at a time. |
 | **Small VPS** | 4 GB RAM, 2–4 vCPU | ASR + voice pack, room for a second voice | `TELUGU_SPEECH_SLOTS=2`–`4` | 2 engines 640–720 MB + recognizer 350–540 MB (M5 figures; VPS figure TBD) |
 | **GPU (opt-in)** | 4–6 GB VRAM | Quality-tier voices/models only when a `:gpu` image exists | `TELUGU_SPEECH_SLOTS=4` | TBD — no `:gpu` image is built by this repo yet |

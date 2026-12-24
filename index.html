@@ -177,10 +177,10 @@
       <div><dt>Language</dt><dd>Telugu only</dd></div>
       <div><dt>What it does</dt><dd>Speaks and transcribes</dd></div>
       <div><dt>Voices</dt><dd>Srinivas and Sravani</dd></div>
-      <div><dt>Voice engine</dt><dd>Hima ONNX int8, about 150 MB</dd></div>
+      <div><dt>Voice engine</dt><dd>VaaniX voice engine, ONNX int8, about 150 MB</dd></div>
       <div><dt>Recognizer</dt><dd>Tiny int8, WER 0.2899 on 10 clean clips</dd></div>
       <div><dt>Voice check</dt><dd>Relative CER 0.081 on 12 sentences</dd></div>
-      <div><dt>Memory</dt><dd>260–470 MB one voice, 640–720 MB for two</dd></div>
+      <div><dt>Memory</dt><dd>46 MB idle, 191 MB after one voice, 327 MB after voice and recognizer</dd></div>
       <div><dt>API</dt><dd>OpenAI-style /v1/audio/*</dd></div>
     </dl>
     <section class="stage" id="voices" aria-label="Voice studio">
@@ -192,14 +192,14 @@
         <div class="studio">
           <div>
             <div class="voices" role="group" aria-label="Voice">
-              <button type="button" data-voice="telugu_srinivas" aria-pressed="true">Srinivas · Male</button>
-              <button type="button" data-voice="telugu_sravani" aria-pressed="false">Sravani · Female</button>
+              <button type="button" data-voice="telugu_srinivas" aria-pressed="false">Srinivas · Male</button>
+              <button type="button" data-voice="telugu_sravani" aria-pressed="true">Sravani · Female · Default</button>
             </div>
-            <label class="meta" for="say"><span id="voice-label">Text for Srinivas</span><span id="count">0/2,000</span></label>
+            <label class="meta" for="say"><span id="voice-label">Text for Sravani</span><span id="count">0/2,000</span></label>
             <textarea id="say">ధన్యవాదాలు. మళ్ళీ మాట్లాడుదాం.</textarea>
-            <p class="meta" id="pack-note">Srinivas and Sravani share one voice pack: lite/models/hima-tts-nano-te. Play on this computer needs no key. Saved samples play on GitHub too.</p>
-            <audio id="sample-srinivas" controls src="lite/voices/samples/srinivas.wav" preload="none"></audio>
-            <audio id="sample-sravani" controls src="lite/voices/samples/sravani.wav" preload="none" hidden></audio>
+            <p class="meta" id="pack-note">Srinivas and Sravani share one VaaniX voice pack. Play on this computer needs no key. Saved samples play on GitHub too.</p>
+            <audio id="sample-srinivas" controls src="lite/voices/samples/srinivas.wav" preload="none" hidden></audio>
+            <audio id="sample-sravani" controls src="lite/voices/samples/sravani.wav" preload="none"></audio>
             <div class="playrow">
               <button type="button" class="pill dark" id="speak">Play</button>
               <button type="button" class="pill light" id="sample">Play sample</button>
@@ -211,8 +211,8 @@
           <div>
             <h2 style="font-size:1rem;text-align:left;margin:0 0 0.6rem">Scenes</h2>
             <div class="scenes">
-              <button type="button" class="scene" data-voice="telugu_srinivas"><span class="dot">▶</span><span><strong>Srinivas</strong><span>Deep male · Hima · 24 kHz</span></span></button>
-              <button type="button" class="scene" data-voice="telugu_sravani"><span class="dot">▶</span><span><strong>Sravani</strong><span>Female · Hima · 24 kHz</span></span></button>
+              <button type="button" class="scene" data-voice="telugu_srinivas"><span class="dot">▶</span><span><strong>Srinivas</strong><span>Deep male · 24 kHz</span></span></button>
+              <button type="button" class="scene" data-voice="telugu_sravani"><span class="dot">▶</span><span><strong>Sravani</strong><span>Female · Default · 24 kHz</span></span></button>
             </div>
           </div>
         </div>
@@ -258,11 +258,11 @@
       </article>
       <article>
         <h3>One server, many sites</h3>
-        <p>Start <code>telugu-api</code> once. Each website changes only the base URL. An OpenAI SDK works: <code>base_url="http://127.0.0.1:8000/v1"</code>.</p>
+        <p>Start <code>telugu-api</code> once. Each website changes only the base URL. An OpenAI SDK works: <code>base_url="http://127.0.0.1:8030/v1"</code>.</p>
       </article>
       <article>
         <h3>Small machine</h3>
-        <p>CPU only. One voice in memory is about 260–470 MB. Two voices speaking at the same time are about 640–720 MB. The recognizer adds about 350–540 MB. Short lines: about 6–8 new lines per second with 2 engines. Measured 20 Nov 2026 on an Apple M5.</p>
+        <p>CPU only. Idle, before any call, the server uses 46 MB. After one voice speaks it uses 191 MB, and 327 MB once the recognizer has also run. Eight speech calls at the same time peaked at 913 MB, then settled near 359 MB within about 25 seconds, with no more requests. Long speech is decoded in short overlapping pieces. Measured 24 Dec 2026 on an Apple M5, 16 GB.</p>
       </article>
       <article>
         <h3>Listening accuracy</h3>
@@ -295,7 +295,7 @@
         <h3>3. Run</h3>
         <p>No key. The server listens on this computer.</p>
         <p><code>telugu-api</code></p>
-        <p>Then open <code>http://127.0.0.1:8000/</code>.</p>
+        <p>Then open <code>http://127.0.0.1:8030/</code>.</p>
       </article>
     </div>
 
@@ -307,11 +307,11 @@
         <p>Start the server with step 3. Your app sends text or a WAV, and reads the reply. No internet service is called.</p>
         <p><strong>Make it speak.</strong> Send Telugu text. The reply includes <code>audio_url</code>. Open that address to get the WAV.</p>
         <pre id="snippet">curl -s -H "Content-Type: application/json" \
-  -d '{"text":"నమస్కారం","language":"te","voice":"telugu_srinivas","format":"wav"}' \
-  http://127.0.0.1:8000/api/v1/tts/generate</pre>
+  -d '{"text":"నమస్కారం","language":"te","voice":"telugu_sravani","format":"wav"}' \
+  http://127.0.0.1:8030/api/v1/tts/generate</pre>
         <p><strong>Make it listen.</strong> Send a normal WAV file. The reply field <code>text</code> is the transcript. Place the recognizer in <code>models/telugu-asr-micro</code>. Those weights are separate from the <code>vaanix</code> package.</p>
         <pre>curl -s -F "audio=@clip.wav;type=audio/wav" \
-  http://127.0.0.1:8000/api/v1/asr/transcribe</pre>
+  http://127.0.0.1:8030/api/v1/asr/transcribe</pre>
         <p>No password is required. If you later let other computers reach this port, set <code>TELUGU_SPEECH_AUTH=required</code> and <code>TELUGU_API_KEYS</code>.</p>
       </article>
       <article>
@@ -321,7 +321,7 @@
         <pre id="direct-tts">from pathlib import Path
 from telugu_speech.tts.voices import backend_for_voice
 
-engine = backend_for_voice("telugu_srinivas")
+engine = backend_for_voice("telugu_sravani")
 engine.synthesize("నమస్కారం", None, "", Path("speech.wav"))</pre>
         <p><strong>Make it listen.</strong> This prints the transcript. Point it at <code>models/telugu-asr-micro</code> after you add that folder next to the package.</p>
         <pre>from pathlib import Path
@@ -341,7 +341,7 @@ print(engine.transcribe(Path("clip.wav")))</pre>
       telugu_srinivas: { label: "Srinivas", sample: "srinivas.wav" },
       telugu_sravani: { label: "Sravani", sample: "sravani.wav" }
     };
-    let current = "telugu_srinivas";
+    let current = "telugu_sravani";
     const say = document.getElementById("say");
     const player = document.getElementById("player");
     const status = document.getElementById("status");
@@ -351,7 +351,7 @@ print(engine.transcribe(Path("clip.wav")))</pre>
       const voice = voices[id];
       document.querySelectorAll("[data-voice]").forEach((node) => node.setAttribute("aria-pressed", String(node.dataset.voice === id && node.parentElement.classList.contains("voices"))));
       document.getElementById("voice-label").textContent = "Text for " + voice.label;
-      document.getElementById("snippet").textContent = "curl -s -H \"Authorization: Bearer $TELUGU_API_KEYS\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"text\":\"నమస్కారం\",\"language\":\"te\",\"voice\":\"" + id + "\",\"format\":\"wav\"}' \\\n  http://127.0.0.1:8000/api/v1/tts/generate";
+      document.getElementById("snippet").textContent = "curl -s -H \"Authorization: Bearer $TELUGU_API_KEYS\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"text\":\"నమస్కారం\",\"language\":\"te\",\"voice\":\"" + id + "\",\"format\":\"wav\"}' \\\n  http://127.0.0.1:8030/api/v1/tts/generate";
       document.getElementById("direct-tts").textContent = "from pathlib import Path\nfrom telugu_speech.tts.voices import backend_for_voice\n\nengine = backend_for_voice(\"" + id + "\")\nengine.synthesize(\"నమస్కారం\", None, \"\", Path(\"speech.wav\"))";
     }
     async function playBlob(blob) {

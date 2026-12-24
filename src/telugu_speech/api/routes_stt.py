@@ -17,7 +17,7 @@ from fastapi import APIRouter, File, Header, HTTPException, Query, Request, Uplo
 
 from telugu_speech.api.auth import authorize
 from telugu_speech.api.schemas import AsrResponse
-from telugu_speech.api.uploads import UnreadableWav, read_wav_upload, require_readable_wav
+from telugu_speech.api.uploads import UnreadableWav, read_audio_upload, require_readable_audio
 from telugu_speech.asr.infer import ModelUnavailable
 from telugu_speech.text.normalization import NormalizationConfig, has_code_mix, normalize_text
 from telugu_speech.text.styles import apply_output_style
@@ -35,13 +35,14 @@ def _auth_http(request: Request, authorization: str | None) -> None:
         raise HTTPException(status_code=status, detail={"code": code, "message": "Authentication failed."}) from exc
 
 
-def transcribe_wav(request: Request, payload: bytes, style: str) -> AsrResponse:
+def transcribe_wav(request: Request, payload: bytes, style: str, filename: str = "audio.wav") -> AsrResponse:
     backend = request.app.state.asr_backend
+    safe_name = Path(filename or "audio.wav").name
     with tempfile.TemporaryDirectory() as directory:
-        path = Path(directory) / "audio.wav"
+        path = Path(directory) / safe_name
         path.write_bytes(payload)
         try:
-            require_readable_wav(path)
+            require_readable_audio(path)
             hypothesis = backend.transcribe(path)
         except UnreadableWav as exc:
             raise HTTPException(status_code=400, detail={"code": "invalid_audio", "message": str(exc)}) from exc
@@ -71,8 +72,8 @@ async def stt(
     authorization: str | None = Header(default=None),
 ) -> AsrResponse:
     _auth_http(request, authorization)
-    payload = await read_wav_upload(audio, request.app.state.settings.max_upload_bytes)
-    return await anyio.to_thread.run_sync(transcribe_wav, request, payload, style)
+    payload, filename = await read_audio_upload(audio, request.app.state.settings.max_upload_bytes)
+    return await anyio.to_thread.run_sync(transcribe_wav, request, payload, style, filename)
 
 
 def _pcm_to_wav(pcm: bytes, sample_rate: int) -> bytes:

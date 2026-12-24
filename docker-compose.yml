@@ -1,9 +1,9 @@
-# Vaani X 0.2.0 — local / Tiny VPS deployment (CPU only).
+# Vaani X 0.2.4 — local / Tiny VPS deployment (CPU only).
 #
 # Start:
 #   printf 'TELUGU_API_KEYS=choose-a-long-random-key\n' > .env
 #   docker compose up --build -d
-#   curl http://127.0.0.1:8000/api/v1/health
+#   curl http://127.0.0.1:8030/api/v1/health
 #
 # Weights are NOT in the image. They come from the host folders mounted
 # below (./models and ./lite, read-only). If the host folders are empty,
@@ -15,7 +15,7 @@
 # a third engine. See docs/DEPLOYMENT_TIERS.md before raising slots.
 #
 # The vaani-gpu service (profile "gpu") is documented only: its image
-# vaani-x:0.2.0-gpu is NOT built by this repo yet. Do not enable the
+# vaani-x:0.2.4-gpu is NOT built by this repo yet. Do not enable the
 # profile until that image exists.
 
 services:
@@ -23,16 +23,16 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: vaani-x:0.2.0-slim
+    image: vaani-x:0.2.4-slim
     container_name: vaani-x
     restart: unless-stopped
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:8030:8030"
     environment:
       TELUGU_SPEECH_AUTH: required
       TELUGU_API_KEYS: ${TELUGU_API_KEYS:?Set TELUGU_API_KEYS in .env before starting}
       TELUGU_HOST: 0.0.0.0
-      TELUGU_PORT: 8000
+      TELUGU_PORT: 8030
       TELUGU_SPEECH_SLOTS: ${TELUGU_SPEECH_SLOTS:-2}
       TELUGU_CPU_THREADS: ${TELUGU_CPU_THREADS:-2}
       TELUGU_LIMIT_CONCURRENCY: ${TELUGU_LIMIT_CONCURRENCY:-256}
@@ -44,7 +44,7 @@ services:
       - ./models:/app/models:ro
       - ./lite:/app/lite:ro
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=4)"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8030/api/v1/health', timeout=4)"]
       interval: 30s
       timeout: 5s
       start_period: 20s
@@ -54,10 +54,10 @@ services:
   # exists; until then `docker compose --profile gpu up` will fail to pull.
   vaani-gpu:
     profiles: ["gpu"]
-    image: vaani-x:0.2.0-gpu
+    image: vaani-x:0.2.4-gpu
     container_name: vaani-x-gpu
     ports:
-      - "127.0.0.1:8001:8000"
+      - "127.0.0.1:8001:8030"
     environment:
       TELUGU_SPEECH_AUTH: required
       TELUGU_API_KEYS: ${TELUGU_API_KEYS:?Set TELUGU_API_KEYS in .env before starting}

@@ -65,10 +65,17 @@ def build_tts() -> int:
 
 
 def main() -> None:
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Build compact int8 Telugu ASR (and optional legacy MMS TTS) models.")
+    parser.add_argument("--asr-only", action="store_true", help="Build only models/telugu-asr-micro (skip legacy MMS TTS).")
+    args = parser.parse_args()
     asr_bytes = build_asr()
+    print("stt_bytes", asr_bytes)
+    if args.asr_only:
+        return
     tts_bytes = build_tts()
     total = asr_bytes + tts_bytes
-    print("stt_bytes", asr_bytes)
     print("tts_bytes", tts_bytes)
     print("total_bytes", total)
     print("under_100mb", total < LIMIT)

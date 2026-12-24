@@ -24,4 +24,4 @@ licence: other
 licence_url: https://huggingface.co/Prahaladha/hima-tts-nano-te
 sha256: "a2d0dbbac3cd39f86d7b3125c405418a02d0cf1132b9e3cf64546ca4f3487f22"
 version: "1.0.0"
-tags: [male, conversational, default]
+tags: [male, conversational]

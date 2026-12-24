@@ -19,8 +19,8 @@ No claim in this file says the system is 100% accurate. It is not.
 | API | FastAPI, OpenAI-compatible `/v1/audio/*`, auth-required | `src/telugu_speech/api/` (`main.py`, `routes_openai.py`, `auth.py`) |
 | Config | `configs/vaani.yaml` v2.1, 26 keys, env `VAANI_*` > file > defaults | `configs/vaani.yaml` |
 | ASR chain | `[telugu-asr-micro]` (faster-whisper only) | `configs/vaani.yaml` |
-| TTS chain | `[hima-nano]` (Hima ONNX int8 only) | `configs/vaani.yaml` |
-| Default voice | `telugu_srinivas` | `configs/vaani.yaml` |
+| TTS chain | `[hima-nano]` (VaaniX ONNX int8 only) | `configs/vaani.yaml` |
+| Default voice | `telugu_sravani` | `configs/vaani.yaml` |
 | Slots / threads | TTS 2, ASR 2, CPU threads 2 | `configs/vaani.yaml` |
 | Text caps | max 2000 chars, max chunk 180 chars, upload 25 MB | `configs/vaani.yaml` |
 | Machine for the 20 Nov 2026 numbers | Apple M5, 16 GB RAM, CPU inference | `docs/benchmark_results.md` |
@@ -39,7 +39,7 @@ Optional extras: `asr` = `faster-whisper>=1.0,<2`; `host` = faster-whisper
 
 Unpinned but imported by scripts (not in `pyproject.toml`): `soundfile`
 (`scripts/fetch_fleurs_sample.py`), `datasets` + `huggingface_hub`
-(fetch scripts). The Hima pack's own `requirements.txt` lists
+(fetch scripts). The VaaniX pack's own `requirements.txt` lists
 `onnxruntime, numpy, safetensors, sentencepiece, soundfile, pyyaml`
 (unpinned).
 
@@ -58,7 +58,7 @@ only dependency declaration.
 
 Sizes are bytes on disk, summed from the file listings. 1 MiB = 1,048,576 B.
 Revisions / SHA-256 are **TBD** for every ASR model in `configs/models.yaml`
-— no model hash is pinned anywhere except the Hima voice pack (below).
+— no model hash is pinned anywhere except the VaaniX voice pack (below).
 
 ### ASR — faster-whisper, CPU, `compute_type=int8`, language locked to `te`
 
@@ -82,7 +82,7 @@ multilingual **small** behind the 972,425,620 B row in
 | --- | --- | ---: | ---: |
 | `models/telugu-tts` (Meta MMS Telugu VITS, FP32, **CC-BY-NC-4.0**) | `model.safetensors` 145,251,448 + tokenizer/config files | 145,254,657 | 138.5 |
 | `models/telugu-tts-micro` (MMS INT8-on-disk, **CC-BY-NC-4.0**) | `weights.int8.npz` 26,207,151; `scales.json` 58,612 + tokenizer/config files | 26,269,200 | 25.1 |
-| `lite/models/hima-tts-nano-te` (Hima ONNX int8, 62M params, **default TTS engine**) | `onnx/voices/step_int8.onnx` 48,565,039; `onnx/voices/frame_int8.onnx` 11,622,260; `onnx/decoder_int8.onnx` 23,482,392; `prefix.safetensors` 18,020,039; `tokenizer.model` 618,690; `voices/voices.safetensors` 50,688; `voices/voices.json` 349; `config.yaml` 676; `README.md` 3,848; `requirements.txt` 61; plus a second `onnx/base/step_int8.onnx` 48,565,039 (same size) | 150,929,081 inventoried (plus `hima_onnx/` + `text/` code dirs, not inventoried) | 143.9 |
+| `lite/models/hima-tts-nano-te` (VaaniX ONNX int8, 62M params, **default TTS engine**) | `onnx/voices/step_int8.onnx` 48,565,039; `onnx/voices/frame_int8.onnx` 11,622,260; `onnx/decoder_int8.onnx` 23,482,392; `prefix.safetensors` 18,020,039; `tokenizer.model` 618,690; `voices/voices.safetensors` 50,688; `voices/voices.json` 349; `config.yaml` 676; `README.md` 3,848; `requirements.txt` 61; plus a second `onnx/base/step_int8.onnx` 48,565,039 (same size) | 150,929,081 inventoried (plus `hima_onnx/` + `text/` code dirs, not inventoried) | 143.9 |
 
 One-voice-set int8 weights (`step` + `frame` + `decoder_int8`) =
 83,669,691 B (~84 MB decimal), matching the upstream pack README's
@@ -90,7 +90,7 @@ One-voice-set int8 weights (`step` + `frame` + `decoder_int8`) =
 1,202 sentences (letters wrong 3.39% vs 3.15% on Sarvam saaras v4) — that
 is the upstream pack's figure, not a measurement by this repo.
 
-Hima voices (from `src/telugu_speech/tts/voices.py` + voice manifests):
+VaaniX voices (from `src/telugu_speech/tts/voices.py` + voice manifests):
 `telugu_srinivas` male, ~100–115 Hz; `telugu_sravani` female, ~185–225 Hz;
 both seed 0, 24 kHz, style `conversational` only. Pack SHA-256
 (`onnx/voices/step_int8.onnx`):

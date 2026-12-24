@@ -33,7 +33,7 @@ not silently fall through to defaults.
 |---|---|---|---|
 | `server.host` | `VAANI_HOST` / `TELUGU_HOST` | `127.0.0.1` | any non-empty string |
 | `server.port` | `VAANI_PORT` / `TELUGU_PORT` | `8000` | 1–65535 |
-| `server.rate_limit_per_minute` | `VAANI_RATE_LIMIT_PER_MINUTE` | `600` | 0–100000 (0 = no limit) |
+| `server.rate_limit_per_minute` | `VAANI_RATE_LIMIT_PER_MINUTE` | `2000` | 0–100000 (0 = no limit) |
 | `server.cors_origins` | `VAANI_CORS_ORIGINS` / `TELUGU_CORS_ORIGINS` | `[]` | list / comma-separated; `*` is ignored |
 | `server.limit_concurrency` | `VAANI_LIMIT_CONCURRENCY` / `TELUGU_LIMIT_CONCURRENCY` | `256` | 1–10000 |
 | `asr.chain` | `VAANI_ASR_CHAIN` (comma-sep) | `[telugu-asr-micro]` | non-empty list of known/unknown names (unknown entries are skipped, §2) |
@@ -41,18 +41,18 @@ not silently fall through to defaults.
 | `asr.backend` | `VAANI_ASR_BACKEND` / `TELUGU_ASR_BACKEND` | `faster-whisper` | `faster-whisper` \| `indicconformer` |
 | `asr.decoding` | `VAANI_ASR_DECODING` / `TELUGU_ASR_DECODING` | `ctc` | `ctc` \| `rnnt` (indicconformer only) |
 | `tts.chain` | `VAANI_TTS_CHAIN` (comma-sep) | `[hima-nano]` | non-empty list of engine names |
-| `tts.default_voice` | `VAANI_DEFAULT_VOICE` | `telugu_srinivas` | any non-empty string |
+| `tts.default_voice` | `VAANI_DEFAULT_VOICE` | `telugu_sravani` | any non-empty string |
 | `tts.default_engine` | `VAANI_DEFAULT_ENGINE` | `hima-nano` | must be in `tts.chain` |
 | `limits.tts_slots` | `VAANI_TTS_SLOTS` / `TELUGU_SPEECH_SLOTS` | `2` | 1–4 |
 | `limits.asr_slots` | `VAANI_ASR_SLOTS` | `2` | 1–4 |
 | `limits.cpu_threads` | `VAANI_CPU_THREADS` / `TELUGU_CPU_THREADS` | `2` | 1–4 |
 | `limits.max_text_chars` | `VAANI_MAX_TEXT_CHARS` | `2000` | 1–20000 |
-| `limits.max_chunk_chars` | `VAANI_MAX_CHUNK_CHARS` | `180` | 100–2000 (180 is the Hima speech-piece limit) |
+| `limits.max_chunk_chars` | `VAANI_MAX_CHUNK_CHARS` | `100` | 100–2000 (180 is the VaaniX speech-piece limit) |
 | `limits.max_upload_mb` | `VAANI_MAX_UPLOAD_MB` / `TELUGU_MAX_UPLOAD_BYTES` (bytes!) | `25` | 1–50 MB |
 | `limits.max_audio_mb` | `VAANI_MAX_AUDIO_MB` | `25` | 1–100 MB |
 | `cache.dir` | `VAANI_CACHE_DIR` | `~/.cache/vaani` | any path |
 | `cache.audio_cache_entries` | `VAANI_AUDIO_CACHE_ENTRIES` | `128` | 0–1024 (0 = cache off) |
-| `cache.audio_cache_max_mb` | `VAANI_AUDIO_CACHE_MAX_MB` | `256` | 0–2048 |
+| `cache.audio_cache_max_mb` | `VAANI_AUDIO_CACHE_MAX_MB` | `32` | 0–2048 |
 | `voices.dirs` | `VAANI_VOICES_DIR` (colon-sep) | `[]` | list of dirs |
 | `voices.idle_secs` | `VAANI_VOICE_IDLE_SECS` | `1800` | 0–86400 (0 = never unload) |
 | `offline` | `VAANI_OFFLINE` | `false` | true/false/1/0/yes/no/on/off |
@@ -140,7 +140,7 @@ when a voice does not name one, and the order listed in `/v1/models`.
 - TTS: `model=<name>` on `POST /v1/audio/speech` (or
   `EnginePool.synthesize(text, voice, engine=<name>)`) must match the
   voice pack's engine, else **400** — a request for a Piper voice never
-  silently falls back to Hima.
+  silently falls back to VaaniX.
 - The caller is told what actually ran:
   - Response headers `X-Vaani-Model` / `X-Vaani-Voice` (set by the
     middleware in `api/main.py` from the pool's record of what ran;
@@ -168,10 +168,10 @@ Both require auth (Bearer or `X-API-Key`, same keys as everything else).
 
 ```bash
 # What is the server actually running on, and where did each value come from?
-curl -s -H "Authorization: Bearer $TELUGU_API_KEYS" http://127.0.0.1:8000/v1/config
+curl -s -H "Authorization: Bearer $TELUGU_API_KEYS" http://127.0.0.1:8030/v1/config
 
 # Re-read configs/vaani.yaml + env, re-discover voices, apply to the live pool:
-curl -s -X POST -H "Authorization: Bearer $TELUGU_API_KEYS" http://127.0.0.1:8000/v1/reload
+curl -s -X POST -H "Authorization: Bearer $TELUGU_API_KEYS" http://127.0.0.1:8030/v1/reload
 ```
 
 `POST /v1/reload` returns:
@@ -182,7 +182,7 @@ curl -s -X POST -H "Authorization: Bearer $TELUGU_API_KEYS" http://127.0.0.1:800
   "errors": [],
   "warnings": ["..."],
   "voices": ["telugu_srinivas", "telugu_sravani"],
-  "models": ["vaani-tts-hima-nano", "vaani-asr-telugu-asr-micro"],
+  "models": ["vaani-tts-nano", "vaani-asr-telugu-asr-micro"],
   "rejected": [{"pack_dir": "...", "reason": "..."}],
   "config": {"...redacted effective config...", "sources": {"limits.tts_slots": "env:VAANI_TTS_SLOTS"}}
 }
@@ -213,11 +213,11 @@ keeps serving throughout.
 {
   "status": "degraded",
   "auth_mode": "required",
-  "version": "0.2.0",
+  "version": "0.2.4",
   "components": {
     "overall": "degraded",
     "asr": {"status": "ok", "chain": [{"name": "telugu-asr-micro", "ok": true, "reason": "model directory present"}], "loaded": false, "default": "telugu-asr-micro"},
-    "tts": {"status": "degraded", "voices": {"telugu_srinivas": {"status": "ok (legacy fallback)", "engine": "hima-onnx-int8", "loaded": false}}, "default_voice": "telugu_srinivas", "rejected": [{"pack_dir": "...", "reason": "sha256 mismatch ..."}]},
+    "tts": {"status": "degraded", "voices": {"telugu_srinivas": {"status": "ok (legacy fallback)", "engine": "hima-onnx-int8", "loaded": false}}, "default_voice": "telugu_sravani", "rejected": [{"pack_dir": "...", "reason": "sha256 mismatch ..."}]},
     "registry": {"status": "degraded", "rejected": [...]},
     "config": {"status": "ok", "offline": false, "file": ".../configs/vaani.yaml"}
   }
@@ -263,11 +263,11 @@ VAANI_TTS_SLOTS=9 .venv311/bin/python -c "from telugu_speech.core.config import 
 VAANI_ASR_BACKEND=whisper .venv311/bin/python -c "from telugu_speech.core.config import load_config; load_config()"  # expect ConfigError naming asr.backend
 # Server:
 telugu-api  # separate terminal, with TELUGU_API_KEYS set
-curl -s http://127.0.0.1:8000/api/v1/health
-curl -s -H "Authorization: Bearer $TELUGU_API_KEYS" http://127.0.0.1:8000/v1/config
-curl -s -X POST -H "Authorization: Bearer $TELUGU_API_KEYS" http://127.0.0.1:8000/v1/reload
+curl -s http://127.0.0.1:8030/api/v1/health
+curl -s -H "Authorization: Bearer $TELUGU_API_KEYS" http://127.0.0.1:8030/v1/config
+curl -s -X POST -H "Authorization: Bearer $TELUGU_API_KEYS" http://127.0.0.1:8030/v1/reload
 # Bad reload must keep the server up (edit vaani.yaml: tts_slots: 9, reload -> 400, health still answers, then restore)
 # Regression: old + new routes still work:
-curl -s -H "Authorization: Bearer $TELUGU_API_KEYS" -H "Content-Type: application/json" -d '{"text":"నమస్కారం","language":"te","voice":"telugu_sravani","format":"wav"}' http://127.0.0.1:8000/api/v1/tts/generate
-curl -s -H "Authorization: Bearer $TELUGU_API_KEYS" -H "Content-Type: application/json" -d '{"model":"vaani-tts-hima","voice":"srinivas","input":"నమస్కారం","response_format":"wav"}' http://127.0.0.1:8000/v1/audio/speech -o /tmp/speech.wav -D -  # check X-Vaani-Model / X-Vaani-Voice headers
+curl -s -H "Authorization: Bearer $TELUGU_API_KEYS" -H "Content-Type: application/json" -d '{"text":"నమస్కారం","language":"te","voice":"telugu_sravani","format":"wav"}' http://127.0.0.1:8030/api/v1/tts/generate
+curl -s -H "Authorization: Bearer $TELUGU_API_KEYS" -H "Content-Type: application/json" -d '{"model":"vaani-tts","voice":"sravani","input":"నమస్కారం","response_format":"wav"}' http://127.0.0.1:8030/v1/audio/speech -o /tmp/speech.wav -D -  # check X-Vaani-Model / X-Vaani-Voice headers
 ```

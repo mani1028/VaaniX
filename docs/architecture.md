@@ -10,7 +10,7 @@
 > deployment — notably `backend_for_voice()` returns a backend object,
 > number expansion delegates to the existing `normalization.py`
 > (lakh/crore, ordinals, decimals), chunks are capped at 180 chars
-> (Hima's `speech_pieces` limit), and the ASR backends return `str`.
+> (the voice engine's `speech_pieces` limit), and the ASR backends return `str`.
 > Anything marked **TBD** below is unmeasured — do not publish it as a
 > fact until the command next to it is run.
 
@@ -150,7 +150,7 @@ code-mixed words entirely (mixed WER 0.5458, Telugu-only WER 0.4394).
 That is why `core/text.py` keeps Latin words and why the ASR upgrade
 ladder (vasista22-small, IndicConformer) matters.
 
-Hima pack (from `lite/models/hima-tts-nano-te/README.md`, pack's own
+VaaniX pack (from `lite/models/hima-tts-nano-te/README.md`, pack's own
 measurements, Apple M4 Pro, 48 sentences): int8 is **15.0× real-time**
 at 4 threads, 10.5× at 1 thread; model files for one voice set 84 MB
 int8 vs 273 MB fp32; letters-wrong 3.39% int8 vs 3.15% fp32 (Sarvam
@@ -183,4 +183,4 @@ remains for the old path until the API migrates to the pool (Part 2+).
 | `VAANI_MAX_CHUNK_CHARS` | 500 | synthesis chunk size |
 | `VAANI_AUDIO_CACHE_ENTRIES` / `VAANI_AUDIO_CACHE_MAX_MB` | 128 / 256 | LRU audio cache |
 | `VAANI_MAX_AUDIO_MB` | 25 | ASR upload limit |
-| `VAANI_DEFAULT_VOICE` | `telugu_srinivas` | default voice id |
+| `VAANI_DEFAULT_VOICE` | `telugu_sravani` | default voice id |

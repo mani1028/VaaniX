@@ -29,8 +29,21 @@ class _Pool:
         self.building = 0
 
 
+def _trim_process_memory() -> None:
+    """Ask the C allocator to return freed pages to the OS where supported."""
+    import sys
+
+    if sys.platform.startswith("linux"):
+        try:
+            import ctypes
+
+            ctypes.CDLL("libc.so.6").malloc_trim(0)
+        except Exception:
+            pass
+
+
 def speech_slots() -> int:
-    raw = os.environ.get("TELUGU_SPEECH_SLOTS", "2")
+    raw = os.environ.get("VAANI_TTS_SLOTS") or os.environ.get("TELUGU_SPEECH_SLOTS", "2")
     try:
         slots = int(raw)
     except ValueError:
@@ -122,6 +135,7 @@ def _release(key: tuple[object, ...], engine: object) -> None:
     if dropped:
         del engine
         gc.collect()
+        _trim_process_memory()
 
 
 def clear_shared_engines() -> None:

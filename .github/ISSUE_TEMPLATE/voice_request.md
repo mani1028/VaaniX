@@ -28,7 +28,7 @@ A voice is a folder with a `manifest.yaml` — see `docs/VOICE_PACK.md`. The lic
 
 ## Why this voice?
 
-What does it add — a dialect (Telangana / Coastal Andhra / Rayalaseema), a style, a quality step up from the shipped Hima voices?
+What does it add — a dialect (Telangana / Coastal Andhra / Rayalaseema), a style, a quality step up from the shipped VaaniX voices?
 
 ## Offer to contribute
 

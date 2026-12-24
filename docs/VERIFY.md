@@ -142,7 +142,7 @@ server keeps serving the last good config.
 
 ```bash
 curl -s -H "Authorization: Bearer $TELUGU_API_KEYS" -H "Content-Type: application/json" \
-  -d '{"model":"vaani-tts-hima","voice":"srinivas","input":"నమస్కారం","response_format":"wav"}' \
+  -d '{"model":"vaani-tts","voice":"sravani","input":"నమస్కారం","response_format":"wav"}' \
   http://127.0.0.1:8000/v1/audio/speech -o /tmp/speech.wav
 file /tmp/speech.wav
 curl -s -H "Authorization: Bearer $TELUGU_API_KEYS" \

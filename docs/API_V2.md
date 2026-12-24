@@ -20,10 +20,10 @@ telugu-api
 Health needs no key:
 
 ```bash
-curl -s http://127.0.0.1:8000/health
-# {"status":"ok","version":"0.2.0","auth_mode":"required",
+curl -s http://127.0.0.1:8030/health
+# {"status":"ok","version":"0.2.4","auth_mode":"required",
 #  "voices":["telugu_srinivas","telugu_sravani"],
-#  "models":["vaani-tts-piper","vaani-tts-hima","vaani-tts","vaani-asr-small","vaani-asr"],
+#  "models":["vaani-tts","vaani-tts-nano","vaani-tts-piper","vaani-asr-small","vaani-asr"],
 #  "slots":8,"asr_backend":"faster_whisper"}
 ```
 
@@ -35,11 +35,11 @@ write against OpenAI.
 ```python
 from openai import OpenAI
 
-client = OpenAI(base_url="http://localhost:8000/v1", api_key="replace-me")
+client = OpenAI(base_url="http://localhost:8030/v1", api_key="replace-me")
 
 # Text to speech — wav always works locally; mp3 needs ffmpeg on the host.
 with client.audio.speech.with_streaming_response.create(
-    model="vaani-tts-hima",
+    model="vaani-tts",
     voice="srinivas",
     input="నమస్కారం",
     response_format="wav",
@@ -64,13 +64,13 @@ import OpenAI from "openai";
 import fs from "node:fs";
 
 const client = new OpenAI({
-  baseURL: "http://localhost:8000/v1",
+  baseURL: "http://localhost:8030/v1",
   apiKey: "replace-me",
 });
 
 // Text to speech
 const speech = await client.audio.speech.create({
-  model: "vaani-tts-hima",
+  model: "vaani-tts",
   voice: "srinivas",
   input: "నమస్కారం",
   response_format: "wav",
@@ -107,7 +107,7 @@ JSON body:
 
 ```json
 {
-  "model": "vaani-tts-hima",
+  "model": "vaani-tts",
   "input": "నమస్కారం",
   "voice": "srinivas",
   "response_format": "wav",
@@ -118,7 +118,7 @@ JSON body:
 
 | Field | Values | Notes |
 | --- | --- | --- |
-| `model` | `vaani-tts-piper`, `vaani-tts-hima`, `vaani-tts` | All three are aliases for the one installed local engine today (see below). |
+| `model` | `vaani-tts`, `vaani-tts-nano`, `vaani-tts-piper` | All three are aliases for the one installed local engine today (see below). |
 | `input` | Telugu text, 1–4096 chars | Longer than 4096 → 400. The engine chunks long text into sentences server-side. Must include Telugu letters. |
 | `voice` | `srinivas`, `sravani`, `telugu_srinivas`, `telugu_sravani` | Aliases for the installed voices. Unknown voice → 400. |
 | `response_format` | `mp3`, `wav`, `opus`, `flac` | `wav` always works. The others need `ffmpeg` on the host (400 otherwise). |
@@ -132,8 +132,8 @@ header (24000 for the installed voices).
 ```bash
 curl -s -H "Authorization: Bearer $TELUGU_API_KEYS" \
   -H "Content-Type: application/json" \
-  -d '{"model":"vaani-tts-hima","voice":"srinivas","input":"నమస్కారం","response_format":"wav"}' \
-  http://127.0.0.1:8000/v1/audio/speech -o speech.wav
+  -d '{"model":"vaani-tts","voice":"sravani","input":"నమస్కారం","response_format":"wav"}' \
+  http://127.0.0.1:8030/v1/audio/speech -o speech.wav
 ```
 
 ### Streaming TTS (SSE, Vaani extension)
@@ -152,8 +152,8 @@ data: [DONE]
 ```bash
 curl -s -N -H "Authorization: Bearer $TELUGU_API_KEYS" \
   -H "Content-Type: application/json" \
-  -d '{"model":"vaani-tts-hima","voice":"sravani","input":"నమస్కారం. ఎలా ఉన్నారు?","response_format":"wav","stream":true}' \
-  http://127.0.0.1:8000/v1/audio/speech
+  -d '{"model":"vaani-tts","voice":"sravani","input":"నమస్కారం. ఎలా ఉన్నారు?","response_format":"wav","stream":true}' \
+  http://127.0.0.1:8030/v1/audio/speech
 ```
 
 Streaming with `mp3`/`opus`/`flac` returns 400 — streaming is WAV
@@ -178,7 +178,7 @@ Multipart form, mirroring OpenAI:
 curl -s -H "Authorization: Bearer $TELUGU_API_KEYS" \
   -F "file=@clip.wav;type=audio/wav" \
   -F "model=vaani-asr-small" -F "language=te" -F "response_format=verbose_json" \
-  http://127.0.0.1:8000/v1/audio/transcriptions
+  http://127.0.0.1:8030/v1/audio/transcriptions
 ```
 
 `json` returns `{"text": "..."}`. `text` returns the transcript as
@@ -227,7 +227,7 @@ All `/v1/*` errors look like OpenAI's:
 | 401 | `invalid_api_key` | Missing or wrong key. |
 | 404 | `model_not_found` | Unknown `model`. |
 | 413 | `file_too_large` | Upload over 25 MB. |
-| 429 | `rate_limit_exceeded` | Over 600 requests/minute for one key. Includes a `Retry-After` header. |
+| 429 | `rate_limit_exceeded` | Over 2000 requests/minute for one key. Includes a `Retry-After` header. |
 | 500 | `transcode_failed` | ffmpeg could not convert the audio. |
 | 503 | `model_unavailable` | Voice or ASR weights are not on disk. |
 | 503 | `api_keys_not_configured` | Server has no `TELUGU_API_KEYS` set. |
@@ -238,7 +238,7 @@ speed out of range) also return this shape with status 400.
 
 ## Rate limit
 
-In-memory, per key: **600 requests per minute** on the `/v1/audio/*`
+In-memory, per key: **2000 requests per minute** on the `/v1/audio/*`
 and `/v1/models` routes. Over the limit returns 429 with a
 `Retry-After` header. `/health` and `/v1/audio/voices` are not
 rate-limited. This limiter does not survive a restart and does not
@@ -249,8 +249,8 @@ as the README already requires for TLS.
 
 | API model | What runs today |
 | --- | --- |
-| `vaani-tts-piper` | Alias for the installed Hima ONNX int8 engine. **Not Piper.** Piper is a future tier. |
-| `vaani-tts-hima` | The installed Hima ONNX int8 engine (`lite/models/hima-tts-nano-te`). |
+| `vaani-tts-piper` | Alias for the installed VaaniX ONNX int8 voice engine. **Not Piper.** Piper is a future tier. |
+| `vaani-tts-nano` | The installed VaaniX ONNX int8 voice engine. An older alias is still accepted for existing callers but is not listed. |
 | `vaani-tts` | Same engine, short alias. |
 | `vaani-asr-small` | The local recognizer (`models/telugu-asr-micro`, faster-whisper int8 tiny). |
 | `vaani-asr` | Same recognizer, short alias. |

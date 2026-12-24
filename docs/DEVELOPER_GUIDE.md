@@ -19,11 +19,11 @@ One key scheme for everything: `Authorization: Bearer <key>` or `X-API-Key: <key
 ### Limits you must design around
 
 - Telugu (`te`) only. `language` other than `te` → 400.
-- TTS input: 1–4096 chars on `/v1/audio/speech` (400 beyond), 1–2000 chars on the native route. The engine chunks long text into sentences server-side; chunk cap is 180 chars per synthesis piece (Hima limit).
+- TTS input: 1–4096 chars on `/v1/audio/speech` (400 beyond), 1–2000 chars on the native route. The engine chunks long text into sentences server-side; chunk cap is 180 chars per synthesis piece (VaaniX limit).
 - ASR upload: 25 MB on `/v1/*` (413 beyond), 20 MB default on the native route (hard max 50 MB).
 - Rate limit: 60 req/min per key on `/v1/audio/*` and `/v1/models` (429 + `Retry-After`). `/health` and `/v1/audio/voices` are exempt. The limiter is in-memory and does not survive a restart.
 - `speed` and ASR `temperature` are accepted and currently ignored. `mp3`/`opus`/`flac` need ffmpeg on the host (400 otherwise). WAV always works, 24 kHz.
-- `vaani-tts-piper` is an alias for the installed Hima ONNX engine, **not** Piper. Piper is a future voice pack.
+- `vaani-tts-piper` is an alias for the installed VaaniX ONNX engine, **not** Piper. Piper is a future voice pack.
 - ASR is VAD-segmented batch decode. There is no streaming transcription endpoint and none is faked. The `/api/v1/stt/stream` websocket answers a whole chunk with `streaming: false`.
 - Errors on `/v1/*` are OpenAI-shaped: `{"error": {"message", "type", "code"}}`. `/api/v1/*` keeps its old shape.
 

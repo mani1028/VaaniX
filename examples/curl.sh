@@ -29,7 +29,7 @@ echo
 
 # --- TTS, OpenAI-compatible: audio bytes straight back ---
 curl -s -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
-  -d '{"model":"vaani-tts-hima","voice":"srinivas","input":"నమస్కారం","response_format":"wav"}' \
+  -d '{"model":"vaani-tts","voice":"sravani","input":"నమస్కారం","response_format":"wav"}' \
   "$BASE/v1/audio/speech" -o speech.wav
 file speech.wav
 
