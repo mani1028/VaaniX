@@ -136,3 +136,17 @@ def test_clean_transcript_restores_common_english_loanwords() -> None:
     assert restore_english_loanwords(spoken) == "Google Maps open చేయండి please"
     assert clean_transcript(spoken) == "Google Maps open చేయండి please"
     assert clean_transcript(spoken, restore_english=False) == spoken
+
+
+def test_restore_english_loanwords_handles_tenglish_and_telugu_suffixes() -> None:
+    from telugu_speech.text.postprocess import restore_english_loanwords
+
+    assert restore_english_loanwords("నా ఫోన్లో యూట్యూబ్లో వీడియో ప్లే చేయి") == "నా phone లో YouTube లో video play చేయి"
+    assert restore_english_loanwords("కెమెరాతో ఫోటో తీసి ఈమెయిల్ పంపు") == "camera తో photo తీసి email పంపు"
+    assert restore_english_loanwords("ఆఫీసుకి టైమ్ కి వెళ్లి పాస్వర్డ్ అప్డేట్ చేయాలి") == "office కి time కి వెళ్లి password update చేయాలి"
+    assert restore_english_loanwords("వాల్యూం తగ్గించు, వైఫై స్టేటస్ చెప్పు") == "volume తగ్గించు, WiFi status చెప్పు"
+    # Ambiguous word must remain unmapped.
+    assert restore_english_loanwords("పీస్ ఇవ్వండి") == "పీస్ ఇవ్వండి"
+    # Pure Telugu words remain untouched.
+    pure = "నమస్కారం, ఈ రోజు వాతావరణం చాలా బాగుంది."
+    assert restore_english_loanwords(pure) == pure

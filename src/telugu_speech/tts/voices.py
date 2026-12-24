@@ -360,7 +360,12 @@ def _build_low_memory_onnx_tts(root: Path, threads: int) -> object:
                 pos += hop
             return np.divide(out, np.maximum(weight, 1e-6))
 
-    return _LowMemoryOnnxTTS(root_str, precision="int8", threads=threads)
+    try:
+        return _LowMemoryOnnxTTS(root_str, precision="int8", threads=threads)
+    except FileNotFoundError as exc:
+        raise ModelUnavailable(
+            f"The VaaniX Telugu voice pack is incomplete (missing {exc.filename})."
+        ) from exc
 
 
 class HimaTeluguBackend:

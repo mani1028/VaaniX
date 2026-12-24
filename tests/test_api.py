@@ -115,13 +115,15 @@ def test_local_open_transcribes_with_injected_backend() -> None:
 def test_tts_rejects_non_telugu_and_unknown_voices() -> None:
     configure(Settings("local_open", frozenset(), 20000000, "indicconformer", "ctc", "small", "indicf5"))
     client = TestClient(app)
-    missing_script = client.post("/api/v1/tts/generate", json={"text": "hello", "language": "te"})
+    missing_script = client.post("/api/v1/tts/generate", json={"text": "!!!", "language": "te"})
     assert missing_script.status_code == 400
+    assert missing_script.json()["detail"]["code"] == "invalid_text"
     unknown = client.post("/api/v1/tts/generate", json={"text": "నమస్కారం", "language": "te", "voice": "telugu_lab"})
     assert unknown.status_code == 404
     assert unknown.json()["detail"]["code"] == "unknown_voice"
-    english = client.post("/api/v1/tts/stream", json={"text": "hello", "language": "te"})
-    assert english.status_code == 400
+    symbols_only = client.post("/api/v1/tts/stream", json={"text": "...", "language": "te"})
+    assert symbols_only.status_code == 400
+    assert symbols_only.json()["detail"]["code"] == "invalid_text"
     expressive = client.post(
         "/api/v1/tts/generate",
         json={"text": "నమస్కారం", "language": "te", "voice": "telugu_srinivas", "style": "excited"},
@@ -139,3 +141,11 @@ def test_tts_rejects_non_telugu_and_unknown_voices() -> None:
     detected = client.post("/api/v1/detect", files={"audio": ("notes.wav", b"not a wav", "audio/wav")})
     assert detected.status_code == 400
     assert detected.json()["detail"]["message"] == "Upload a readable WAV file."
+
+
+def test_platform_page_defaults_to_port_8030() -> None:
+    from pathlib import Path
+
+    html = Path("platform/apps/index.html").read_text(encoding="utf-8")
+    assert "http://127.0.0.1:8030" in html
+    assert "http://127.0.0.1:8000" not in html

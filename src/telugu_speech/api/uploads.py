@@ -9,7 +9,7 @@ from fastapi import HTTPException, UploadFile
 
 MAX_NAME_LENGTH = 200
 SUPPORTED_AUDIO_EXTENSIONS = frozenset(
-    {".wav", ".mp3", ".mp4", ".mpeg", ".mpga", ".m4a", ".webm", ".flac", ".ogg"}
+    {".wav", ".mp3", ".mp4", ".mpeg", ".mpga", ".m4a", ".webm", ".flac", ".ogg", ".opus"}
 )
 
 
@@ -47,7 +47,7 @@ async def read_audio_upload(audio: UploadFile, max_bytes: int) -> tuple[bytes, s
             status_code=400,
             detail={
                 "code": "invalid_audio",
-                "message": "Upload a supported audio file (wav, webm, ogg, m4a, mp3, flac, mp4, mpeg, mpga).",
+                "message": "Upload a supported audio file (wav, webm, ogg, opus, m4a, mp3, flac, mp4, mpeg, mpga).",
             },
         )
     return payload, filename
@@ -76,14 +76,12 @@ def require_readable_wav(path: Path) -> None:
         raise UnreadableWav("Upload a readable WAV file.") from exc
 
 
-def require_readable_audio(path: Path) -> None:
-    """Validate any supported audio file (WAV via wave, others via PyAV)."""
-    if path.suffix.lower() == ".wav":
-        require_readable_wav(path)
-        return
+def _require_readable_via_pyav(path: Path, *, wav_error: bool = False) -> None:
     try:
         import av  # type: ignore[import-untyped]
     except ImportError as exc:
+        if wav_error:
+            raise UnreadableWav("Upload a readable WAV file.") from exc
         raise UnreadableAudio("Non-WAV audio validation requires PyAV (av<19).") from exc
     try:
         with av.open(str(path)) as container:
@@ -98,6 +96,28 @@ def require_readable_audio(path: Path) -> None:
             if not decoded_any:
                 raise UnreadableAudio("Audio file contains no decodable audio frames.")
     except UnreadableAudio:
+        if wav_error:
+            raise UnreadableWav("Upload a readable WAV file.")
         raise
     except Exception as exc:
+        if wav_error:
+            raise UnreadableWav("Upload a readable WAV file.") from exc
         raise UnreadableAudio("Upload a readable, complete audio file.") from exc
+
+
+def require_readable_audio(path: Path) -> None:
+    """Validate any supported audio file (PCM WAV via wave, float/extensible WAV and others via PyAV)."""
+    if path.suffix.lower() == ".wav":
+        try:
+            require_readable_wav(path)
+            return
+        except UnreadableWav as exc:
+            # Python's stdlib wave module only handles uncompressed PCM (format tag 1).
+            # IEEE float32 (tag 3), a-law/u-law, and extensible WAVs are valid and
+            # widely produced by browsers and datasets like FLEURS; validate those via PyAV.
+            cause = exc.__cause__
+            if isinstance(cause, wave.Error) and "unknown format" in str(cause).lower():
+                _require_readable_via_pyav(path, wav_error=True)
+                return
+            raise
+    _require_readable_via_pyav(path)

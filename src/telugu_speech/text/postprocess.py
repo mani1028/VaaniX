@@ -124,6 +124,49 @@ ENGLISH_LOANWORD_MAP: dict[str, str] = {
     "కెమెరా": "camera",
     "బ్యాటరీ": "battery",
     "వాల్యూమ్": "volume",
+    "వాల్యూం": "volume",
+    "ఫోన్": "phone",
+    "మొబైల్": "mobile",
+    "ఈమెయిల్": "email",
+    "పాస్వర్డ్": "password",
+    "అప్డేట్": "update",
+    "డౌన్లోడ్": "download",
+    "అప్లోడ్": "upload",
+    "ఇంటర్నెట్": "internet",
+    "స్క్రీన్": "screen",
+    "ఛార్జర్": "charger",
+    "చార్జర్": "charger",
+    "స్పీకర్": "speaker",
+    "మైక్రోఫోన్": "microphone",
+    "హెడ్ఫోన్స్": "headphones",
+    "స్టేటస్": "status",
+    "పర్సెంటేజ్": "percentage",
+    "అపాయింట్మెంట్": "appointment",
+    "హాస్పిటల్": "hospital",
+    "డాక్టర్": "doctor",
+    "ఆఫీస్": "office",
+    "ఆఫీసు": "office",
+    "మార్నింగ్": "morning",
+    "టైమ్": "time",
+    "టైం": "time",
+    "మూవీ": "movie",
+    "ట్రైలర్": "trailer",
+    "బ్యాంక్": "bank",
+    "టికెట్": "ticket",
+    "హోటల్": "hotel",
+    "రెస్టారెంట్": "restaurant",
+    "అడ్రస్": "address",
+    "నంబర్": "number",
+    "క్యాలెండర్": "calendar",
+    "రిమైండర్": "reminder",
+    "కాంటాక్ట్": "contact",
+    "ప్రొఫైల్": "profile",
+    "అకౌంట్": "account",
+    "లింక్": "link",
+    "వెబ్సైట్": "website",
+    "యాప్": "app",
+    "లాప్టాప్": "laptop",
+    "కంప్యూటర్": "computer",
     "మీటింగ్": "meeting",
     "మెసేజ్": "message",
     "లొకేషన్": "location",
@@ -148,10 +191,13 @@ ENGLISH_LOANWORD_MAP: dict[str, str] = {
     "ఓకే": "OK",
 }
 
+_TELUGU_CASE_SUFFIXES = ("నుంచి", "నుండి", "పైన", "లో", "తో", "కి", "కు", "ని", "ను", "పై")
+_LOANWORD_SUFFIX_GROUP = "|".join(re.escape(s) for s in _TELUGU_CASE_SUFFIXES)
+
 _LOANWORD_PATTERN = re.compile(
     r"(?<!\S)("
     + "|".join(re.escape(k) for k in sorted(ENGLISH_LOANWORD_MAP, key=len, reverse=True))
-    + r")(?=$|[\s,.?!।])"
+    + r")(" + _LOANWORD_SUFFIX_GROUP + r")?(?=$|[\s,.?!।])"
 )
 
 
@@ -180,16 +226,21 @@ def restore_english_loanwords(
     """
     if not text:
         return text
+    def _replace(match: re.Match[str], table: dict[str, str]) -> str:
+        word = table[match.group(1)]
+        suffix = match.group(2)
+        return f"{word} {suffix}" if suffix else word
+
     if mapping is None:
-        return _LOANWORD_PATTERN.sub(lambda m: ENGLISH_LOANWORD_MAP[m.group(1)], text)
+        return _LOANWORD_PATTERN.sub(lambda m: _replace(m, ENGLISH_LOANWORD_MAP), text)
     if not mapping:
         return text
     pattern = re.compile(
         r"(?<!\S)("
         + "|".join(re.escape(k) for k in sorted(mapping, key=len, reverse=True))
-        + r")(?=$|[\s,.?!।])"
+        + r")(" + _LOANWORD_SUFFIX_GROUP + r")?(?=$|[\s,.?!।])"
     )
-    return pattern.sub(lambda m: mapping[m.group(1)], text)
+    return pattern.sub(lambda m: _replace(m, mapping), text)
 
 
 def _restore_english_enabled() -> bool:

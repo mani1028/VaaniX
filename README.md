@@ -211,4 +211,4 @@ Tests do not need the weight files. Speech tests pass without the optional platf
 - The recognizer figure is 10 clean clips, not a public benchmark.
 - The voice figure is this recognizer listening to the voice, not a human score.
 - The websocket answers a whole chunk and sets `streaming` to false.
-- `speed` is accepted and does not change the voice.
+- `speed` (0.25–4.0) adjusts playback tempo without changing pitch via PyAV.

@@ -37,7 +37,7 @@ python -m bhasha_platform.catalog
 TELUGU_SPEECH_AUTH=local_open BHASHA_ENABLE_PLATFORM=1 .venv311/bin/python -m bhasha_platform.api
 ```
 
-Open http://127.0.0.1:8000/platform/ and http://127.0.0.1:8000/docs
+Open http://127.0.0.1:8030/platform/ and http://127.0.0.1:8030/docs
 
 ## Install heavier open stacks when you need them
 

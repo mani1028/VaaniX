@@ -313,6 +313,11 @@ def contains_telugu(text: str) -> bool:
     return any(is_telugu_char(char) for char in text)
 
 
+def has_speakable_text(text: str) -> bool:
+    """True when text contains at least one Telugu or Latin letter (Telugu or Tenglish)."""
+    return any(is_telugu_char(char) or ("a" <= char.lower() <= "z") for char in text)
+
+
 def tokens(text: str) -> list[str]:
     return [part for part in text.split(" ") if part]
 

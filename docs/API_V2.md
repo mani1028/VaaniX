@@ -119,10 +119,10 @@ JSON body:
 | Field | Values | Notes |
 | --- | --- | --- |
 | `model` | `vaani-tts`, `vaani-tts-nano`, `vaani-tts-piper` | All three are aliases for the one installed local engine today (see below). |
-| `input` | Telugu text, 1–4096 chars | Longer than 4096 → 400. The engine chunks long text into sentences server-side. Must include Telugu letters. |
+| `input` | Telugu or Tenglish text, 1–4096 chars | Longer than 4096 → 400. The engine chunks long text into sentences server-side. Must include Telugu or Latin letters. |
 | `voice` | `srinivas`, `sravani`, `telugu_srinivas`, `telugu_sravani` | Aliases for the installed voices. Unknown voice → 400. |
 | `response_format` | `mp3`, `wav`, `opus`, `flac` | `wav` always works. The others need `ffmpeg` on the host (400 otherwise). |
-| `speed` | 0.25–4.0 | Accepted for compatibility. **Currently a no-op** — the local engine speaks at its natural rate. |
+| `speed` | 0.25–4.0 | Adjusts speech tempo without changing pitch via PyAV `atempo`. |
 | `stream` | `true` / `false` | `true` → SSE sentence stream, WAV only (see below). |
 
 Response: audio bytes with `Content-Type: audio/wav` (or
@@ -219,7 +219,7 @@ All `/v1/*` errors look like OpenAI's:
 | Status | `code` | Meaning |
 | --- | --- | --- |
 | 400 | `invalid_request` | Bad field, bad format, bad temperature, non-Telugu text, non-streaming format misuse. |
-| 400 | `invalid_text` | TTS input has no Telugu letters. |
+| 400 | `invalid_text` | TTS input has no Telugu or Latin letters. |
 | 400 | `invalid_voice` | Unknown voice name. |
 | 400 | `invalid_audio` | Empty, unreadable, or wrong-extension upload. |
 | 400 | `unsupported_language` | `language` is not `te`. |

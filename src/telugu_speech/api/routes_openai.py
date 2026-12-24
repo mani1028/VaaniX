@@ -58,7 +58,8 @@ from telugu_speech.api.public_names import public_engine
 from telugu_speech.api.schemas import OpenAISpeechRequest
 from telugu_speech.asr.infer import FasterWhisperBackend, ModelUnavailable, accepted_transcript
 from telugu_speech.asr.utf8_repair import repair_segments
-from telugu_speech.text.normalization import contains_telugu, prepare_tts_text
+from telugu_speech.api.uploads import SUPPORTED_AUDIO_EXTENSIONS
+from telugu_speech.text.normalization import has_speakable_text, prepare_tts_text
 from telugu_speech.tts.chunks import speech_pieces
 from telugu_speech.tts.voices import backend_for_voice, is_known_voice, list_installed_voices
 
@@ -82,7 +83,7 @@ _AUDIO_MIME = {
     "flac": "audio/flac",
 }
 _TRANSCRIPTION_FORMATS = ("json", "verbose_json", "srt", "vtt", "text")
-_UPLOAD_EXTENSIONS = {".wav", ".mp3", ".mp4", ".mpeg", ".mpga", ".m4a", ".webm", ".flac", ".ogg"}
+_UPLOAD_EXTENSIONS = SUPPORTED_AUDIO_EXTENSIONS
 
 # Short voice aliases, so OpenAI-style voice names work. The canonical
 # ids are the installed pack ids (telugu_srinivas / telugu_sravani).
@@ -367,8 +368,9 @@ def _checked_tts_backend(body: OpenAISpeechRequest):
             "invalid_request",
             f"response_format must be one of {', '.join(_AUDIO_FORMATS)}.",
         )
-    if not contains_telugu(body.input):
-        raise _ApiError(400, "invalid_text", "Text must include Telugu letters.")
+    spoken = prepare_tts_text(body.input)
+    if not has_speakable_text(spoken):
+        raise _ApiError(400, "invalid_text", "Text must include Telugu or Latin letters.")
     voice_id = _resolve_tts_voice(body.voice)
     try:
         backend = backend_for_voice(voice_id)
@@ -376,7 +378,7 @@ def _checked_tts_backend(body: OpenAISpeechRequest):
         raise _ApiError(503, "model_unavailable", str(exc), "server_error") from exc
     if backend is None:
         raise _ApiError(503, "model_unavailable", f"Voice {voice_id} is not installed.", "server_error")
-    return backend, prepare_tts_text(body.input), voice_id
+    return backend, spoken, voice_id
 
 
 
@@ -453,6 +455,49 @@ def _transcode_wav(wav_path: Path, fmt: str) -> bytes:
         ) from exc
 
 
+def _apply_speed_pcm(audio: np.ndarray, sample_rate: int, speed: float) -> np.ndarray:
+    """Adjust speech speed (0.25-4.0) without changing pitch using PyAV's atempo filter."""
+    if abs(speed - 1.0) < 0.01 or audio.size == 0:
+        return audio
+    try:
+        import av
+    except ImportError:
+        return audio
+    stages: list[float] = []
+    remaining = float(speed)
+    while remaining > 2.0:
+        stages.append(2.0)
+        remaining /= 2.0
+    while remaining < 0.5:
+        stages.append(0.5)
+        remaining /= 0.5
+    stages.append(remaining)
+    pcm = np.asarray(audio, dtype=np.float32).reshape(-1)
+    graph = av.filter.Graph()
+    abuf = graph.add_abuffer(format="flt", sample_rate=sample_rate, layout="mono", time_base=f"1/{sample_rate}")
+    prev = abuf
+    for factor in stages:
+        node = graph.add("atempo", f"{factor:.4f}")
+        prev.link_to(node)
+        prev = node
+    sink = graph.add("abuffersink")
+    prev.link_to(sink)
+    graph.configure()
+    frame = av.AudioFrame.from_ndarray(pcm.reshape(1, -1), format="flt", layout="mono")
+    frame.sample_rate = sample_rate
+    frame.pts = 0
+    abuf.push(frame)
+    abuf.push(None)
+    out: list[np.ndarray] = []
+    while True:
+        try:
+            pulled = sink.pull()
+            out.append(pulled.to_ndarray().reshape(-1))
+        except (av.BlockingIOError, av.EOFError):
+            break
+    return np.concatenate(out).astype(np.float32, copy=False) if out else pcm
+
+
 def _pcm_to_wav_bytes(audio: object, sample_rate: int) -> bytes:
     samples = np.clip(np.asarray(audio, dtype=np.float32), -1.0, 1.0)
     pcm = (samples * 32767.0).astype(np.int16).tobytes()
@@ -488,6 +533,8 @@ def _speech_pieces_guarded(body: OpenAISpeechRequest):
                 raise _ApiError(503, "model_unavailable", str(exc), "server_error") from exc
         finally:
             _SPEECH_GATE.leave()
+        if abs(body.speed - 1.0) >= 0.01:
+            audio = _apply_speed_pcm(audio, sample_rate, body.speed)
         yield index, piece, audio, voice_id, sample_rate
 
 
@@ -561,7 +608,7 @@ def speech(
         from telugu_speech.core.config import get_config
 
         cfg = get_config()
-        cache_key = f"{body.voice}|{body.response_format}|{body.input}"
+        cache_key = f"{body.voice}|{body.response_format}|{body.speed:.2f}|{body.input}"
         cached = _SPEECH_CACHE.get(cache_key)
         if cached is not None:
             return Response(
@@ -764,7 +811,7 @@ async def transcriptions(
             raise _ApiError(
                 400,
                 "invalid_audio",
-                "Upload an audio file (wav, mp3, m4a, mp4, mpeg, mpga, webm, flac, ogg).",
+                "Upload an audio file (wav, mp3, m4a, mp4, mpeg, mpga, webm, flac, ogg, opus).",
             )
         backend = request.app.state.asr_backend
         if suffix != ".wav" and not isinstance(backend, FasterWhisperBackend):

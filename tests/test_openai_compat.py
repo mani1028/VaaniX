@@ -140,3 +140,30 @@ def test_v1_requires_a_key_when_auth_is_required() -> None:
     )
     assert denied.status_code == 401
     _assert_openai_error(denied.json(), denied.status_code)
+
+
+def test_apply_speed_pcm_scales_duration_without_crashing() -> None:
+    import numpy as np
+    from telugu_speech.api.routes_openai import _apply_speed_pcm
+
+    sr = 24000
+    pcm = (np.sin(2 * np.pi * 440 * np.arange(sr) / sr) * 0.4).astype(np.float32)
+    same = _apply_speed_pcm(pcm, sr, 1.0)
+    assert len(same) == len(pcm)
+    faster = _apply_speed_pcm(pcm, sr, 1.5)
+    assert 0.55 < len(faster) / len(pcm) < 0.78
+    slower = _apply_speed_pcm(pcm, sr, 0.5)
+    assert 1.8 < len(slower) / len(pcm) < 2.2
+    chained = _apply_speed_pcm(pcm, sr, 2.5)
+    assert 0.30 < len(chained) / len(pcm) < 0.50
+
+
+def test_has_speakable_text_accepts_telugu_and_tenglish_rejects_symbols() -> None:
+    from telugu_speech.text.normalization import has_speakable_text, prepare_tts_text
+
+    assert has_speakable_text(prepare_tts_text("నమస్కారం")) is True
+    assert has_speakable_text(prepare_tts_text("Namaskaram, meeru ela unnaru?")) is True
+    assert has_speakable_text(prepare_tts_text("నా WiFi open చేయండి")) is True
+    assert has_speakable_text(prepare_tts_text("2026")) is True
+    assert has_speakable_text(prepare_tts_text("!!!")) is False
+    assert has_speakable_text(prepare_tts_text("   ")) is False

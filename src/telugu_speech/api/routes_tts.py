@@ -17,7 +17,7 @@ from telugu_speech.api.public_names import public_engine, public_payload
 from telugu_speech.api.schemas import TtsRequest, TtsResponse
 from telugu_speech.api.uploads import read_wav_upload
 from telugu_speech.asr.infer import ModelUnavailable
-from telugu_speech.text.normalization import contains_telugu, prepare_tts_text
+from telugu_speech.text.normalization import has_speakable_text, prepare_tts_text
 from telugu_speech.tts.voices import (
     SUPPORTED_STYLES,
     is_known_voice,
@@ -44,8 +44,9 @@ def _checked_voice(body: TtsRequest, request: Request, authorization: str | None
         raise HTTPException(status_code=400, detail={"code": "unsupported_language", "message": "Only Telugu (te) is supported."})
     if body.format != "wav":
         raise HTTPException(status_code=400, detail={"code": "unsupported_format", "message": "Only wav is supported."})
-    if not contains_telugu(body.text):
-        raise HTTPException(status_code=400, detail={"code": "invalid_text", "message": "Text must include Telugu letters."})
+    spoken = prepare_tts_text(body.text)
+    if not has_speakable_text(spoken):
+        raise HTTPException(status_code=400, detail={"code": "invalid_text", "message": "Text must include Telugu or Latin letters."})
     if body.style not in SUPPORTED_STYLES:
         raise HTTPException(
             status_code=400,
@@ -66,7 +67,7 @@ def _checked_voice(body: TtsRequest, request: Request, authorization: str | None
         raise HTTPException(status_code=503, detail={"code": "model_unavailable", "message": str(exc)}) from exc
     if backend is None:
         raise HTTPException(status_code=404, detail={"code": "unknown_voice", "message": "Voice is not installed."})
-    return backend, prepare_tts_text(body.text)
+    return backend, spoken
 
 
 @router.post("/generate", response_model=TtsResponse)

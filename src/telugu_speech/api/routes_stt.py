@@ -48,6 +48,10 @@ def transcribe_wav(request: Request, payload: bytes, style: str, filename: str =
             raise HTTPException(status_code=400, detail={"code": "invalid_audio", "message": str(exc)}) from exc
         except ModelUnavailable as exc:
             raise HTTPException(status_code=503, detail={"code": "model_unavailable", "message": str(exc)}) from exc
+        except Exception as exc:
+            if "av." in type(exc).__module__ or "InvalidData" in type(exc).__name__:
+                raise HTTPException(status_code=400, detail={"code": "invalid_audio", "message": f"Audio could not be decoded: {exc}"}) from exc
+            raise
     try:
         text, raw_text, norm_text = apply_output_style(hypothesis, style)
     except ValueError as exc:
@@ -128,7 +132,14 @@ async def stt_stream(websocket: WebSocket) -> None:
                 continue
             payload = bytes(chunks)
             if not payload.startswith(b"RIFF"):
-                sample_rate = int(event.get("sample_rate") or 16000)
+                try:
+                    sample_rate = int(event.get("sample_rate") or 16000)
+                except (TypeError, ValueError):
+                    await websocket.send_json({"code": "invalid_audio", "message": "sample_rate must be an integer between 8000 and 96000.", "streaming": False})
+                    continue
+                if not 8000 <= sample_rate <= 96000:
+                    await websocket.send_json({"code": "invalid_audio", "message": "sample_rate must be between 8000 and 96000.", "streaming": False})
+                    continue
                 payload = _pcm_to_wav(payload, sample_rate)
             try:
                 body = await anyio.to_thread.run_sync(

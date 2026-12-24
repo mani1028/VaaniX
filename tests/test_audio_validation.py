@@ -97,3 +97,30 @@ def test_valid_ogg_accepted_on_native_stt_routes() -> None:
     r_asr = client.post("/api/v1/asr/transcribe", files={"audio": ("clip.ogg", ogg_bytes, "audio/ogg")})
     assert r_asr.status_code == 200
     assert r_asr.json()["text"] == "నమస్కారం"
+
+
+def test_ieee_float32_wav_is_accepted_by_require_readable_audio(tmp_path: Path) -> None:
+    import av
+    import numpy as np
+    from telugu_speech.api.uploads import require_readable_audio
+
+    wav_path = tmp_path / "float32.wav"
+    pcm = (np.sin(2 * np.pi * 440 * np.arange(8000) / 16000) * 0.25).astype(np.float32)
+    with av.open(str(wav_path), "w", format="wav") as out:
+        stream = out.add_stream("pcm_f32le", rate=16000, layout="mono")
+        frame = av.AudioFrame.from_ndarray(pcm.reshape(1, -1), format="flt", layout="mono")
+        frame.sample_rate = 16000
+        for pkt in stream.encode(frame):
+            out.mux(pkt)
+        for pkt in stream.encode(None):
+            out.mux(pkt)
+    # Should pass via PyAV fallback even though stdlib wave rejects format tag 3.
+    require_readable_audio(wav_path)
+
+
+def test_opus_extension_is_supported() -> None:
+    from telugu_speech.api.uploads import SUPPORTED_AUDIO_EXTENSIONS
+    from telugu_speech.api.routes_openai import _UPLOAD_EXTENSIONS
+
+    assert ".opus" in SUPPORTED_AUDIO_EXTENSIONS
+    assert ".opus" in _UPLOAD_EXTENSIONS

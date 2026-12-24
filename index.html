@@ -3,408 +3,1113 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Vaani X: free, open-source, self-hosted Telugu and Tenglish speech-to-text and text-to-speech. CPU only, low memory, one API for many apps.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cg stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M7 13v6M11.5 10v12M16 6v20M20.5 11v10M25 13v6'/%3E%3C/g%3E%3C/svg%3E">
   <title>Vaani X — Telugu Voice API</title>
   <style>
     :root {
       color-scheme: light;
-      --ink: #1d1a24;
-      --muted: #5e5868;
-      --line: #e6e2ee;
-      --orange: #d85a16;
-      --dark: #2a2438;
+      --ink: #161a2b;
+      --body: #343a4d;
+      --muted: #5b6175;
+      --line: #e3e6ef;
+      --line-strong: #cfd4e2;
+      --bg: #f7f8fb;
       --card: #ffffff;
-      --soft: #f6f4fb;
+      --soft: #eef1f8;
+      --brand: #4f46e5;
+      --brand-dark: #3f37c9;
+      --brand-soft: #eef0ff;
+      --accent: #c2410c;
+      --ok: #15803d;
+      --code-bg: #14172a;
+      --code-ink: #e8eaf6;
+      --radius: 16px;
+      --shadow: 0 1px 2px rgba(20, 24, 45, 0.05), 0 8px 24px rgba(20, 24, 45, 0.05);
+      --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+        "Noto Sans Telugu", "Kohinoor Telugu", "Telugu Sangam MN", "Telugu MN", "Nirmala UI", "Hind Guntur", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
     }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      color: var(--ink);
-      font: 16px/1.55 ui-sans-serif, system-ui, sans-serif;
-      background: #f7f6f8;
-    }
-    a { color: inherit; }
-    .bar { text-align: center; padding: 0.45rem 1rem; font-size: 0.86rem; color: #3d342c; }
-    .bar a { color: var(--orange); }
-    header {
-      position: sticky; top: 0; z-index: 2;
-      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-      padding: 0.85rem 6vw; background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px);
-    }
-    .mark { font-weight: 750; letter-spacing: -0.04em; font-size: 1.35rem; text-decoration: none; }
-    nav { display: flex; gap: 1.1rem; }
-    nav a { text-decoration: none; color: #3c3646; }
-    .actions { display: flex; gap: 0.5rem; }
-    .pill, button.pill {
-      display: inline-flex; align-items: center; justify-content: center;
-      min-height: 44px; padding: 0.55rem 1.05rem; border-radius: 999px;
-      text-decoration: none; border: 1px solid transparent; font: inherit; cursor: pointer;
-    }
-    .pill.dark { background: var(--dark); color: white; }
-    .pill.light { background: white; border-color: #ddd7e6; }
-    .hero { text-align: center; padding: 4.2rem 1.2rem 2rem; }
-    .eyebrow { color: var(--orange); font-weight: 650; margin: 0 0 0.35rem; letter-spacing: 0.04em; text-transform: uppercase; font-size: 0.78rem; }
-    h1 {
-      margin: 0 0 0.6rem;
-      font: 650 2.4rem/1.15 ui-sans-serif, system-ui, sans-serif;
-      letter-spacing: -0.03em;
-    }
-    .lede { max-width: 38rem; margin: 0 auto 1.3rem; color: #3f3a46; }
-    .hero .actions { justify-content: center; }
-    main { padding: 0 4vw 4rem; }
-    .stage {
-      max-width: 68rem; margin: 1.5rem auto 0; background: var(--card);
-      border: 1px solid var(--line); border-radius: 28px; box-shadow: 0 20px 50px rgba(55, 40, 80, 0.06);
-      overflow: hidden;
-    }
-    .tabs { display: flex; background: #f7f6fa; border-bottom: 1px solid var(--line); }
-    .tabs button {
-      flex: 1; min-height: 52px; border: 0; background: transparent; font: inherit; cursor: pointer; color: #4d4658;
-    }
-    .tabs button[aria-selected="true"] { background: white; color: var(--orange); font-weight: 650; }
-    .panel { display: none; padding: 1.2rem; }
+    html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
+    body { margin: 0; color: var(--body); background: var(--bg); font: 16.5px/1.65 var(--font); -webkit-font-smoothing: antialiased; }
+    img, svg { max-width: 100%; }
+    a { color: var(--brand-dark); }
+    code { font-family: var(--mono); font-size: 0.88em; background: var(--soft); padding: 0.08em 0.38em; border-radius: 6px; color: var(--ink); overflow-wrap: anywhere; }
+    .wrap { width: min(72rem, 100% - 2.4rem); margin-inline: auto; }
+    .skip { position: absolute; left: -999px; top: 0; background: var(--ink); color: #fff; padding: 0.6rem 1rem; z-index: 20; border-radius: 0 0 8px 0; }
+    .skip:focus { left: 0; }
+    :focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; border-radius: 4px; }
+    .sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    /* Header */
+    .site-header { position: sticky; top: 0; z-index: 10; background: rgba(255, 255, 255, 0.92); backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--line); }
+    .nav-row { display: flex; align-items: center; gap: 1.2rem; min-height: 64px; }
+    .brand { display: inline-flex; align-items: center; gap: 0.55rem; text-decoration: none; color: var(--ink); font-weight: 750; font-size: 1.2rem; letter-spacing: -0.02em; }
+    .logo { width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(135deg, #6366f1, #4f46e5 55%, #7c3aed); display: grid; place-items: center; color: #fff; }
+    .logo svg { width: 18px; height: 18px; }
+    .nav-links { display: flex; gap: 0.2rem; margin-left: auto; flex-wrap: wrap; }
+    .nav-links a { text-decoration: none; color: var(--body); padding: 0.45rem 0.7rem; border-radius: 8px; font-size: 0.95rem; font-weight: 500; }
+    .nav-links a:hover { background: var(--soft); color: var(--ink); }
+    .nav-cta { margin-left: 0.4rem; }
+    .menu-toggle { display: none; margin-left: auto; border: 1px solid var(--line-strong); background: #fff; border-radius: 10px; width: 44px; height: 44px; cursor: pointer; }
+    .menu-toggle svg { width: 22px; height: 22px; vertical-align: middle; }
+
+    /* Buttons */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 44px; padding: 0.55rem 1.15rem; border-radius: 10px; border: 1px solid transparent; font: inherit; font-weight: 600; font-size: 0.97rem; text-decoration: none; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+    .btn.primary { background: var(--brand); color: #fff; }
+    .btn.primary:hover { background: var(--brand-dark); }
+    .btn.secondary { background: #fff; color: var(--ink); border-color: var(--line-strong); }
+    .btn.secondary:hover { background: var(--soft); }
+    .btn.small { min-height: 38px; padding: 0.35rem 0.85rem; font-size: 0.9rem; }
+
+/* Hero — landing */
+    .hero { position: relative; overflow: hidden; isolation: isolate; background: linear-gradient(180deg, #fbfbff 0%, #f4f5fc 100%); border-bottom: 1px solid var(--line); }
+    .hero-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+    .hero-bg .blob { position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.55; will-change: transform; }
+    .hero-bg .b1 { width: 520px; height: 520px; right: -120px; top: -180px; background: radial-gradient(circle, #a5b4fc, rgba(165, 180, 252, 0)); animation: drift1 16s ease-in-out infinite alternate; }
+    .hero-bg .b2 { width: 420px; height: 420px; right: 22%; bottom: -240px; background: radial-gradient(circle, #fbcfe8, rgba(251, 207, 232, 0)); animation: drift2 20s ease-in-out infinite alternate; }
+    .hero-bg .b3 { width: 380px; height: 380px; left: -160px; top: 30%; background: radial-gradient(circle, #c7d2fe, rgba(199, 210, 254, 0)); animation: drift1 22s ease-in-out infinite alternate-reverse; }
+    .hero-bg .grid-lines { position: absolute; inset: 0; background-image: linear-gradient(rgba(79, 70, 229, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(79, 70, 229, 0.06) 1px, transparent 1px); background-size: 44px 44px; mask-image: radial-gradient(ellipse at 70% 40%, #000 20%, transparent 75%); -webkit-mask-image: radial-gradient(ellipse at 70% 40%, #000 20%, transparent 75%); }
+    @keyframes drift1 { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(-60px, 40px, 0) scale(1.12); } }
+    @keyframes drift2 { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(50px, -40px, 0) scale(1.08); } }
+
+    .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 3rem; align-items: center; padding: 4.6rem 0 4.4rem; }
+    .hero-copy > * { animation: rise 0.8s cubic-bezier(.2, .7, .2, 1) both; }
+    .hero-copy > *:nth-child(1) { animation-delay: 0.05s; }
+    .hero-copy > *:nth-child(2) { animation-delay: 0.15s; }
+    .hero-copy > *:nth-child(3) { animation-delay: 0.25s; }
+    .hero-copy > *:nth-child(4) { animation-delay: 0.35s; }
+    .hero-copy > *:nth-child(5) { animation-delay: 0.45s; }
+    .hero-copy > *:nth-child(6) { animation-delay: 0.55s; }
+    @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+    .eyebrow { display: inline-flex; align-items: center; gap: 0.5rem; margin: 0 0 1.1rem; padding: 0.3rem 0.8rem 0.3rem 0.6rem; border-radius: 999px; background: rgba(255, 255, 255, 0.8); border: 1px solid #dfe1fb; color: var(--brand-dark); font-weight: 600; font-size: 0.84rem; box-shadow: 0 1px 2px rgba(20, 24, 45, 0.04); }
+    .eyebrow .pulse { position: relative; width: 8px; height: 8px; border-radius: 50%; background: #16a34a; }
+    .eyebrow .pulse::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid rgba(22, 163, 74, 0.5); animation: ping 2s ease-out infinite; }
+    @keyframes ping { 0% { transform: scale(0.5); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+
+    .hero h1 { margin: 0 0 0.9rem; color: var(--ink); font-size: clamp(2.3rem, 4.8vw, 3.6rem); line-height: 1.08; letter-spacing: -0.035em; font-weight: 800; }
+    .hero h1 .grad { background: linear-gradient(90deg, #4f46e5, #9333ea, #db2777, #4f46e5); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 9s linear infinite; }
+    @keyframes shimmer { to { background-position: 300% 0; } }
+    .te-line { font-size: 1.25rem; color: #312e81; margin: 0 0 0.7rem; line-height: 1.7; font-weight: 500; }
+    .lede { font-size: 1.1rem; margin: 0 0 1.6rem; max-width: 36rem; }
+    .hero-actions { display: flex; gap: 0.7rem; flex-wrap: wrap; }
+    .hero-actions .btn { transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease; }
+    .hero-actions .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(79, 70, 229, 0.18); }
+    .hero-actions .btn.primary { background: linear-gradient(135deg, #4f46e5, #7c3aed); box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28); }
+    .hero-actions .btn.primary:hover { background: linear-gradient(135deg, #4338ca, #6d28d9); }
+    .hero-actions .btn .arr { transition: transform 0.2s ease; }
+    .hero-actions .btn:hover .arr { transform: translateX(3px); }
+    .hero-facts { list-style: none; padding: 0; margin: 1.7rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.3rem; color: var(--muted); font-size: 0.93rem; }
+    .hero-facts li::before { content: "✓"; color: var(--ok); font-weight: 700; margin-right: 0.4rem; }
+
+    /* Hero visual */
+    .stage-hero { position: relative; min-height: 470px; animation: rise 0.9s 0.3s cubic-bezier(.2, .7, .2, 1) both; }
+    .console { position: relative; margin: 1.6rem 1.4rem 1.6rem 0.6rem; border-radius: 24px; background: linear-gradient(160deg, #171a33 0%, #1f1d45 55%, #2a1f52 100%); color: #e8eaf6; box-shadow: 0 30px 60px -20px rgba(49, 46, 129, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.06) inset; overflow: hidden; }
+    .console::before { content: ""; position: absolute; inset: 0; background: radial-gradient(500px 220px at 80% 0%, rgba(139, 92, 246, 0.35), transparent 70%); pointer-events: none; }
+    .console-bar { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.85rem 1.1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08); font-size: 0.84rem; color: #b9bee0; }
+    .console-bar .dots { display: inline-flex; gap: 6px; }
+    .console-bar .dots i { width: 10px; height: 10px; border-radius: 50%; background: #3b3f66; }
+    .console-bar .dots i:nth-child(1) { background: #f87171; } .console-bar .dots i:nth-child(2) { background: #fbbf24; } .console-bar .dots i:nth-child(3) { background: #34d399; }
+    .mode-pill { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.18rem 0.65rem; border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: #e0e7ff; font-weight: 600; transition: opacity 0.3s; }
+    .mode-pill .rec { width: 7px; height: 7px; border-radius: 50%; background: #f472b6; animation: blink 1.2s ease-in-out infinite; }
+    @keyframes blink { 50% { opacity: 0.3; } }
+
+    .wave { position: relative; display: flex; align-items: center; justify-content: center; gap: 4px; height: 120px; padding: 0 1.2rem; }
+    .wave i { flex: 1 1 0; max-width: 7px; height: 100%; border-radius: 99px; background: linear-gradient(180deg, #a5b4fc, #818cf8 45%, #c084fc); transform-origin: center; transform: scaleY(var(--h, 0.3)); animation: eq var(--d, 1.1s) ease-in-out infinite alternate; animation-delay: var(--dl, 0s); }
+    @keyframes eq { 0% { transform: scaleY(calc(var(--h, 0.3) * 0.25)); } 100% { transform: scaleY(var(--h, 0.3)); } }
+    .stage-hero.speaking .wave i { animation-play-state: running; }
+    .stage-hero:not(.speaking) .wave i { animation-play-state: paused; opacity: 0.55; }
+
+    .console-body { position: relative; padding: 0.4rem 1.2rem 1.2rem; display: grid; gap: 0.7rem; }
+    .io { border-radius: 14px; padding: 0.7rem 0.9rem; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.08); min-height: 4.4rem; }
+    .io small { display: block; font-size: 0.74rem; letter-spacing: 0.04em; text-transform: uppercase; color: #a5acd6; margin-bottom: 0.15rem; }
+    .io .txt { font-size: 1.12rem; line-height: 1.65; color: #fff; min-height: 1.7em; overflow-wrap: anywhere; }
+    .io.out { background: rgba(129, 140, 248, 0.14); border-color: rgba(165, 180, 252, 0.25); }
+    .caret { display: inline-block; width: 2px; height: 1.1em; vertical-align: -0.18em; margin-left: 2px; background: #c4b5fd; animation: blink 0.9s steps(1) infinite; }
+    .io .txt.fade { animation: fadein 0.45s ease both; }
+    @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .mini-player { display: flex; align-items: center; gap: 0.6rem; color: #c7cbee; font-size: 0.84rem; }
+    .mini-player .pbtn { width: 26px; height: 26px; border-radius: 50%; background: #fff; color: #312e81; display: grid; place-items: center; font-size: 0.7rem; flex: none; }
+    .mini-player .track { flex: 1; height: 5px; border-radius: 99px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+    .mini-player .track b { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #818cf8, #e879f9); }
+    .stage-hero.playing .mini-player .track b { animation: progress 3.2s linear both; }
+    @keyframes progress { to { width: 100%; } }
+    .mini-player .fmt { font-family: var(--mono); font-size: 0.74rem; padding: 0.05rem 0.4rem; border-radius: 6px; background: rgba(255, 255, 255, 0.1); }
+
+    .float-card { position: absolute; display: flex; align-items: center; gap: 0.55rem; padding: 0.55rem 0.8rem; border-radius: 14px; background: rgba(255, 255, 255, 0.92); border: 1px solid var(--line); box-shadow: 0 14px 30px -10px rgba(30, 27, 75, 0.25); color: var(--ink); font-size: 0.86rem; backdrop-filter: blur(6px); animation: floaty 5.5s ease-in-out infinite; }
+    .float-card strong { display: block; font-size: 0.9rem; line-height: 1.2; }
+    .float-card small { color: var(--muted); font-size: 0.76rem; }
+    .float-card .ficon { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand-dark); flex: none; }
+    .float-card.fc1 { top: -0.2rem; right: 0.2rem; }
+    .float-card.fc2 { bottom: -0.1rem; left: -0.4rem; animation-delay: -2.6s; }
+    @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+
+    /* Sections */
+    section.block { padding: 3.4rem 0; }
+    section.block.alt { background: #fff; border-block: 1px solid var(--line); }
+    .sec-head { max-width: 46rem; margin-bottom: 1.6rem; }
+    .kicker { margin: 0 0 0.3rem; color: var(--brand-dark); font-weight: 650; font-size: 0.85rem; letter-spacing: 0.05em; text-transform: uppercase; }
+    h2.sec { margin: 0 0 0.5rem; color: var(--ink); font-size: clamp(1.55rem, 2.8vw, 2rem); line-height: 1.2; letter-spacing: -0.02em; }
+    .sec-head p { margin: 0; font-size: 1.03rem; }
+    h3 { color: var(--ink); font-size: 1.08rem; margin: 0 0 0.4rem; }
+    h4 { color: var(--ink); font-size: 0.98rem; margin: 1rem 0 0.35rem; }
+
+    .grid { display: grid; gap: 1rem; }
+    .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.15rem 1.25rem; min-width: 0; }
+    .card p { margin: 0; }
+    .card p + p, .card p + pre, .card pre + p, .card ul + p, .card p + ul { margin-top: 0.7rem; }
+    .card ul, .card ol { margin: 0.3rem 0 0; padding-left: 1.2rem; }
+    .card li + li { margin-top: 0.25rem; }
+    .icon { width: 40px; height: 40px; border-radius: 11px; background: var(--brand-soft); color: var(--brand-dark); display: grid; place-items: center; margin-bottom: 0.75rem; font-size: 1.2rem; }
+    .tag { display: inline-block; font-size: 0.76rem; font-weight: 650; padding: 0.1rem 0.5rem; border-radius: 999px; background: var(--soft); color: var(--body); margin-left: 0.3rem; vertical-align: middle; }
+    .tag.brand { background: var(--brand-soft); color: var(--brand-dark); }
+    .example { margin-top: 0.6rem; padding: 0.6rem 0.8rem; border-left: 3px solid var(--brand); background: var(--soft); border-radius: 0 10px 10px 0; color: var(--ink); }
+
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.9rem; }
+    .stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; }
+    .stat b { display: block; color: var(--ink); font-size: 1.7rem; line-height: 1.15; letter-spacing: -0.02em; }
+    .stat span { color: var(--muted); font-size: 0.9rem; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+    th, td { text-align: left; padding: 0.7rem 0.9rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { background: var(--soft); color: var(--ink); font-weight: 650; white-space: nowrap; }
+    tr:last-child td { border-bottom: 0; }
+    td code { white-space: nowrap; }
+    .method { font-family: var(--mono); font-size: 0.78rem; font-weight: 700; padding: 0.1rem 0.45rem; border-radius: 6px; }
+    .method.post { background: #dcfce7; color: #166534; }
+    .method.get { background: #dbeafe; color: #1e40af; }
+    .method.ws { background: #fef3c7; color: #92400e; }
+
+    /* Code */
+    .code { position: relative; margin: 0.6rem 0 0; }
+    pre { margin: 0; padding: 0.9rem 1rem; overflow: auto; border-radius: 12px; background: var(--code-bg); color: var(--code-ink); font: 0.84rem/1.55 var(--mono); tab-size: 2; }
+    .code pre { padding-right: 4.6rem; }
+    .copy { position: absolute; top: 0.5rem; right: 0.5rem; min-height: 32px; padding: 0.2rem 0.65rem; border-radius: 8px; border: 1px solid #3a3f5c; background: #232842; color: #e8eaf6; font: 600 0.78rem var(--font); cursor: pointer; }
+    .copy:hover { background: #2e3454; }
+    .copy.done { background: #166534; border-color: #166534; }
+
+    /* Demo */
+    .studio { background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; }
+    .tabs { display: flex; border-bottom: 1px solid var(--line); background: var(--soft); }
+    .tabs button { flex: 1; min-height: 54px; border: 0; background: transparent; font: inherit; font-weight: 600; cursor: pointer; color: var(--muted); border-bottom: 3px solid transparent; }
+    .tabs button[aria-selected="true"] { background: #fff; color: var(--brand-dark); border-bottom-color: var(--brand); }
+    .panel { display: none; padding: 1.3rem; }
     .panel.active { display: block; }
-    .studio { display: grid; grid-template-columns: 1.4fr 0.8fr; gap: 1rem; }
-    .voices, .includes { display: flex; flex-wrap: wrap; gap: 0.45rem 0.9rem; }
-    .includes { margin-top: 0.7rem; color: var(--muted); font-size: 0.9rem; }
-    .includes label { display: flex; align-items: center; gap: 0.35rem; min-height: 32px; }
-    .voices button, .scene {
-      border: 1px solid var(--line); background: white; border-radius: 999px;
-      min-height: 40px; padding: 0.4rem 0.85rem; font: inherit; cursor: pointer;
+    .studio-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr); gap: 1.3rem; }
+    .field-label { display: flex; justify-content: space-between; gap: 0.6rem; font-weight: 600; color: var(--ink); font-size: 0.95rem; margin: 1rem 0 0.35rem; }
+    .field-label .count { color: var(--muted); font-weight: 500; }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .chip { border: 1px solid var(--line-strong); background: #fff; border-radius: 999px; min-height: 40px; padding: 0.35rem 0.95rem; font: inherit; font-size: 0.95rem; cursor: pointer; color: var(--ink); }
+    .chip:hover { background: var(--soft); }
+    .chip[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+    textarea { width: 100%; min-height: 8.5rem; padding: 0.85rem 0.95rem; border: 1px solid var(--line-strong); border-radius: 12px; font: 1.1rem/1.7 var(--font); resize: vertical; color: var(--ink); background: #fff; }
+    textarea:focus { border-color: var(--brand); }
+    .hint { color: var(--muted); font-size: 0.9rem; margin: 0.45rem 0 0; }
+    .row { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: center; margin-top: 0.8rem; }
+    .row select { min-height: 44px; border: 1px solid var(--line-strong); border-radius: 10px; padding: 0.3rem 0.7rem; font: inherit; background: #fff; color: var(--ink); }
+    .status { min-height: 1.5rem; margin: 0.6rem 0 0; color: var(--body); font-size: 0.95rem; }
+    .status.error { color: #b91c1c; }
+    audio { width: 100%; margin-top: 0.6rem; }
+    .side { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 1rem; }
+    .side h3 { font-size: 0.98rem; }
+    .samples { display: flex; flex-direction: column; gap: 0.5rem; }
+    .sample { display: flex; align-items: center; gap: 0.7rem; width: 100%; text-align: left; border: 1px solid var(--line-strong); background: #fff; border-radius: 12px; padding: 0.6rem 0.8rem; font: inherit; cursor: pointer; min-height: 56px; }
+    .sample:hover { border-color: var(--brand); }
+    .sample strong { display: block; color: var(--ink); }
+    .sample small { color: var(--muted); font-size: 0.85rem; }
+    .play-dot { width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--brand-soft); color: var(--brand-dark); display: grid; place-items: center; flex: none; }
+
+    .listen { display: grid; place-items: center; text-align: center; min-height: 17rem; padding: 2rem 1rem; border-radius: 16px; background: linear-gradient(#fff, #eef1ff); border: 1px solid var(--line); }
+    .caption-prompt { margin: 0; font-size: 1.25rem; font-weight: 650; color: var(--ink); }
+    .live-captions { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 0.5rem; font-size: 1.45rem; line-height: 1.6; font-weight: 600; color: var(--ink); max-width: 40rem; }
+    .live-captions p { margin: 0; }
+    .mic { margin-top: 1.4rem; min-width: 11rem; border-radius: 999px; }
+    .mic[aria-pressed="true"] { background: #b91c1c; }
+    .mic svg { width: 1.05rem; height: 1.05rem; }
+    .upload { margin-top: 1rem; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0.6rem; align-items: end; }
+    .upload label { display: block; font-weight: 600; color: var(--ink); font-size: 0.95rem; margin-bottom: 0.3rem; }
+    input[type="file"] { width: 100%; border: 1px dashed var(--line-strong); border-radius: 10px; padding: 0.55rem; background: #fff; font: inherit; font-size: 0.92rem; }
+
+    .conn { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.9rem; color: var(--muted); margin: 0 0 0.9rem; }
+    .dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: #9ca3af; }
+    .dot.ok { background: #16a34a; }
+    .dot.bad { background: #dc2626; }
+
+    /* Footer */
+    footer { background: #11142a; color: #c7cbe0; padding: 2.6rem 0 2rem; margin-top: 0; }
+    footer a { color: #fff; }
+    .foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 1.5rem; }
+    footer h2 { color: #fff; font-size: 1rem; margin: 0 0 0.5rem; }
+    footer ul { list-style: none; padding: 0; margin: 0; }
+    footer li + li { margin-top: 0.3rem; }
+    .foot-note { border-top: 1px solid #2a2f4d; margin-top: 1.8rem; padding-top: 1rem; font-size: 0.88rem; color: #9aa0bf; }
+
+    @media (max-width: 960px) {
+      .hero-grid, .studio-grid { grid-template-columns: 1fr; }
+      .g3, .g4, .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .foot-grid { grid-template-columns: 1fr 1fr; }
     }
-    .voices button[aria-pressed="true"] { background: var(--dark); color: white; border-color: var(--dark); }
-    textarea {
-      width: 100%; min-height: 9rem; margin-top: 0.8rem; padding: 0.9rem;
-      border: 1px solid var(--line); border-radius: 16px; font: 1.05rem/1.55 inherit; resize: vertical;
+    @media (max-width: 760px) {
+      .menu-toggle { display: inline-block; }
+      .nav-links { display: none; position: absolute; left: 0; right: 0; top: 100%; flex-direction: column; background: #fff; border-bottom: 1px solid var(--line); padding: 0.6rem 1.2rem 1rem; gap: 0.1rem; box-shadow: var(--shadow); }
+      .nav-links.open { display: flex; }
+      .nav-links a { padding: 0.7rem 0.6rem; font-size: 1rem; }
+      .nav-cta { margin-left: 0; }
+      .hero-grid { padding: 2.4rem 0 2.6rem; gap: 1.8rem; }
+      .stage-hero { min-height: 0; }
+      .console { margin: 1.4rem 0.4rem 1.6rem; }
+      .float-card.fc1 { right: 0; }
+      .float-card.fc2 { left: 0; }
+      .wave { height: 96px; }
+      section.block { padding: 2.4rem 0; }
+      .g2, .g3, .foot-grid { grid-template-columns: 1fr; }
+      .upload { grid-template-columns: 1fr; }
+      .panel { padding: 1rem; }
     }
-    .meta { display: flex; justify-content: space-between; gap: 0.6rem; color: var(--muted); font-size: 0.86rem; }
-    .playrow { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.7rem; }
-    .playrow .pill { min-width: 8rem; }
-    .scenes { display: flex; flex-direction: column; gap: 0.45rem; }
-    .scene {
-      display: flex; align-items: center; gap: 0.7rem; width: 100%; border-radius: 16px; text-align: left;
+    @media (max-width: 420px) {
+      .stats, .g4 { grid-template-columns: 1fr; }
     }
-    .scene strong { display: block; }
-    .scene span { color: var(--muted); font-size: 0.86rem; }
-    .dot {
-      width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; color: white; flex: none;
-      background: conic-gradient(#ef7a32, #7a5cff, #ef7a32);
+    @media (max-width: 420px) {
+      .float-card { font-size: 0.8rem; padding: 0.45rem 0.65rem; }
+      .console-bar .dots { display: none; }
     }
-    h2 { font: 650 1.55rem/1.25 ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.02em; text-align: left; margin: 2.4rem auto 0.35rem; max-width: 68rem; }
-    .section-note { text-align: left; color: var(--muted); margin: 0 auto 1rem; max-width: 68rem; }
-    .split { max-width: 68rem; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
-    pre {
-      margin: 0; padding: 0.85rem; overflow: auto; max-width: 100%; border-radius: 14px;
-      background: #221d2e; color: #f6f1ff; white-space: pre-wrap; overflow-wrap: anywhere;
-      font: 0.78rem/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-    .cards { max-width: 68rem; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; }
-    .cards article, .split article { background: white; border: 1px solid var(--line); border-radius: 20px; padding: 1rem 1.1rem; min-width: 0; }
-    .glance { max-width: 68rem; margin: 0 auto 0.5rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.7rem; }
-    .glance div { background: white; border: 1px solid var(--line); border-radius: 16px; padding: 0.8rem 0.9rem; }
-    .glance dt { color: var(--muted); font-size: 0.78rem; }
-    .glance dd { margin: 0.15rem 0 0; font-weight: 650; }
-    .cards h3, .split h3 { margin: 0 0 0.35rem; font-size: 1.05rem; }
-    .cards p, .split p { margin: 0; color: #433d4c; }
-    .split p + p, .split p + pre, .split pre + p, .cards p + p { margin-top: 0.75rem; }
-    #status { min-height: 1.4rem; margin: 0.6rem 0 0; }
-    .panel.live { padding: 0; }
-    .caption-stage {
-      position: relative; min-height: 32rem; display: grid; place-items: center;
-      padding: 4rem 2rem 7rem; text-align: center;
-      background: linear-gradient(#fff 62%, #e4ecfb 100%);
-    }
-    .caption-prompt { margin: 0; font-size: 1.45rem; font-weight: 650; letter-spacing: -0.02em; }
-    .live-captions {
-      margin: 0; max-width: 40rem; padding: 0; border: 0; background: transparent;
-      display: flex; flex-direction: column; align-items: center; gap: 0.95rem;
-      font-size: 1.7rem; line-height: 1.45; font-weight: 600;
-    }
-    .live-captions p { margin: 0; max-width: 36rem; }
-    .start-speak {
-      position: absolute; left: 50%; bottom: 1.7rem; transform: translateX(-50%);
-      display: inline-flex; align-items: center; gap: 0.45rem;
-      min-height: 46px; padding: 0.5rem 1.15rem 0.5rem 0.95rem;
-      border-radius: 999px; border: 1px solid #e6e2ea; background: #f4f3f6;
-      color: var(--ink); font: inherit; cursor: pointer;
-      box-shadow: 0 1px 2px rgba(40, 30, 60, 0.05);
-    }
-    .start-speak svg { width: 1rem; height: 1rem; }
-    .start-speak[aria-pressed="true"] { background: white; border-color: #d8d3e0; }
-    #stt-status { min-height: 0; margin: 0.35rem 0 0; color: var(--muted); font-size: 0.9rem; }
-    .caption-foot {
-      display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 0.75rem;
-      padding: 0.95rem 1rem 1.15rem; color: #6d6776; font-size: 0.95rem;
-    }
-    .file-line { margin: 0; }
-    .file-line summary { cursor: pointer; color: #6d6776; }
-    .file-line input { margin: 0.6rem auto; }
-    .caption { color: var(--muted); font-size: 0.86rem; margin: 0.4rem 0 0; }
-    input[type="file"] { display: block; margin: 0.6rem 0; }
-    footer { padding: 2rem 6vw 3rem; color: var(--muted); display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-    :focus-visible { outline: 3px solid #f0b429; outline-offset: 2px; }
-    @media (max-width: 800px) {
-      header, nav { flex-wrap: wrap; }
-      h1 { font-size: 2.3rem; }
-      .studio, .split, .cards, .glance { grid-template-columns: 1fr; }
-      .hero { padding-top: 2.4rem; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+      .hero-copy > *, .stage-hero { opacity: 1; transform: none; }
+      .caret { display: none; }
     }
   </style>
 </head>
 <body>
-  <header>
-    <a class="mark" href="#top">Vaani X</a>
-    <nav aria-label="Page">
-      <a href="#voices">Try</a>
-      <a href="#project">Project</a>
-      <a href="#api">API</a>
-      <a href="#host">Install</a>
-    </nav>
-  </header>
-  <section class="hero" id="top">
-    <p class="eyebrow">Open source · Low resource · Telugu only</p>
-    <h1>The self-hosted Telugu voice API</h1>
-    <p class="lede">వాణి X — తెలుగు వాయిస్, మీ సర్వర్‌లోనే, పేయిడ్ APIకి బదులుగా. Host it once and every site calls that server. Or import the Python package and skip HTTP. It is the cheap private slot, not the most accurate Telugu voice.</p>
-    <div class="actions">
-      <a class="pill dark" href="#voices">Try it</a>
-      <a class="pill light" href="#project">Project</a>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap nav-row">
+      <a class="brand" href="#top" aria-label="Vaani X home">
+        <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4"/></svg></span>
+        Vaani X
+      </a>
+      <button class="menu-toggle" type="button" id="menu-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <nav class="nav-links" id="nav-links" aria-label="Main">
+        <a href="#try">Try it</a>
+        <a href="#features">Features</a>
+        <a href="#voices">Voices</a>
+        <a href="#api">API</a>
+        <a href="#install">Install</a>
+        <a href="#config">Configure</a>
+        <a href="#licence">Licence</a>
+        <a class="btn primary small nav-cta" href="https://github.com/mani1028/VaaniX">GitHub</a>
+      </nav>
     </div>
-  </section>
-  <main>
-    <h2>At a glance</h2>
-    <p class="section-note">What this repository actually runs. Piper, IndicF5, and a $5 VPS are research ideas, not this install.</p>
-    <dl class="glance">
-      <div><dt>Language</dt><dd>Telugu only</dd></div>
-      <div><dt>What it does</dt><dd>Speaks and transcribes</dd></div>
-      <div><dt>Voices</dt><dd>Srinivas and Sravani</dd></div>
-      <div><dt>Voice engine</dt><dd>VaaniX voice engine, ONNX int8, about 150 MB</dd></div>
-      <div><dt>Recognizer</dt><dd>Tiny int8, WER 0.2899 on 10 clean clips</dd></div>
-      <div><dt>Voice check</dt><dd>Relative CER 0.081 on 12 sentences</dd></div>
-      <div><dt>Memory</dt><dd>46 MB idle, 191 MB after one voice, 327 MB after voice and recognizer</dd></div>
-      <div><dt>API</dt><dd>OpenAI-style /v1/audio/*</dd></div>
-    </dl>
-    <section class="stage" id="voices" aria-label="Voice studio">
-      <div class="tabs" role="tablist">
-        <button type="button" id="tab-tts" role="tab" aria-selected="true" aria-controls="panel-tts">Text to Speech</button>
-        <button type="button" id="tab-stt" role="tab" aria-selected="false" aria-controls="panel-stt">Speech to Text</button>
+  </header>
+
+  <div class="hero" id="top">
+    <div class="hero-bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="grid-lines"></span></div>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>Free · Open source · Self-hosted · CPU only</p>
+        <h1>Give your apps a <span class="grad">Telugu voice</span>, on your own server</h1>
+        <p class="te-line" lang="te">తెలుగు మరియు టెంగ్లిష్ వాయిస్ — మీ సర్వర్‌లోనే.</p>
+        <p class="lede">Vaani X is one small package that turns Telugu speech into text and Telugu or Tenglish text into speech. Host it once as an API and let every app you run call it, or import it directly in Python. No cloud service, no GPU.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#try">Try the voices <span class="arr" aria-hidden="true">→</span></a>
+          <a class="btn secondary" href="#install">Install Vaani X</a>
+          <a class="btn secondary" href="#api">API reference</a>
+        </div>
+        <ul class="hero-facts">
+          <li>Two voices: Sravani and Srinivas</li>
+          <li>OpenAI-style and native API routes</li>
+          <li>About 46 MB idle memory</li>
+        </ul>
       </div>
-      <div class="panel active" id="panel-tts" role="tabpanel">
+
+      <div class="stage-hero speaking" id="stage-hero">
+        <div class="console" aria-hidden="true">
+          <div class="console-bar">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span>127.0.0.1:8030</span>
+            <span class="mode-pill" id="hero-mode"><span class="rec"></span><span id="hero-mode-text">Speech to text</span></span>
+          </div>
+          <div class="wave"><i style="--h:0.25;--d:0.80s;--dl:0.00s"></i><i style="--h:0.63;--d:1.17s;--dl:-0.13s"></i><i style="--h:0.85;--d:0.84s;--dl:-0.26s"></i><i style="--h:0.83;--d:1.21s;--dl:-0.39s"></i><i style="--h:0.62;--d:0.88s;--dl:-0.52s"></i><i style="--h:0.37;--d:1.25s;--dl:-0.65s"></i><i style="--h:0.27;--d:0.92s;--dl:-0.78s"></i><i style="--h:0.27;--d:1.29s;--dl:-0.01s"></i><i style="--h:0.44;--d:0.96s;--dl:-0.14s"></i><i style="--h:0.60;--d:1.33s;--dl:-0.27s"></i><i style="--h:0.60;--d:1.00s;--dl:-0.40s"></i><i style="--h:0.39;--d:1.37s;--dl:-0.53s"></i><i style="--h:0.47;--d:1.04s;--dl:-0.66s"></i><i style="--h:0.82;--d:1.41s;--dl:-0.79s"></i><i style="--h:0.99;--d:1.08s;--dl:-0.02s"></i><i style="--h:0.91;--d:1.45s;--dl:-0.15s"></i><i style="--h:0.63;--d:1.12s;--dl:-0.28s"></i><i style="--h:0.29;--d:1.49s;--dl:-0.41s"></i><i style="--h:0.44;--d:1.16s;--dl:-0.54s"></i><i style="--h:0.47;--d:0.83s;--dl:-0.67s"></i><i style="--h:0.33;--d:1.20s;--dl:-0.80s"></i><i style="--h:0.32;--d:0.87s;--dl:-0.03s"></i><i style="--h:0.36;--d:1.24s;--dl:-0.16s"></i><i style="--h:0.28;--d:0.91s;--dl:-0.29s"></i><i style="--h:0.57;--d:1.28s;--dl:-0.42s"></i><i style="--h:0.85;--d:0.95s;--dl:-0.55s"></i><i style="--h:0.96;--d:1.32s;--dl:-0.68s"></i><i style="--h:0.82;--d:0.99s;--dl:-0.81s"></i><i style="--h:0.47;--d:1.36s;--dl:-0.04s"></i><i style="--h:0.42;--d:1.03s;--dl:-0.17s"></i><i style="--h:0.69;--d:1.40s;--dl:-0.30s"></i><i style="--h:0.73;--d:1.07s;--dl:-0.43s"></i><i style="--h:0.59;--d:1.44s;--dl:-0.56s"></i><i style="--h:0.38;--d:1.11s;--dl:-0.69s"></i><i style="--h:0.25;--d:1.48s;--dl:-0.82s"></i><i style="--h:0.31;--d:1.15s;--dl:-0.05s"></i><i style="--h:0.50;--d:0.82s;--dl:-0.18s"></i><i style="--h:0.71;--d:1.19s;--dl:-0.31s"></i><i style="--h:0.77;--d:0.86s;--dl:-0.44s"></i><i style="--h:0.60;--d:1.23s;--dl:-0.57s"></i></div>
+          <div class="console-body">
+            <div class="io">
+              <small id="hero-in-label">Audio in</small>
+              <div class="txt" id="hero-in" lang="te">నమస్కారం, మీరు ఎలా ఉన్నారు?</div>
+            </div>
+            <div class="io out">
+              <small id="hero-out-label">Transcript out</small>
+              <div class="txt" id="hero-out" lang="te">నమస్కారం, మీరు ఎలా ఉన్నారు?</div>
+              <div class="mini-player" id="hero-player" hidden><span class="pbtn">▶</span><span class="track"><b></b></span><span class="fmt" id="hero-fmt">WAV</span><span>Sravani</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="float-card fc1" aria-hidden="true"><span class="ficon"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/></svg></span><span><strong>Sravani · Srinivas</strong><small>Female default · Male</small></span></div>
+        <div class="float-card fc2" aria-hidden="true"><span class="ficon"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></span><span><strong>46 MB idle</strong><small>CPU only · no GPU</small></span></div>
+        <p class="sr-only">Vaani X turns Telugu speech into text, and speaks Telugu and Tenglish text, including Tenglish typed in English letters.</p>
+      </div>
+    </div>
+  </div>
+
+  <main id="main">
+    <!-- TRY -->
+    <section class="block" id="try" aria-labelledby="try-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="kicker">Voice studio</p>
+          <h2 class="sec" id="try-title">Try Vaani X in your browser</h2>
+          <p>Type Telugu or Tenglish and press Play, or switch to Speech to Text and speak into your microphone or upload an audio file. The studio calls the Vaani X server that serves this page.</p>
+        </div>
+        <p class="conn" id="conn" role="status"><span class="dot" id="conn-dot" aria-hidden="true"></span><span id="conn-text">Checking the Vaani X server…</span></p>
         <div class="studio">
-          <div>
-            <div class="voices" role="group" aria-label="Voice">
-              <button type="button" data-voice="telugu_srinivas" aria-pressed="false">Srinivas · Male</button>
-              <button type="button" data-voice="telugu_sravani" aria-pressed="true">Sravani · Female · Default</button>
-            </div>
-            <label class="meta" for="say"><span id="voice-label">Text for Sravani</span><span id="count">0/2,000</span></label>
-            <textarea id="say">ధన్యవాదాలు. మళ్ళీ మాట్లాడుదాం.</textarea>
-            <p class="meta" id="pack-note">Srinivas and Sravani share one VaaniX voice pack. Play on this computer needs no key. Saved samples play on GitHub too.</p>
-            <audio id="sample-srinivas" controls src="lite/voices/samples/srinivas.wav" preload="none" hidden></audio>
-            <audio id="sample-sravani" controls src="lite/voices/samples/sravani.wav" preload="none"></audio>
-            <div class="playrow">
-              <button type="button" class="pill dark" id="speak">Play</button>
-              <button type="button" class="pill light" id="sample">Play sample</button>
-              <a class="pill dark" href="#host">Get the package</a>
-            </div>
-            <p id="status" role="status"></p>
-            <audio id="player" controls></audio>
+          <div class="tabs" role="tablist" aria-label="Studio mode">
+            <button type="button" id="tab-tts" role="tab" aria-selected="true" aria-controls="panel-tts">Text to Speech</button>
+            <button type="button" id="tab-stt" role="tab" aria-selected="false" aria-controls="panel-stt" tabindex="-1">Speech to Text</button>
           </div>
-          <div>
-            <h2 style="font-size:1rem;text-align:left;margin:0 0 0.6rem">Scenes</h2>
-            <div class="scenes">
-              <button type="button" class="scene" data-voice="telugu_srinivas"><span class="dot">▶</span><span><strong>Srinivas</strong><span>Deep male · 24 kHz</span></span></button>
-              <button type="button" class="scene" data-voice="telugu_sravani"><span class="dot">▶</span><span><strong>Sravani</strong><span>Female · Default · 24 kHz</span></span></button>
+
+          <div class="panel active" id="panel-tts" role="tabpanel" aria-labelledby="tab-tts">
+            <div class="studio-grid">
+              <div>
+                <div class="field-label" id="voice-group-label" style="margin-top:0">Voice</div>
+                <div class="chips" role="group" aria-labelledby="voice-group-label">
+                  <button type="button" class="chip" data-voice="telugu_sravani" aria-pressed="true">Sravani · Female · Default</button>
+                  <button type="button" class="chip" data-voice="telugu_srinivas" aria-pressed="false">Srinivas · Male</button>
+                </div>
+
+                <label class="field-label" for="say"><span id="voice-label">Text for Sravani</span><span class="count" id="count">0/2,000</span></label>
+                <textarea id="say" maxlength="2000" lang="te">నమస్కారం, మీరు ఎలా ఉన్నారు?</textarea>
+                <div class="chips" style="margin-top:0.55rem" aria-label="Example texts">
+                  <button type="button" class="chip" data-example="నమస్కారం, మీరు ఎలా ఉన్నారు?">Telugu</button>
+                  <button type="button" class="chip" data-example="Namaskaram, meeru ela unnaru?">Tenglish in English letters</button>
+                  <button type="button" class="chip" data-example="నా WiFi open చేయండి">Mixed Telugu + English</button>
+                </div>
+                <p class="hint">Telugu script, Tenglish typed in English letters, and mixed Telugu + English are all accepted.</p>
+
+                <div class="row">
+                  <button type="button" class="btn primary" id="speak">▶ Play</button>
+                  <button type="button" class="btn secondary" id="sample">Play saved sample</button>
+                  <label class="sr-only" for="fmt">Output format</label>
+                  <select id="fmt" title="Output format">
+                    <option value="wav">WAV</option>
+                    <option value="mp3">MP3</option>
+                    <option value="opus">Opus</option>
+                    <option value="flac">FLAC</option>
+                  </select>
+                  <label for="speed" class="hint" style="margin:0">Speed <output id="speed-out" for="speed">1.0×</output></label>
+                  <input type="range" id="speed" min="0.25" max="4" step="0.25" value="1" aria-label="Speech speed">
+                </div>
+                <p class="status" id="status" role="status"></p>
+                <audio id="player" controls hidden></audio>
+                <audio id="sample-srinivas" controls src="lite/voices/samples/srinivas.wav" preload="none" hidden aria-label="Srinivas sample"></audio>
+                <audio id="sample-sravani" controls src="lite/voices/samples/sravani.wav" preload="none" hidden aria-label="Sravani sample"></audio>
+              </div>
+
+              <aside class="side" aria-label="Voice samples">
+                <h3>Listen to the voices</h3>
+                <p class="hint" style="margin-top:0">Saved samples play even without a running server.</p>
+                <div class="samples" style="margin-top:0.7rem">
+                  <button type="button" class="sample" data-voice="telugu_sravani"><span class="play-dot" aria-hidden="true">▶</span><span><strong>Sravani</strong><small>Female · Default · 24 kHz</small></span></button>
+                  <button type="button" class="sample" data-voice="telugu_srinivas"><span class="play-dot" aria-hidden="true">▶</span><span><strong>Srinivas</strong><small>Male · 24 kHz</small></span></button>
+                </div>
+                <p class="hint">On the same computer, Play needs no key. Other computers send <code>Authorization: Bearer &lt;key&gt;</code>.</p>
+              </aside>
             </div>
           </div>
-        </div>
-      </div>
-      <div class="panel live" id="panel-stt" role="tabpanel" hidden>
-        <div class="caption-stage">
-          <div>
-            <p class="caption-prompt" id="caption-prompt">Speak to see live captions</p>
-            <blockquote id="transcript" class="live-captions" hidden></blockquote>
-            <p id="stt-status" role="status"></p>
-            <p id="stt-meta" class="caption"></p>
-          </div>
-          <button type="button" class="start-speak" id="listen" aria-pressed="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-              <rect x="9" y="3" width="6" height="11" rx="3"></rect>
-              <path d="M6 11a6 6 0 0 0 12 0"></path>
-              <path d="M12 17v4"></path>
-            </svg>
-            <span id="listen-label">Start speaking</span>
-          </button>
-        </div>
-        <div class="caption-foot">
-          <span>Want to use this API?</span>
-          <a class="pill dark" href="#api">Try Speech to Text</a>
-          <details class="file-line">
-            <summary>Upload a WAV</summary>
-            <input id="audio" type="file" accept="audio/wav,.wav">
-            <div class="playrow" style="justify-content:center">
-              <button type="button" class="pill dark" id="transcribe">Transcribe file</button>
-              <button type="button" class="pill light" id="detect">Detect language</button>
+
+          <div class="panel" id="panel-stt" role="tabpanel" aria-labelledby="tab-stt" hidden>
+            <div class="listen">
+              <div>
+                <p class="caption-prompt" id="caption-prompt">Press “Start speaking” and talk in Telugu</p>
+                <blockquote id="transcript" class="live-captions" lang="te" hidden></blockquote>
+                <p class="status" id="stt-status" role="status"></p>
+                <p class="hint" id="stt-meta"></p>
+              </div>
+              <button type="button" class="btn primary mic" id="listen" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <rect x="9" y="3" width="6" height="11" rx="3"></rect>
+                  <path d="M6 11a6 6 0 0 0 12 0"></path>
+                  <path d="M12 17v4"></path>
+                </svg>
+                <span id="listen-label">Start speaking</span>
+              </button>
             </div>
-          </details>
+            <div class="upload">
+              <div>
+                <label for="audio">Or upload an audio file</label>
+                <input id="audio" type="file" accept=".wav,.mp3,.m4a,.mp4,.webm,.ogg,.opus,.flac,audio/*">
+              </div>
+              <button type="button" class="btn primary" id="transcribe">Transcribe file</button>
+              <button type="button" class="btn secondary" id="detect">Detect language</button>
+            </div>
+            <p class="hint">Accepted: WAV (including 32-bit float), MP3, M4A, MP4, WebM, OGG, Opus and FLAC, up to 25 MB. Speech is split into short phrases as you pause, so captions appear phrase by phrase.</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <h2 id="project">Why host it</h2>
-    <p class="section-note">It is cheaper and private. It is not the most accurate Telugu voice. These figures are from this project’s own runs.</p>
-    <div class="cards">
-      <article>
-        <h3>Cost</h3>
-        <p>After the computer is on, speech is $0 per minute and $0 per character. A paid Telugu API bills every minute. Sarvam speech-to-text was ₹0.49 per minute in a November 2026 price list. OpenAI whisper-1 was $0.006 per minute. Those prices move. Check the vendor before you quote them.</p>
-      </article>
-      <article>
-        <h3>One server, many sites</h3>
-        <p>Start <code>telugu-api</code> once. Each website changes only the base URL. An OpenAI SDK works: <code>base_url="http://127.0.0.1:8030/v1"</code>.</p>
-      </article>
-      <article>
-        <h3>Small machine</h3>
-        <p>CPU only. Idle, before any call, the server uses 46 MB. After one voice speaks it uses 191 MB, and 327 MB once the recognizer has also run. Eight speech calls at the same time peaked at 913 MB, then settled near 359 MB within about 25 seconds, with no more requests. Long speech is decoded in short overlapping pieces. Measured 24 Dec 2026 on an Apple M5, 16 GB.</p>
-      </article>
-      <article>
-        <h3>Listening accuracy</h3>
-        <p>WER 0.2899 and CER 0.0811 on 10 clean clips (20 Nov 2026). About 71 of 100 words were exact. That is usable, not Sarvam-level. English words mixed into Telugu were 0 of 53 on a separate set.</p>
-      </article>
-      <article>
-        <h3>Speaking accuracy</h3>
-        <p>On 12 Telugu sentences (28 Nov 2026) this recognizer heard the voice back with relative CER 0.081. A second trained voice on the same test was 0.174, so the shipped Srinivas and Sravani voices were closer to the text. This is not a human score. A few words still come out wrong, including టీ and ఎప్పుడు.</p>
-      </article>
-      <article>
-        <h3>What it does not do</h3>
-        <p>Telugu only. No translation. No other languages. The voice pack licence is <code>other</code>, so read the voice card before a paid product. Code licence is MIT.</p>
-      </article>
-    </div>
+    <!-- OVERVIEW -->
+    <section class="block alt" id="overview" aria-labelledby="overview-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="kicker">Overview</p>
+          <h2 class="sec" id="overview-title">What Vaani X is</h2>
+          <p>Vaani X is an open-source Telugu speech package, offered free. It is a usable self-hosted prototype: accurate enough for many everyday uses, but not a measured match for paid Telugu services and not 100% accurate.</p>
+        </div>
+        <div class="stats">
+          <div class="stat"><b>46 MB</b><span>idle memory, before any call</span></div>
+          <div class="stat"><b>2</b><span>voices: Sravani (default) and Srinivas</span></div>
+          <div class="stat"><b>2 ways</b><span>run the API, or import the Python package</span></div>
+          <div class="stat"><b>CPU</b><span>no GPU required</span></div>
+        </div>
+        <div class="grid g3" style="margin-top:1rem">
+          <div class="card"><div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></div><h3>Host it as an API</h3><p>Start <code>telugu-api</code> once on port 8030. Every site or app you run calls that one server over HTTP.</p></div>
+          <div class="card"><div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6"/></svg></div><h3>Use it inside Python</h3><p>Import <code>telugu_speech</code> and speak or transcribe in your own program, with no HTTP server.</p></div>
+          <div class="card"><div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0V8zM12 17v4"/></svg></div><h3>OpenAI-compatible</h3><p>Existing OpenAI audio SDK code works by changing only <code>base_url</code> to <code>http://127.0.0.1:8030/v1</code>.</p></div>
+        </div>
+      </div>
+    </section>
 
-    <h2 id="host">Install</h2>
-    <p class="section-note">Clone the GitHub repo to host the API. Install <code>vaanix</code> when a Python program should call the voices directly. Srinivas and Sravani ship inside that package. The recognizer in <code>models/telugu-asr-micro</code> does not.</p>
-    <div class="cards">
-      <article>
-        <h3>1. Clone</h3>
-        <p>One repository. There is no second repo for the voices.</p>
-      </article>
-      <article>
-        <h3>2. Install the package</h3>
-        <p>Use Python 3.11, inside that clone.</p>
-        <p><code>python -m pip install vaanix</code></p>
-        <p>Published name: <code>vaanix</code>.</p>
-      </article>
-      <article>
-        <h3>3. Run</h3>
-        <p>No key. The server listens on this computer.</p>
-        <p><code>telugu-api</code></p>
-        <p>Then open <code>http://127.0.0.1:8030/</code>.</p>
-      </article>
-    </div>
+    <!-- FEATURES -->
+    <section class="block" id="features" aria-labelledby="features-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="kicker">Features</p>
+          <h2 class="sec" id="features-title">What you get</h2>
+        </div>
+        <div class="grid g3">
+          <div class="card"><h3>Speech to text</h3><p>Telugu audio in, Telugu text out. Returns the transcript, a normalized form, and whether the clip mixes Telugu and English.</p></div>
+          <div class="card"><h3>Text to speech</h3><p>Telugu or Tenglish text in, natural speech out, from Sravani or Srinivas at 24 kHz.</p></div>
+          <div class="card"><h3>Telugu and Tenglish</h3><p>Speech accepts Telugu script, mixed Telugu + English, and Tenglish typed in English letters.</p></div>
+          <div class="card"><h3>English loanword restoration</h3><p>Transcripts write common English words back in English, even with Telugu endings attached, such as ఫోన్లో → phone లో.</p></div>
+          <div class="card"><h3>Speed control</h3><p><code>speed</code> from 0.25 to 4.0 changes the tempo of speech without changing its pitch.</p></div>
+          <div class="card"><h3>Many audio formats</h3><p>Upload WAV, MP3, M4A, MP4, WebM, OGG, Opus or FLAC. Get speech back as WAV, MP3, Opus or FLAC.</p></div>
+          <div class="card"><h3>Text normalization</h3><p>Numbers, money, dates, times and ordinals in speech input are read out as Telugu words.</p></div>
+          <div class="card"><h3>Low memory</h3><p>Nothing loads until the first call, and memory falls back after a burst of overlapping requests.</p></div>
+          <div class="card"><h3>Keys, CORS and limits</h3><p>Optional API keys, a CORS allow-list for browser apps, and a per-key rate limit.</p></div>
+        </div>
+      </div>
+    </section>
 
-    <h2 id="api">Two ways to use it</h2>
-    <p class="section-note">Pick one. You do not need both. A key is only a password for the server, not a license for the voices.</p>
-    <div class="split">
-      <article>
-        <h3>From another app</h3>
-        <p>Start the server with step 3. Your app sends text or a WAV, and reads the reply. No internet service is called.</p>
-        <p><strong>Make it speak.</strong> Send Telugu text. The reply includes <code>audio_url</code>. Open that address to get the WAV.</p>
-        <pre id="snippet">curl -s -H "Content-Type: application/json" \
+    <!-- TELUGU AND TENGLISH -->
+    <section class="block alt" id="tenglish" aria-labelledby="tenglish-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="kicker">Telugu and Tenglish</p>
+          <h2 class="sec" id="tenglish-title">Built for how people actually write Telugu</h2>
+          <p>Many people mix English words into Telugu, or type Telugu in English letters. Vaani X accepts these inputs for speech, and cleans up English words in transcripts.</p>
+        </div>
+        <div class="grid g2">
+          <div class="card">
+            <h3>Text to speech input</h3>
+            <ul>
+              <li>Telugu script: <span lang="te">నమస్కారం, మీరు ఎలా ఉన్నారు?</span></li>
+              <li>Tenglish in English letters: <em>Namaskaram, meeru ela unnaru?</em></li>
+              <li>Mixed Telugu + English: <span lang="te">నా WiFi open చేయండి</span></li>
+            </ul>
+            <p>Text is rejected with <code>invalid_text</code> only when it has no Telugu or Latin letters, for example <code>!!!</code>.</p>
+          </div>
+          <div class="card">
+            <h3>Speech to text output</h3>
+            <p>English words that the recognizer writes in Telugu script are restored to English spelling. Telugu case endings stay as separate Telugu words.</p>
+            <p class="example" lang="te">నా ఫోన్లో యూట్యూబ్లో వీడియో ప్లే చేయి<br>→ నా phone లో YouTube లో video play చేయి</p>
+            <p class="example" lang="te">కెమెరాతో ఫోటో తీసి ఈమెయిల్ పంపు<br>→ camera తో photo తీసి email పంపు</p>
+            <p>This is on by default. Set <code>VAANI_RESTORE_ENGLISH=0</code> to keep the recognizer’s own spelling.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VOICES -->
+    <section class="block" id="voices" aria-labelledby="voices-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="kicker">Voices</p>
+          <h2 class="sec" id="voices-title">Two Telugu voices</h2>
+          <p>Both voices come from one VaaniX voice pack (ONNX int8). If <code>voice</code> is left out, Sravani speaks.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Voice</th><th>Gender</th><th>API names</th><th>Sample</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Sravani</strong> <span class="tag brand">Default</span></td><td>Female</td><td><code>sravani</code>, <code>telugu_sravani</code></td><td><audio controls preload="none" src="lite/voices/samples/sravani.wav" aria-label="Sravani voice sample" style="width:16rem;margin:0"></audio></td></tr>
+              <tr><td><strong>Srinivas</strong></td><td>Male</td><td><code>srinivas</code>, <code>telugu_srinivas</code></td><td><audio controls preload="none" src="lite/voices/samples/srinivas.wav" aria-label="Srinivas voice sample" style="width:16rem;margin:0"></audio></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="hint">The voices ship inside the <code>vaanix</code> package. From a clone, fetch a missing pack with <code>python scripts/fetch_lite_voice.py</code>.</p>
+      </div>
+    </section>
+
+    <!-- STT / TTS details -->
+    <section class="block alt" id="speech" aria-labelledby="speech-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="kicker">Engines</p>
+          <h2 class="sec" id="speech-title">Speech to text and text to speech</h2>
+        </div>
+        <div class="grid g2">
+          <div class="card">
+            <h3>Speech to text</h3>
+            <ul>
+              <li>Recognizer: int8 Telugu Whisper tiny in <code>models/telugu-asr-micro</code> (faster-whisper), built from <code>vasista22/whisper-telugu-tiny</code>.</li>
+              <li>One recognizer is shared by all transcription calls.</li>
+              <li>Transcript formats on <code>/v1/audio/transcriptions</code>: <code>json</code>, <code>verbose_json</code> (with segment and word timestamps), <code>srt</code>, <code>vtt</code>, <code>text</code>.</li>
+              <li><code>language</code> must be <code>te</code>. There is no translation.</li>
+              <li>Measured 20 Nov 2026 on 10 clean clips: WER 0.2899, CER 0.0811. This is not a public benchmark.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Text to speech</h3>
+            <ul>
+              <li>Engine: VaaniX ONNX int8 voice engine, 24 kHz output.</li>
+              <li>Long text is split into sentences, and long speech is decoded in short overlapping pieces of about 4.5 seconds.</li>
+              <li>Native routes return WAV. <code>/v1/audio/speech</code> returns MP3 by default, or WAV, Opus or FLAC.</li>
+              <li>Optional sentence streaming as server-sent events (WAV only).</li>
+              <li>Measured 28 Nov 2026: 12 sentences scored by this same recognizer, relative CER 0.081. This is not a human listening score.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FORMATS -->
+    <section class="block" id="formats" aria-labelledby="formats-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="kicker">Formats</p>
+          <h2 class="sec" id="formats-title">Supported audio formats</h2>
+        </div>
+        <div class="grid g2">
+          <div class="card">
+            <h3>Uploads (speech to text)</h3>
+            <p><code>wav</code> · <code>mp3</code> · <code>m4a</code> · <code>mp4</code> · <code>mpeg</code> · <code>mpga</code> · <code>webm</code> · <code>ogg</code> · <code>opus</code> · <code>flac</code></p>
+            <p>32-bit float WAV files are accepted too. A file that is not readable audio returns <code>400 invalid_audio</code>. Uploads are capped at 25 MB.</p>
+          </div>
+          <div class="card">
+            <h3>Output (text to speech)</h3>
+            <p><code>wav</code> · <code>mp3</code> · <code>opus</code> · <code>flac</code></p>
+            <p>WAV always works. MP3, Opus and FLAC use the ffmpeg program when it works, and fall back to PyAV when ffmpeg is missing or broken. If both fail, the reply is <code>500 transcode_failed</code> and suggests <code>response_format=wav</code>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- API -->
+    <section class="block alt" id="api" aria-labelledby="api-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="kicker">API reference</p>
+          <h2 class="sec" id="api-title">Call Vaani X from any language</h2>
+          <p>Two sets of routes share one server: OpenAI-style routes under <code>/v1</code>, and native routes under <code>/api/v1</code>. With <code>TELUGU_SPEECH_AUTH=required</code>, send the key as <code>Authorization: Bearer &lt;key&gt;</code> or <code>X-API-Key: &lt;key&gt;</code>.</p>
+        </div>
+
+        <h3>Endpoints</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Method</th><th>Path</th><th>What it does</th></tr></thead>
+            <tbody>
+              <tr><td><span class="method post">POST</span></td><td><code>/v1/audio/speech</code></td><td>Text to speech. JSON body, audio bytes back. Default voice <code>sravani</code>, default format <code>mp3</code>.</td></tr>
+              <tr><td><span class="method post">POST</span></td><td><code>/v1/audio/transcriptions</code></td><td>Speech to text. Multipart <code>file</code>. Model <code>vaani-asr</code> or <code>vaani-asr-small</code>.</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code>/v1/audio/voices</code></td><td>Installed voices.</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code>/v1/models</code></td><td>Model list.</td></tr>
+              <tr><td><span class="method post">POST</span></td><td><code>/api/v1/tts/generate</code></td><td>Native text to speech. Returns JSON with <code>audio_url</code>.</td></tr>
+              <tr><td><span class="method post">POST</span></td><td><code>/api/v1/tts/stream</code></td><td>Native speech, 16-bit PCM per sentence.</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/v1/tts/voices</code></td><td>Native voice list.</td></tr>
+              <tr><td><span class="method post">POST</span></td><td><code>/api/v1/stt</code></td><td>Native speech to text. Multipart field <code>audio</code>.</td></tr>
+              <tr><td><span class="method post">POST</span></td><td><code>/api/v1/asr/transcribe</code></td><td>Native speech to text. Multipart field <code>audio</code>.</td></tr>
+              <tr><td><span class="method ws">WS</span></td><td><code>/api/v1/stt/stream</code></td><td>Websocket that answers each whole chunk (<code>streaming: false</code>).</td></tr>
+              <tr><td><span class="method post">POST</span></td><td><code>/api/v1/detect</code></td><td>Language detection: Telugu, not Telugu, or not sure.</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/v1/health</code>, <code>/health</code></td><td>Health check. No key needed.</td></tr>
+              <tr><td><span class="method get">GET</span></td><td><code>/api/v1/models</code></td><td>Native model list.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid g2" style="margin-top:1.4rem">
+          <div class="card">
+            <h3>Text to speech (OpenAI-style)</h3>
+            <div class="code"><button type="button" class="copy">Copy</button><pre>curl -s -H "Authorization: Bearer $TELUGU_API_KEYS" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"vaani-tts","voice":"sravani","input":"నమస్కారం","response_format":"wav"}' \
+  http://127.0.0.1:8030/v1/audio/speech -o speech.wav</pre></div>
+            <h4>Tenglish in English letters, faster</h4>
+            <div class="code"><button type="button" class="copy">Copy</button><pre>curl -s -H "Content-Type: application/json" \
+  -d '{"input":"Namaskaram, meeru ela unnaru?","voice":"srinivas","response_format":"mp3","speed":1.25}' \
+  http://127.0.0.1:8030/v1/audio/speech -o tenglish.mp3</pre></div>
+          </div>
+          <div class="card">
+            <h3>Speech to text (OpenAI-style)</h3>
+            <div class="code"><button type="button" class="copy">Copy</button><pre>curl -s -H "Authorization: Bearer $TELUGU_API_KEYS" \
+  -F "file=@clip.opus" \
+  -F "model=vaani-asr-small" -F "language=te" \
+  http://127.0.0.1:8030/v1/audio/transcriptions</pre></div>
+            <h4>Native speech to text</h4>
+            <div class="code"><button type="button" class="copy">Copy</button><pre>curl -s -F "audio=@clip.mp3" \
+  http://127.0.0.1:8030/api/v1/stt</pre></div>
+          </div>
+          <div class="card">
+            <h3>Native text to speech</h3>
+            <div class="code"><button type="button" class="copy">Copy</button><pre id="snippet">curl -s -H "Authorization: Bearer $TELUGU_API_KEYS" \
+  -H "Content-Type: application/json" \
   -d '{"text":"నమస్కారం","language":"te","voice":"telugu_sravani","format":"wav"}' \
-  http://127.0.0.1:8030/api/v1/tts/generate</pre>
-        <p><strong>Make it listen.</strong> Send a normal WAV file. The reply field <code>text</code> is the transcript. Place the recognizer in <code>models/telugu-asr-micro</code>. Those weights are separate from the <code>vaanix</code> package.</p>
-        <pre>curl -s -F "audio=@clip.wav;type=audio/wav" \
-  http://127.0.0.1:8030/api/v1/asr/transcribe</pre>
-        <p>No password is required. If you later let other computers reach this port, set <code>TELUGU_SPEECH_AUTH=required</code> and <code>TELUGU_API_KEYS</code>.</p>
-      </article>
-      <article>
-        <h3>From your own Python code</h3>
-        <p>Do not start a server. There is no key. Install <code>vaanix</code> and import <code>telugu_speech</code> from your program.</p>
-        <p><strong>Make it speak.</strong> This writes <code>speech.wav</code> for the voice you picked.</p>
-        <pre id="direct-tts">from pathlib import Path
+  http://127.0.0.1:8030/api/v1/tts/generate</pre></div>
+            <p>The JSON reply includes <code>audio_url</code>. Download it with the same key.</p>
+          </div>
+          <div class="card">
+            <h3>Python with the OpenAI SDK</h3>
+            <div class="code"><button type="button" class="copy">Copy</button><pre>from openai import OpenAI
+
+client = OpenAI(base_url="http://127.0.0.1:8030/v1", api_key="local")
+
+with client.audio.speech.with_streaming_response.create(
+    model="vaani-tts", voice="sravani",
+    input="నమస్కారం", response_format="wav",
+) as response:
+    response.stream_to_file("speech.wav")
+
+with open("clip.wav", "rb") as audio:
+    print(client.audio.transcriptions.create(
+        model="vaani-asr", file=audio, language="te",
+    ).text)</pre></div>
+          </div>
+        </div>
+
+        <h3 style="margin-top:1.6rem">Speech request fields (<code>/v1/audio/speech</code>)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Field</th><th>Values</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td><code>model</code></td><td><code>vaani-tts</code>, <code>vaani-tts-nano</code>, <code>vaani-tts-piper</code></td><td>All are names for the one installed VaaniX voice engine. <code>vaani-tts-piper</code> is not Piper.</td></tr>
+              <tr><td><code>input</code></td><td>Telugu or Tenglish, 1–4096 characters</td><td>Must include Telugu or Latin letters.</td></tr>
+              <tr><td><code>voice</code></td><td><code>sravani</code> (default), <code>srinivas</code>, <code>telugu_sravani</code>, <code>telugu_srinivas</code></td><td>Unknown voice → <code>400 invalid_voice</code>.</td></tr>
+              <tr><td><code>response_format</code></td><td><code>mp3</code> (default), <code>wav</code>, <code>opus</code>, <code>flac</code></td><td>WAV always works.</td></tr>
+              <tr><td><code>speed</code></td><td>0.25–4.0 (default 1.0)</td><td>Changes tempo without changing pitch.</td></tr>
+              <tr><td><code>stream</code></td><td><code>true</code> / <code>false</code></td><td><code>true</code> sends one server-sent event per sentence, WAV only.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="hint">More examples are in <code>examples/</code>: <code>curl.sh</code>, <code>python_openai_sdk.py</code>, <code>javascript_openai_sdk.js</code> and <code>python_native_api.py</code>. Full route details are in <a href="https://github.com/mani1028/VaaniX/blob/main/docs/API_V2.md">docs/API_V2.md</a>.</p>
+      </div>
+    </section>
+
+    <!-- PYTHON -->
+    <section class="block" id="python" aria-labelledby="python-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="kicker">Python package</p>
+          <h2 class="sec" id="python-title">Use it without a server</h2>
+          <p>Install <code>vaanix</code> and import <code>telugu_speech</code>. The voices are inside the package; the recognizer weights in <code>models/telugu-asr-micro</code> are not.</p>
+        </div>
+        <div class="grid g2">
+          <div class="card">
+            <h3>Speak</h3>
+            <div class="code"><button type="button" class="copy">Copy</button><pre id="direct-tts">from pathlib import Path
 from telugu_speech.tts.voices import backend_for_voice
 
-engine = backend_for_voice("telugu_sravani")
-engine.synthesize("నమస్కారం", None, "", Path("speech.wav"))</pre>
-        <p><strong>Make it listen.</strong> This prints the transcript. Point it at <code>models/telugu-asr-micro</code> after you add that folder next to the package.</p>
-        <pre>from pathlib import Path
+engine = backend_for_voice("telugu_default")  # Sravani
+engine.synthesize("నమస్కారం", None, "", Path("speech.wav"))</pre></div>
+          </div>
+          <div class="card">
+            <h3>Transcribe</h3>
+            <div class="code"><button type="button" class="copy">Copy</button><pre>from pathlib import Path
 from telugu_speech.asr.infer import FasterWhisperBackend
 
 engine = FasterWhisperBackend("models/telugu-asr-micro")
-print(engine.transcribe(Path("clip.wav")))</pre>
-      </article>
-    </div>
+print(engine.transcribe(Path("clip.wav")))</pre></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INSTALL -->
+    <section class="block alt" id="install" aria-labelledby="install-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="kicker">Install</p>
+          <h2 class="sec" id="install-title">Install and run</h2>
+          <p>Use Python 3.11. The voices ship in the package; put the recognizer weights in <code>models/telugu-asr-micro</code>, or the transcription routes return 503.</p>
+        </div>
+        <div class="grid g2">
+          <div class="card">
+            <h3>From GitHub</h3>
+            <div class="code"><button type="button" class="copy">Copy</button><pre>git clone https://github.com/mani1028/VaaniX.git
+cd VaaniX
+python3.11 -m venv .venv311
+source .venv311/bin/activate
+pip install vaanix
+
+export TELUGU_SPEECH_AUTH=local_open
+export TELUGU_HOST=127.0.0.1
+export TELUGU_PORT=8030
+export BHASHA_ENABLE_PLATFORM=0
+telugu-api</pre></div>
+            <p>Then open <a href="http://127.0.0.1:8030/">http://127.0.0.1:8030/</a> to see this page, and check <code>curl -s http://127.0.0.1:8030/api/v1/health</code>.</p>
+            <p><code>pyproject.toml</code> pins <code>av&gt;=11,&lt;19</code>. For a reproducible install use <code>pip install -r requirements.lock</code>. <code>vaani-api</code> also starts the server.</p>
+          </div>
+          <div class="card">
+            <h3>With Docker</h3>
+            <p>Weights are mounted from the host, never baked into the image.</p>
+            <div class="code"><button type="button" class="copy">Copy</button><pre>docker build -t vaani-x:0.2.4-slim .
+printf 'TELUGU_API_KEYS=choose-a-long-random-key\n' > .env
+docker compose up --build -d</pre></div>
+            <p>Compose publishes <code>127.0.0.1:8030</code> and runs with <code>TELUGU_SPEECH_AUTH=required</code>.</p>
+            <h3 style="margin-top:1rem">Run the tests</h3>
+            <div class="code"><button type="button" class="copy">Copy</button><pre>.venv311/bin/python -m pytest -q</pre></div>
+            <p>Tests do not need the weight files.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONFIG -->
+    <section class="block" id="config" aria-labelledby="config-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="kicker">Configuration</p>
+          <h2 class="sec" id="config-title">Settings</h2>
+          <p>Edit <code>configs/vaani.yaml</code> or set environment variables. Environment variables win over the file. Copy names from <code>.env.example</code> and never commit real keys.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Variable</th><th>Default</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td><code>TELUGU_SPEECH_AUTH</code></td><td><code>local_open</code></td><td>No key on this computer. Set <code>required</code> with <code>TELUGU_API_KEYS</code> if other computers can reach the port.</td></tr>
+              <tr><td><code>TELUGU_API_KEYS</code></td><td>empty</td><td>Comma-separated API keys.</td></tr>
+              <tr><td><code>TELUGU_HOST</code> / <code>VAANI_HOST</code></td><td><code>127.0.0.1</code></td><td>Bind address.</td></tr>
+              <tr><td><code>TELUGU_PORT</code> / <code>VAANI_PORT</code></td><td><code>8030</code></td><td>Port.</td></tr>
+              <tr><td><code>VAANI_TTS_SLOTS</code> / <code>TELUGU_SPEECH_SLOTS</code></td><td><code>2</code></td><td>Overlapping speech engines, 1–4. Use <code>1</code> on a 1 GB machine.</td></tr>
+              <tr><td><code>TELUGU_CPU_THREADS</code> / <code>VAANI_CPU_THREADS</code></td><td><code>2</code></td><td>Threads per engine, 1–4.</td></tr>
+              <tr><td><code>VAANI_CORS_ORIGINS</code></td><td>empty</td><td>Browser origins allowed to call the API, comma-separated.</td></tr>
+              <tr><td><code>VAANI_DEFAULT_VOICE</code></td><td><code>telugu_sravani</code></td><td>Default voice.</td></tr>
+              <tr><td><code>VAANI_RESTORE_ENGLISH</code></td><td><code>1</code></td><td>Restore English loanwords in transcripts.</td></tr>
+              <tr><td><code>VAANI_RATE_LIMIT_PER_MINUTE</code></td><td><code>2000</code></td><td>Per-key limit on <code>/v1/*</code> routes.</td></tr>
+              <tr><td><code>BHASHA_ENABLE_PLATFORM</code></td><td><code>1</code> in code</td><td>Set <code>0</code> to run the speech API only.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- MEMORY -->
+    <section class="block alt" id="memory" aria-labelledby="memory-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="kicker">Memory and performance</p>
+          <h2 class="sec" id="memory-title">Light on memory</h2>
+          <p>One process. Nothing is loaded until the first call. One speech engine stays in memory after the first speech call; a second appears only while two speech calls overlap and is dropped when that call ends.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Load</th><th>Memory</th></tr></thead>
+            <tbody>
+              <tr><td>Idle, before any call</td><td>46 MB</td></tr>
+              <tr><td>After one speech call</td><td>191 MB</td></tr>
+              <tr><td>After one speech call and one transcription</td><td>327 MB</td></tr>
+              <tr><td>8 speech calls at once, peak</td><td>913 MB</td></tr>
+              <tr><td>After that burst, with no more requests</td><td>359 MB within about 25 seconds</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="hint">Measured 24 Dec 2026 on an Apple M5, 16 GB, CPU, with macOS <code>footprint</code> (<code>phys_footprint</code>), server started with <code>telugu-api</code>.</p>
+        <div class="grid g2" style="margin-top:1rem">
+          <div class="card"><h3>Memory comes back after a burst</h3><p>After several speech calls overlap, each worker thread that ran speech keeps about 50 MB. The server checks every 15 seconds and retires threads idle for 10 seconds, so that memory is released even when no more requests arrive.</p></div>
+          <div class="card"><h3>macOS note</h3><p><code>telugu-api</code> sets <code>MallocLargeCache=0</code> on macOS so freed buffers go back to the OS. If you start the app with <code>uvicorn</code> directly, set <code>MallocLargeCache=0</code> yourself.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MULTI APP -->
+    <section class="block" id="apps" aria-labelledby="apps-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="kicker">Multi-app use</p>
+          <h2 class="sec" id="apps-title">One server, many apps</h2>
+          <p>Many apps can share one Vaani X server. Each app only changes its base URL.</p>
+        </div>
+        <div class="grid g3">
+          <div class="card"><h3>Server-to-server</h3><p>Backends, bots and scripts call the API directly. They do not need CORS.</p></div>
+          <div class="card"><h3>Browser apps</h3><p>By default no CORS headers are sent. List the origins that may call it: <code>VAANI_CORS_ORIGINS=http://localhost:5173,https://your-app.example</code>. The server then accepts <code>Authorization</code> and <code>X-API-Key</code> and exposes the <code>X-Vaani-*</code> response headers.</p></div>
+          <div class="card"><h3>Concurrency</h3><p>Up to 2 speech calls run at once by default (1–4). Extra calls wait in a queue; a full queue returns 503. Up to 256 HTTP calls can be in flight.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIMITS -->
+    <section class="block alt" id="limits" aria-labelledby="limits-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="kicker">Limits</p>
+          <h2 class="sec" id="limits-title">What to know before you rely on it</h2>
+        </div>
+        <div class="grid g2">
+          <div class="card">
+            <ul>
+              <li>Telugu only. No translation and no other output languages.</li>
+              <li>Native speech routes accept up to 2,000 characters; <code>/v1/audio/speech</code> accepts up to 4,096.</li>
+              <li>Uploads are capped at 25 MB.</li>
+              <li>Rate limit: 2,000 requests per minute per key on <code>/v1/audio/*</code> and <code>/v1/models</code>. It is in memory, resets on restart and is not shared across processes.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <ul>
+              <li>The recognizer figure comes from 10 clean clips, not a public benchmark.</li>
+              <li>The voice figure is this recognizer listening to the voice, not a human score. A few words can still come out wrong.</li>
+              <li>The <code>/api/v1/stt/stream</code> websocket answers a whole chunk and sets <code>streaming</code> to false.</li>
+              <li><code>temperature</code> on transcriptions is accepted for compatibility and has no effect.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LICENCE -->
+    <section class="block" id="licence" aria-labelledby="licence-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="kicker">Licence</p>
+          <h2 class="sec" id="licence-title">Free to use, with separate licences per part</h2>
+          <p>Vaani X is offered free. An API key is only a password for your server, not a licence for the voices.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Part</th><th>Licence</th></tr></thead>
+            <tbody>
+              <tr><td>Server code</td><td>MIT (<a href="https://github.com/mani1028/VaaniX/blob/main/LICENSE">LICENSE</a>)</td></tr>
+              <tr><td>Recognizer weights</td><td>Apache-2.0</td></tr>
+              <tr><td>VaaniX voice pack</td><td><code>other</code> — read the voice pack’s README before you redistribute it or use it in a paid product</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3 style="margin-top:1.6rem">Documentation</h3>
+        <div class="chips">
+          <a class="chip" href="https://github.com/mani1028/VaaniX/blob/main/README.md">README</a>
+          <a class="chip" href="https://github.com/mani1028/VaaniX/blob/main/docs/API_V2.md">API v2</a>
+          <a class="chip" href="https://github.com/mani1028/VaaniX/blob/main/docs/CONFIGURATION.md">Configuration</a>
+          <a class="chip" href="https://github.com/mani1028/VaaniX/blob/main/docs/LIGHTWEIGHT.md">Lightweight</a>
+          <a class="chip" href="https://github.com/mani1028/VaaniX/blob/main/docs/DEPLOYMENT_TIERS.md">Deployment</a>
+          <a class="chip" href="https://github.com/mani1028/VaaniX/blob/main/docs/ACCURACY.md">Accuracy</a>
+          <a class="chip" href="https://github.com/mani1028/VaaniX/blob/main/docs/licenses.md">Licences</a>
+        </div>
+      </div>
+    </section>
   </main>
+
   <footer>
-    <span>Vaani X 0.2.4. Code is MIT. Voice weights are a separate licence. Not a Sarvam product.</span>
-    <span>Listening: WER 0.2899 on 10 clean clips. Speaking: relative CER 0.081 on 12 sentences.</span>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <h2>Vaani X 0.2.4</h2>
+          <p style="margin:0">Free, open-source Telugu and Tenglish speech-to-text and text-to-speech you host yourself. Not a Sarvam product.</p>
+        </div>
+        <div>
+          <h2>On this page</h2>
+          <ul>
+            <li><a href="#try">Try it</a></li>
+            <li><a href="#api">API reference</a></li>
+            <li><a href="#install">Install</a></li>
+            <li><a href="#memory">Memory</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Project</h2>
+          <ul>
+            <li><a href="https://github.com/mani1028/VaaniX">GitHub repository</a></li>
+            <li><a href="https://github.com/mani1028/VaaniX/blob/main/README.md">README</a></li>
+            <li><a href="https://github.com/mani1028/VaaniX/blob/main/docs/API_V2.md">API docs</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="foot-note">Code is MIT. Voice weights have a separate licence. Listening: WER 0.2899 on 10 clean clips. Speaking: relative CER 0.081 on 12 sentences.</p>
+    </div>
   </footer>
+
   <script>
-    const voices = {
-      telugu_srinivas: { label: "Srinivas", sample: "srinivas.wav" },
-      telugu_sravani: { label: "Sravani", sample: "sravani.wav" }
-    };
-    let current = "telugu_sravani";
-    const say = document.getElementById("say");
-    const player = document.getElementById("player");
-    const status = document.getElementById("status");
-    function count() { document.getElementById("count").textContent = say.value.length + "/2,000"; }
-    function selectVoice(id) {
-      current = id;
-      const voice = voices[id];
-      document.querySelectorAll("[data-voice]").forEach((node) => node.setAttribute("aria-pressed", String(node.dataset.voice === id && node.parentElement.classList.contains("voices"))));
-      document.getElementById("voice-label").textContent = "Text for " + voice.label;
-      document.getElementById("snippet").textContent = "curl -s -H \"Authorization: Bearer $TELUGU_API_KEYS\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"text\":\"నమస్కారం\",\"language\":\"te\",\"voice\":\"" + id + "\",\"format\":\"wav\"}' \\\n  http://127.0.0.1:8030/api/v1/tts/generate";
-      document.getElementById("direct-tts").textContent = "from pathlib import Path\nfrom telugu_speech.tts.voices import backend_for_voice\n\nengine = backend_for_voice(\"" + id + "\")\nengine.synthesize(\"నమస్కారం\", None, \"\", Path(\"speech.wav\"))";
-    }
-    async function playBlob(blob) {
-      player.src = URL.createObjectURL(blob);
-      await player.play();
-    }
-    document.querySelectorAll(".voices button, .scene").forEach((button) => {
+  (function () {
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+
+    // Mobile menu
+    const toggle = $("menu-toggle");
+    const nav = $("nav-links");
+    toggle.addEventListener("click", () => {
+      const open = nav.classList.toggle("open");
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    });
+    nav.addEventListener("click", (event) => {
+      if (event.target.closest("a")) { nav.classList.remove("open"); toggle.setAttribute("aria-expanded", "false"); }
+    });
+
+    // Copy buttons
+    document.querySelectorAll(".copy").forEach((button) => {
+      button.setAttribute("aria-label", "Copy code");
       button.addEventListener("click", async () => {
-        selectVoice(button.dataset.voice);
-        if (!button.classList.contains("scene")) return;
-        playSavedSample();
+        const pre = button.parentElement.querySelector("pre");
+        const text = pre ? pre.textContent : "";
+        let ok = false;
+        try { await navigator.clipboard.writeText(text); ok = true; } catch (error) {
+          try {
+            const area = document.createElement("textarea");
+            area.value = text; area.setAttribute("readonly", ""); area.style.position = "fixed"; area.style.opacity = "0";
+            document.body.appendChild(area); area.select(); ok = document.execCommand("copy"); area.remove();
+          } catch (inner) { ok = false; }
+        }
+        button.textContent = ok ? "Copied" : "Select and copy";
+        button.classList.toggle("done", ok);
+        setTimeout(() => { button.textContent = "Copy"; button.classList.remove("done"); }, 1800);
       });
     });
-    function playSavedSample() {
-      const file = voices[current].sample;
-      status.textContent = "Playing the saved sample.";
-      document.getElementById("sample-srinivas").hidden = file !== "srinivas.wav";
-      document.getElementById("sample-sravani").hidden = file !== "sravani.wav";
-      const clip = document.getElementById(file === "srinivas.wav" ? "sample-srinivas" : "sample-sravani");
-      clip.currentTime = 0;
-      clip.play().catch(() => { status.textContent = "Sample was not found."; });
+
+    // Server connection check (the API serves this page at /)
+    let servedByApi = false;
+    const connDot = $("conn-dot");
+    const connText = $("conn-text");
+    async function checkServer() {
+      if (location.protocol === "file:") {
+        connDot.classList.add("bad");
+        connText.textContent = "Opened as a file. Saved voice samples still play; to generate speech or transcribe, start telugu-api and open http://127.0.0.1:8030/.";
+        return;
+      }
+      try {
+        const response = await fetch("/api/v1/health", { cache: "no-store" });
+        if (response.ok) {
+          servedByApi = true;
+          connDot.classList.add("ok");
+          connText.textContent = "Connected to the Vaani X server. Play and transcribe are ready.";
+          return;
+        }
+      } catch (error) { /* no server on this origin */ }
+      connDot.classList.add("bad");
+      connText.textContent = "No Vaani X server on this address. Saved voice samples still play. To generate speech or transcribe, run telugu-api and open http://127.0.0.1:8030/.";
     }
-    document.getElementById("sample").onclick = () => playSavedSample();
-    document.getElementById("speak").onclick = async () => {
-      if (!say.value.trim()) { status.textContent = "Enter Telugu text first."; return; }
-      status.textContent = "Speaking…";
-      const response = await fetch("/api/v1/tts/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: say.value, language: "te", voice: current, format: "wav", style: "conversational" })
-      });
-      const text = await response.text();
-      if (!response.ok) { status.textContent = "Speak failed. " + text; return; }
-      const payload = JSON.parse(text);
-      const audio = await fetch(payload.audio_url);
-      if (!audio.ok) { status.textContent = "Audio download failed."; return; }
-      await playBlob(await audio.blob());
-      status.textContent = "Spoke " + payload.backend + ".";
+    checkServer();
+
+    // Voices
+    const voices = {
+      telugu_srinivas: { label: "Srinivas", sample: "srinivas.wav", api: "srinivas" },
+      telugu_sravani: { label: "Sravani", sample: "sravani.wav", api: "sravani" }
     };
+    let current = "telugu_sravani";
+    const say = $("say");
+    const player = $("player");
+    const status = $("status");
+    const speed = $("speed");
+    const fmt = $("fmt");
+
+    function setStatus(text, isError) {
+      status.textContent = text;
+      status.classList.toggle("error", Boolean(isError));
+    }
+    function count() { $("count").textContent = say.value.length.toLocaleString("en") + "/2,000"; }
+    function selectVoice(id) {
+      if (!voices[id]) return;
+      current = id;
+      document.querySelectorAll(".chips [data-voice]").forEach((node) => node.setAttribute("aria-pressed", String(node.dataset.voice === id)));
+      $("voice-label").textContent = "Text for " + voices[id].label;
+      $("snippet").textContent = "curl -s -H \"Authorization: Bearer $TELUGU_API_KEYS\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"text\":\"నమస్కారం\",\"language\":\"te\",\"voice\":\"" + id + "\",\"format\":\"wav\"}' \\\n  http://127.0.0.1:8030/api/v1/tts/generate";
+    }
+    document.querySelectorAll(".chips [data-voice]").forEach((button) => button.addEventListener("click", () => selectVoice(button.dataset.voice)));
+    document.querySelectorAll("[data-example]").forEach((button) => button.addEventListener("click", () => {
+      say.value = button.dataset.example; count(); say.focus();
+    }));
+    speed.addEventListener("input", () => { $("speed-out").textContent = Number(speed.value).toFixed(2).replace(/0$/, "") + "×"; });
     say.addEventListener("input", count);
     count();
-    function show(which) {
-      const tts = which === "tts";
-      document.getElementById("panel-tts").classList.toggle("active", tts);
-      document.getElementById("panel-tts").hidden = !tts;
-      document.getElementById("panel-stt").classList.toggle("active", !tts);
-      document.getElementById("panel-stt").hidden = tts;
-      document.getElementById("tab-tts").setAttribute("aria-selected", String(tts));
-      document.getElementById("tab-stt").setAttribute("aria-selected", String(!tts));
+
+    function hideSamples() { $("sample-srinivas").hidden = true; $("sample-sravani").hidden = true; }
+    async function playBlob(blob) {
+      hideSamples();
+      player.hidden = false;
+      if (player.src && player.src.startsWith("blob:")) URL.revokeObjectURL(player.src);
+      player.src = URL.createObjectURL(blob);
+      try { await player.play(); } catch (error) { /* controls stay visible */ }
     }
-    document.getElementById("tab-tts").onclick = () => show("tts");
-    document.getElementById("tab-stt").onclick = () => show("stt");
-    const listenButton = document.getElementById("listen");
+    function playSavedSample() {
+      const file = voices[current].sample;
+      player.hidden = true;
+      $("sample-srinivas").hidden = file !== "srinivas.wav";
+      $("sample-sravani").hidden = file !== "sravani.wav";
+      const clip = $(file === "srinivas.wav" ? "sample-srinivas" : "sample-sravani");
+      clip.currentTime = 0;
+      setStatus("Playing the saved " + voices[current].label + " sample.");
+      clip.play().catch(() => setStatus("The saved sample was not found.", true));
+    }
+    document.querySelectorAll(".sample").forEach((button) => button.addEventListener("click", () => {
+      selectVoice(button.dataset.voice);
+      playSavedSample();
+    }));
+    $("sample").onclick = () => playSavedSample();
+
+    function errorMessage(payload, raw, code) {
+      if (payload) {
+        if (payload.error && payload.error.message) return payload.error.message;
+        if (payload.detail && payload.detail.message) return payload.detail.message;
+        if (typeof payload.detail === "string") return payload.detail;
+      }
+      return (raw && raw.length < 200 ? raw + " " : "") + "(HTTP " + code + ")";
+    }
+    function noServerText() {
+      return "No Vaani X server answered. Start it with telugu-api and open http://127.0.0.1:8030/. You can still play the saved samples.";
+    }
+
+    $("speak").onclick = async () => {
+      const text = say.value.trim();
+      if (!text) { setStatus("Enter Telugu or Tenglish text first.", true); return; }
+      const format = fmt.value;
+      const rate = Number(speed.value);
+      setStatus("Speaking with " + voices[current].label + "…");
+      let response;
+      try {
+        response = await fetch("/v1/audio/speech", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ model: "vaani-tts", input: text, voice: voices[current].api, response_format: format, speed: rate })
+        });
+      } catch (error) { setStatus(noServerText(), true); return; }
+      if (!response.ok) {
+        const raw = await response.text();
+        let payload = null;
+        try { payload = JSON.parse(raw); } catch (error) { payload = null; }
+        if (response.status === 401) { setStatus("This server needs an API key. Call the API with Authorization: Bearer <key>.", true); return; }
+        setStatus("Could not speak: " + errorMessage(payload, raw, response.status), true);
+        return;
+      }
+      await playBlob(await response.blob());
+      setStatus("Spoke with " + voices[current].label + " · " + format.toUpperCase() + " · " + rate.toFixed(2).replace(/0$/, "") + "×");
+    };
+
+    // Tabs
+    function show(which, focus) {
+      const tts = which === "tts";
+      $("panel-tts").classList.toggle("active", tts);
+      $("panel-tts").hidden = !tts;
+      $("panel-stt").classList.toggle("active", !tts);
+      $("panel-stt").hidden = tts;
+      $("tab-tts").setAttribute("aria-selected", String(tts));
+      $("tab-stt").setAttribute("aria-selected", String(!tts));
+      $("tab-tts").tabIndex = tts ? 0 : -1;
+      $("tab-stt").tabIndex = tts ? -1 : 0;
+      if (focus) $(tts ? "tab-tts" : "tab-stt").focus();
+    }
+    $("tab-tts").onclick = () => show("tts");
+    $("tab-stt").onclick = () => show("stt");
+    document.querySelector(".tabs").addEventListener("keydown", (event) => {
+      if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+        show($("tab-tts").getAttribute("aria-selected") === "true" ? "stt" : "tts", true);
+      }
+    });
+
+    // Speech to text
+    const listenButton = $("listen");
     let listener = null;
     function trimQuiet(samples, rate, gate) {
       const frame = Math.max(1, Math.floor(rate * 0.02));
@@ -424,15 +1129,11 @@ print(engine.transcribe(Path("clip.wav")))</pre>
       return samples.subarray(Math.max(0, start - frame), Math.min(samples.length, end + frame));
     }
     function showCaption(text) {
-      const prompt = document.getElementById("caption-prompt");
-      const transcript = document.getElementById("transcript");
+      const prompt = $("caption-prompt");
+      const transcript = $("transcript");
       const lines = String(text || "").split(/\n+/).map((line) => line.trim()).filter(Boolean);
       transcript.replaceChildren();
-      if (!lines.length) {
-        transcript.hidden = true;
-        prompt.hidden = false;
-        return;
-      }
+      if (!lines.length) { transcript.hidden = true; prompt.hidden = false; return; }
       prompt.hidden = true;
       transcript.hidden = false;
       for (const line of lines) {
@@ -465,28 +1166,33 @@ print(engine.transcribe(Path("clip.wav")))</pre>
       }
       return new Blob([buffer], { type: "audio/wav" });
     }
-    async function transcribeBlob(blob) {
+    async function transcribeBlob(blob, name) {
       const body = new FormData();
-      body.append("audio", blob, "speech.wav");
-      const response = await fetch("/api/v1/asr/transcribe", { method: "POST", body });
+      body.append("audio", blob, name || "speech.wav");
+      let response;
+      try { response = await fetch("/api/v1/asr/transcribe", { method: "POST", body }); }
+      catch (error) { throw new Error("No Vaani X server answered. Start telugu-api and open http://127.0.0.1:8030/."); }
       const raw = await response.text();
       let payload = null;
       try { payload = JSON.parse(raw); } catch (error) { payload = null; }
       if (!response.ok || !payload || typeof payload.text !== "string") {
-        const message = payload && payload.detail && payload.detail.message;
-        throw new Error(message || ("Transcription failed. HTTP " + response.status));
+        if (response.status === 401) throw new Error("This server needs an API key.");
+        throw new Error("Transcription failed. " + errorMessage(payload, raw, response.status));
       }
-      return payload.text.trim();
+      return payload;
     }
     listenButton.onclick = async () => {
-      const target = document.getElementById("stt-status");
-      const transcript = document.getElementById("transcript");
+      const target = $("stt-status");
       if (listener) {
         listener.stop();
         listener = null;
         listenButton.setAttribute("aria-pressed", "false");
-        document.getElementById("listen-label").textContent = "Start speaking";
+        $("listen-label").textContent = "Start speaking";
         target.textContent = "";
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        target.textContent = "This browser cannot open the microphone here. Upload an audio file instead.";
         return;
       }
       let stream;
@@ -509,16 +1215,13 @@ print(engine.transcribe(Path("clip.wav")))</pre>
         const spoken = trimQuiet(samples, rate, gate);
         if (!spoken) return;
         chain = chain.then(async () => {
+          target.textContent = "Transcribing…";
+          const payload = await transcribeBlob(wavBlob(spoken, rate), "speech.wav");
           target.textContent = "";
-          const text = await transcribeBlob(wavBlob(spoken, rate));
-          const fresh = text.split(/\n+/).map((line) => line.trim()).filter(Boolean);
-          fresh.forEach((line) => {
-            if (lines[lines.length - 1] !== line) lines.push(line);
-          });
+          const fresh = payload.text.trim().split(/\n+/).map((line) => line.trim()).filter(Boolean);
+          fresh.forEach((line) => { if (lines[lines.length - 1] !== line) lines.push(line); });
           if (fresh.length) showCaption(lines.join("\n"));
-        }).catch((error) => {
-          target.textContent = error.message;
-        });
+        }).catch((error) => { target.textContent = error.message; });
       };
       processor.onaudioprocess = (event) => {
         const input = event.inputBuffer.getChannelData(0);
@@ -559,71 +1262,144 @@ print(engine.transcribe(Path("clip.wav")))</pre>
         }
       };
       showCaption("");
+      $("stt-meta").textContent = "";
       listenButton.setAttribute("aria-pressed", "true");
-      document.getElementById("listen-label").textContent = "Stop";
-      target.textContent = "";
+      $("listen-label").textContent = "Stop";
+      target.textContent = "Listening… speak in Telugu.";
     };
-    document.getElementById("transcribe").onclick = async () => {
-      const file = document.getElementById("audio").files[0];
-      const target = document.getElementById("stt-status");
-      const transcript = document.getElementById("transcript");
-      const meta = document.getElementById("stt-meta");
+
+    $("transcribe").onclick = async () => {
+      const file = $("audio").files[0];
+      const target = $("stt-status");
+      const meta = $("stt-meta");
       meta.textContent = "";
-      if (!file) { target.textContent = "Choose a WAV file first."; return; }
-      const body = new FormData();
-      body.append("audio", file, file.name.endsWith(".wav") ? file.name : "speech.wav");
+      if (!file) { target.textContent = "Choose an audio file first."; return; }
       target.textContent = "Transcribing…";
-      const response = await fetch("/api/v1/asr/transcribe", { method: "POST", body });
-      const raw = await response.text();
-      let payload = null;
-      try { payload = JSON.parse(raw); } catch (error) { payload = null; }
-      const message = payload && payload.detail && payload.detail.message;
-      if (!response.ok || !payload || typeof payload.text !== "string") {
-        target.textContent = message || ("Transcription failed. HTTP " + response.status);
-        return;
+      try {
+        const payload = await transcribeBlob(file, file.name || "speech.wav");
+        target.textContent = "";
+        showCaption(payload.text || "(no speech found)");
+        const details = [];
+        if (payload.norm_text && payload.norm_text !== payload.text) details.push("Normalized: " + payload.norm_text);
+        details.push(payload.code_mix ? "Telugu and English" : "Telugu");
+        meta.textContent = details.join(" · ");
+      } catch (error) {
+        target.textContent = error.message;
       }
-      target.textContent = "";
-      showCaption(payload.text);
-      const details = [];
-      if (payload.norm_text && payload.norm_text !== payload.text) details.push(payload.norm_text);
-      if (payload.backend) details.push(payload.backend);
-      details.push(payload.code_mix ? "Telugu and English" : "Telugu");
-      meta.textContent = details.join(" · ");
     };
-    document.getElementById("detect").onclick = async () => {
-      const file = document.getElementById("audio").files[0];
-      const target = document.getElementById("stt-status");
-      const meta = document.getElementById("stt-meta");
-      if (!file) { target.textContent = "Choose a WAV file first."; return; }
+
+    $("detect").onclick = async () => {
+      const file = $("audio").files[0];
+      const target = $("stt-status");
+      const meta = $("stt-meta");
+      if (!file) { target.textContent = "Choose an audio file first."; return; }
       const body = new FormData();
-      body.append("audio", file, file.name.endsWith(".wav") ? file.name : "speech.wav");
+      body.append("audio", file, file.name || "speech.wav");
       target.textContent = "Detecting language…";
-      const response = await fetch("/api/v1/detect", { method: "POST", body });
+      let response;
+      try { response = await fetch("/api/v1/detect", { method: "POST", body }); }
+      catch (error) { target.textContent = "No Vaani X server answered. Start telugu-api and open http://127.0.0.1:8030/."; return; }
       const raw = await response.text();
       let payload = null;
       try { payload = JSON.parse(raw); } catch (error) { payload = null; }
-      const message = payload && payload.detail && payload.detail.message;
       if (!response.ok || !payload || !payload.label) {
-        target.textContent = message || ("Detection failed. HTTP " + response.status);
+        target.textContent = "Detection failed. " + errorMessage(payload, raw, response.status);
         return;
       }
       const names = { "te-IN": "Telugu", other: "Not Telugu", uncertain: "Not sure" };
       const bits = [names[payload.label] || payload.label];
       if (typeof payload.confidence === "number") bits.push("model confidence " + payload.confidence.toFixed(2));
       const closest = Array.isArray(payload.closest) ? payload.closest.slice(0, 3) : [];
-      if (closest.length) {
-        bits.push("closest " + closest.map((item) => item.language + " " + Number(item.probability).toFixed(2)).join(", "));
-      }
+      if (closest.length) bits.push("closest " + closest.map((item) => item.language + " " + Number(item.probability).toFixed(2)).join(", "));
       bits.push("Mixed Telugu-English audio is not separated");
       target.textContent = "";
       meta.textContent = bits.join(" · ");
     };
+
+    // Hide voices the server does not have
     fetch("/api/v1/tts/voices").then((response) => response.ok ? response.json() : null).then((payload) => {
       if (!payload || !Array.isArray(payload.voices)) return;
       const ids = new Set(payload.voices.map((item) => item.id));
       document.querySelectorAll("[data-voice]").forEach((node) => { node.hidden = !ids.has(node.dataset.voice); });
       if (!ids.has(current) && payload.voices[0]) selectVoice(payload.voices[0].id);
     }).catch(() => {});
+  })();
+  </script>
+<script>
+  (function () {
+    "use strict";
+    var stage = document.getElementById("stage-hero");
+    if (!stage) return;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var modeText = document.getElementById("hero-mode-text");
+    var inLabel = document.getElementById("hero-in-label");
+    var outLabel = document.getElementById("hero-out-label");
+    var inEl = document.getElementById("hero-in");
+    var outEl = document.getElementById("hero-out");
+    var player = document.getElementById("hero-player");
+    var fmt = document.getElementById("hero-fmt");
+    var scenes = [
+      { mode: "Speech to text", inLabel: "Audio in · Telugu speech", input: "“నమస్కారం, మీరు ఎలా ఉన్నారు?”", outLabel: "Transcript out", output: "నమస్కారం, మీరు ఎలా ఉన్నారు?", play: false },
+      { mode: "Speech to text · Tenglish", inLabel: "Audio in · Telugu with English words", input: "“నా ఫోన్లో యూట్యూబ్లో వీడియో ప్లే చేయి”", outLabel: "Transcript out · English words restored", output: "నా phone లో YouTube లో video play చేయి", play: false },
+      { mode: "Text to speech · Tenglish", inLabel: "Text in · Tenglish in English letters", input: "Namaskaram, meeru ela unnaru?", outLabel: "Audio out", output: "", play: true, fmt: "MP3" },
+      { mode: "Text to speech", inLabel: "Text in · Telugu", input: "ధన్యవాదాలు. మళ్ళీ మాట్లాడుదాం.", outLabel: "Audio out", output: "", play: true, fmt: "WAV" }
+    ];
+    if (reduce) return;
+    var idx = 0;
+    var timer = null;
+    var visible = true;
+    function caret() { var c = document.createElement("span"); c.className = "caret"; return c; }
+    function type(el, text, speed, done) {
+      var chars = (window.Intl && Intl.Segmenter) ? Array.from(new Intl.Segmenter("te", { granularity: "grapheme" }).segment(text), function (s) { return s.segment; }) : Array.from(text);
+      var n = 0;
+      el.textContent = "";
+      var c = caret();
+      el.appendChild(c);
+      (function step() {
+        if (n < chars.length) {
+          c.insertAdjacentText("beforebegin", chars[n]);
+          n += 1;
+          timer = setTimeout(step, speed);
+        } else {
+          c.remove();
+          done();
+        }
+      })();
+    }
+    function later(fn, ms) { timer = setTimeout(fn, ms); }
+    function run() {
+      if (!visible || document.hidden) { later(run, 600); return; }
+      var s = scenes[idx];
+      modeText.textContent = s.mode;
+      inLabel.textContent = s.inLabel;
+      outLabel.textContent = s.outLabel;
+      outEl.textContent = "";
+      player.hidden = true;
+      stage.classList.remove("playing");
+      stage.classList.add("speaking");
+      type(inEl, s.input, 55, function () {
+        later(function () {
+          if (s.play) {
+            stage.classList.add("speaking");
+            player.hidden = false;
+            fmt.textContent = s.fmt;
+            stage.classList.remove("playing");
+            void stage.offsetWidth;
+            stage.classList.add("playing");
+            later(next, 3600);
+          } else {
+            stage.classList.remove("speaking");
+            type(outEl, s.output, 45, function () { later(next, 2600); });
+          }
+        }, 500);
+      });
+    }
+    function next() { idx = (idx + 1) % scenes.length; run(); }
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; }, { threshold: 0.1 }).observe(stage);
+    }
+    run();
+  })();
   </script>
 </body>
 </html>

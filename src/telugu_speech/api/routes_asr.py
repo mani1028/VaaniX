@@ -47,6 +47,10 @@ async def transcribe(
                 status_code=503,
                 detail={"code": "model_unavailable", "message": str(exc)},
             ) from exc
+        except Exception as exc:
+            if "av." in type(exc).__module__ or "InvalidData" in type(exc).__name__:
+                raise HTTPException(status_code=400, detail={"code": "invalid_audio", "message": f"Audio could not be decoded: {exc}"}) from exc
+            raise
     raw_text, norm_text = normalize_text(hypothesis, NormalizationConfig())
     return AsrResponse(
         text=hypothesis,
