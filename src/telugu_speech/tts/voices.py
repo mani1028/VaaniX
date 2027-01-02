@@ -25,9 +25,12 @@ from telugu_speech.asr.infer import ModelUnavailable
 
 log = logging.getLogger("vaani.tts.voices")
 
-PACK = Path("lite/models/hima-tts-nano-te")
+PACK = Path("lite/models/vaanix-voice-te")
+# Older checkouts and caches used this folder name; still read it.
+LEGACY_PACK_NAME = "hima-tts-nano-te"
+LEGACY_PACK = Path("lite/models") / LEGACY_PACK_NAME
 SAMPLE_DIR = Path("lite/voices/samples")
-DOWNLOAD_ID = "hima-tts-nano-te"
+DOWNLOAD_ID = "vaanix-voice-te"
 ENGINE_ID = "hima-onnx-int8"
 VOICES = {
     "telugu_srinivas": {
@@ -68,21 +71,35 @@ def _pack_bytes(base: Path) -> int | None:
 
 
 def _bundled_pack() -> Path:
-    return Path(__file__).resolve().parents[1] / "_voices" / "hima-tts-nano-te"
+    folder = Path(__file__).resolve().parents[1] / "_voices"
+    current = folder / PACK.name
+    legacy = folder / LEGACY_PACK_NAME
+    if not _usable_weight(current / _WEIGHT_MARKER) and _usable_weight(legacy / _WEIGHT_MARKER):
+        return legacy
+    return current
 
 
 def _bundled_samples() -> Path:
     return Path(__file__).resolve().parents[1] / "_voices" / "samples"
 
 
+def _choose_pack(base: Path) -> Path:
+    current = base / PACK
+    legacy = base / LEGACY_PACK
+    if not _usable_weight(current / _WEIGHT_MARKER) and _usable_weight(legacy / _WEIGHT_MARKER):
+        return legacy
+    return current
+
+
 def pack_dir(root: Path | None = None) -> Path:
     """Voice folder. A project checkout wins. Otherwise use the files shipped in the wheel."""
     if root is not None:
-        return root / PACK
+        return _choose_pack(root)
     local = Path(".") / PACK
     marker = _WEIGHT_MARKER
-    if _usable_weight(local / marker):
-        return local
+    chosen = _choose_pack(Path("."))
+    if _usable_weight(chosen / marker):
+        return chosen
     bundled = _bundled_pack()
     if _usable_weight(bundled / marker):
         return bundled
@@ -137,7 +154,12 @@ def _voice_cache() -> Path:
     override = os.environ.get("VAANIX_VOICE_DIR", "").strip()
     if override:
         return Path(override)
-    return Path.home() / ".cache" / "vaanix" / "hima-tts-nano-te"
+    base = Path.home() / ".cache" / "vaanix"
+    current = base / PACK.name
+    legacy = base / LEGACY_PACK_NAME
+    if not _usable_weight(current / _WEIGHT_MARKER) and _usable_weight(legacy / _WEIGHT_MARKER):
+        return legacy
+    return current
 
 
 def ensure_voice_weights() -> Path:
@@ -272,7 +294,7 @@ def list_installed_voices(root: Path | None = None) -> list[dict[str, object]]:
                 "tier": "lite",
                 "gender": spec["gender"],
                 "styles": ["conversational"],
-                "license": "other (see lite/models/hima-tts-nano-te/README.md)",
+                "license": "other (see lite/models/vaanix-voice-te/README.md)",
                 "backend": ENGINE_ID,
                 "model_path": str(weights),
                 "model_version": "int8",
@@ -384,7 +406,7 @@ class HimaTeluguBackend:
     def _load(self):
         root = Path(self.checkpoint)
         if not (root / "onnx" / "voices" / "step_int8.onnx").is_file():
-            raise ModelUnavailable("The VaaniX Telugu voice pack is not installed (expected in lite/models/hima-tts-nano-te).")
+            raise ModelUnavailable("The VaaniX Telugu voice pack is not installed (expected in lite/models/vaanix-voice-te).")
         from telugu_speech.tts.runtime import shared_engine
 
         threads = cpu_threads()
@@ -398,7 +420,7 @@ class HimaTeluguBackend:
         del reference_audio, reference_text
         root = Path(self.checkpoint)
         if not (root / "onnx" / "voices" / "step_int8.onnx").is_file():
-            raise ModelUnavailable("The VaaniX Telugu voice pack is not installed (expected in lite/models/hima-tts-nano-te).")
+            raise ModelUnavailable("The VaaniX Telugu voice pack is not installed (expected in lite/models/vaanix-voice-te).")
         from telugu_speech.tts.chunks import write_chunked_speech
         from telugu_speech.tts.runtime import borrow_engine
 
@@ -414,7 +436,7 @@ class HimaTeluguBackend:
         """Yield float32 audio for each piece while the engine stays loaded."""
         root = Path(self.checkpoint)
         if not (root / "onnx" / "voices" / "step_int8.onnx").is_file():
-            raise ModelUnavailable("The VaaniX Telugu voice pack is not installed (expected in lite/models/hima-tts-nano-te).")
+            raise ModelUnavailable("The VaaniX Telugu voice pack is not installed (expected in lite/models/vaanix-voice-te).")
         from telugu_speech.tts.runtime import borrow_engine
 
         threads = cpu_threads()

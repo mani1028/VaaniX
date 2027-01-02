@@ -11,7 +11,7 @@ import sys
 from fastapi import FastAPI, Header, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 
 from telugu_speech import __version__
 from telugu_speech.api.auth import Settings, authorize_any
@@ -31,6 +31,11 @@ from telugu_speech.api.routes_stt import router as stt_router
 from telugu_speech.api.routes_tts import router as tts_router
 from telugu_speech.api.public_names import public_model, public_payload
 from telugu_speech.api.schemas import ModelInfo
+from telugu_speech.asr.indicconformer_onnx import (
+    AccurateWithMicroFallback,
+    IndicConformerOnnxBackend,
+    is_accurate_model_name,
+)
 from telugu_speech.asr.infer import FasterWhisperBackend, IndicConformerBackend, decoding_from_env
 from telugu_speech.tts.infer import build_tts_backend
 
@@ -237,12 +242,28 @@ def configure(settings: Settings | None = None) -> FastAPI:
 
     _openai_routes._RATE_LIMITER._limit = vaani_cfg.rate_limit_per_minute
     _openai_routes._OPENAI_UPLOAD_MAX_BYTES = vaani_cfg.max_audio_bytes
-    if chosen.asr_backend == "faster_whisper":
+    # Default ASR: accurate (IndicConformer ONNX int8) with automatic fallback
+    # to micro when the accurate model cannot be downloaded or loaded.
+    # VAANI_ASR_MODEL=micro (or the micro model path) keeps the low-memory
+    # micro recognizer. An explicit VAANI_ASR_MODEL=accurate uses accurate
+    # without fallback.
+    requested_asr = (os.environ.get("VAANI_ASR_MODEL") or os.environ.get("TELUGU_WHISPER_MODEL") or "").strip()
+    if is_accurate_model_name(chosen.whisper_model) or chosen.asr_backend == "indicconformer_onnx":
+        app.state.asr_backend = IndicConformerOnnxBackend()
+    elif (
+        not requested_asr
+        and chosen.asr_backend == "faster_whisper"
+        and (settings is None or is_accurate_model_name(chosen.whisper_model) or chosen.whisper_model in {"", None})
+    ):
+        app.state.asr_backend = AccurateWithMicroFallback()
+    elif chosen.asr_backend == "faster_whisper":
+        micro_names = {"micro", "lite", "low-memory", "low_memory", "telugu-asr-micro", "vaani-asr-small", "vaani-asr"}
+        micro_path = "models/telugu-asr-micro" if requested_asr.lower() in micro_names else chosen.whisper_model
         # decoding_from_env() applies VAANI_ASR_BEAM / TEMPERATURE / VAD /
         # NO_SPEECH_THRESHOLD when set; otherwise the measured defaults
         # (beam 5, temp 0.0, VAD on, language locked te). Previously the
         # defaults were used unconditionally and the env vars were dead.
-        app.state.asr_backend = FasterWhisperBackend(chosen.whisper_model, decoding=decoding_from_env())
+        app.state.asr_backend = FasterWhisperBackend(micro_path, decoding=decoding_from_env())
     else:
         app.state.asr_backend = IndicConformerBackend(
             "ai4bharat/indicconformer_stt_te_hybrid_ctc_rnnt_large",
@@ -502,6 +523,8 @@ def models() -> list[ModelInfo]:
 
 
 DASHBOARD = Path(__file__).resolve().parents[3] / "index.html"
+BUNDLED_ASSETS = Path(__file__).resolve().parents[1] / "_assets"
+FAVICON_SVG = """<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='#4f46e5'/><g stroke='white' stroke-width='2.4' stroke-linecap='round'><path d='M7 13v6M11.5 10v12M16 6v20M20.5 11v10M25 13v6'/></g></svg>"""
 
 from telugu_speech.tts.voices import sample_dir
 
@@ -513,12 +536,27 @@ if _samples.is_dir():
 
 
 @app.get("/", include_in_schema=False)
-def dashboard() -> FileResponse:
-    if not DASHBOARD.is_file():
+def dashboard() -> Response:
+    page = DASHBOARD
+    bundled = BUNDLED_ASSETS / "index.html"
+    if bundled.is_file():
+        page = bundled
+    if not page.is_file():
         from fastapi import HTTPException
 
         raise HTTPException(status_code=404, detail={"code": "dashboard_missing", "message": "Dashboard file is missing."})
-    return FileResponse(DASHBOARD, media_type="text/html")
+    # Tell the page that this origin is the API. A static copy has no marker,
+    # so it does not probe an API route that a static host would answer with 404.
+    content = page.read_text(encoding="utf-8")
+    content = content.replace("</head>", '  <meta name="vaanix-api" content="same-origin">\n</head>', 1)
+    return HTMLResponse(content, headers={"Cache-Control": "no-cache"})
+
+
+@app.api_route("/favicon.ico", methods=["GET", "HEAD"], include_in_schema=False)
+def favicon(request: Request) -> Response:
+    headers = {"Cache-Control": "public, max-age=86400"}
+    content = b"" if request.method == "HEAD" else FAVICON_SVG.encode("utf-8")
+    return Response(content=content, media_type="image/svg+xml", headers=headers)
 
 
 configure()

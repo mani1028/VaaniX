@@ -1,0 +1,56 @@
+{
+  "model": "indicconformer-te-onnx-int8",
+  "manifest": "eval/manifest_dev.jsonl",
+  "memory": {
+    "peak_footprint_mb": 647.0,
+    "peak_rss_mb": 658.0
+  },
+  "scores": {
+    "fleurs_te_test": {
+      "clips": 30,
+      "audio_s": 319.6,
+      "infer_s": 9.4,
+      "rtf": 0.0294,
+      "wer": 0.221,
+      "cer": 0.061,
+      "norm_wer": 0.2129,
+      "norm_cer": 0.061
+    },
+    "openslr66_te": {
+      "clips": 30,
+      "audio_s": 126.9,
+      "infer_s": 3.7,
+      "rtf": 0.0289,
+      "wer": 0.3617,
+      "cer": 0.201,
+      "norm_wer": 0.3617,
+      "norm_cer": 0.201
+    },
+    "vaani_andhra_codemix": {
+      "clips": 60,
+      "audio_s": 338.1,
+      "infer_s": 9.6,
+      "rtf": 0.0285,
+      "wer": 0.4602,
+      "cer": 0.1781,
+      "norm_wer": 0.4241,
+      "norm_cer": 0.2401,
+      "eng_words": 149,
+      "eng_latin_recall": 0.0,
+      "eng_any_recall": 0.5436
+    },
+    "overall": {
+      "clips": 120,
+      "audio_s": 784.5,
+      "infer_s": 22.7,
+      "rtf": 0.029,
+      "wer": 0.3554,
+      "cer": 0.1304,
+      "norm_wer": 0.3341,
+      "norm_cer": 0.1584,
+      "eng_words": 149,
+      "eng_latin_recall": 0.0,
+      "eng_any_recall": 0.5436
+    }
+  }
+}

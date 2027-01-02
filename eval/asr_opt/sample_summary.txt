@@ -1,0 +1,13 @@
+run 1 cfg {"arena": false} end: {"footprint_end_mb": 109.0, "footprint_peak_mb": 248.0, "stages": {"start": [32.
+run 1 cfg {} end: {"footprint_end_mb": 491.0, "footprint_peak_mb": 504.0, "stages": {"start": [32.
+run 2 cfg {"arena": false} end: {"footprint_end_mb": 108.0, "footprint_peak_mb": 299.0, "stages": {"start": [32.
+run 2 cfg {} end: {"footprint_end_mb": 387.0, "footprint_peak_mb": 409.0, "stages": {"start": [32.
+run 3 cfg {"arena": false} end: {"footprint_end_mb": 108.0, "footprint_peak_mb": 259.0, "stages": {"start": [32.
+run 3 cfg {} end: {"footprint_end_mb": 387.0, "footprint_peak_mb": 410.0, "stages": {"start": [32.
+run 4 cfg {"arena": false} end: {"footprint_end_mb": 108.0, "footprint_peak_mb": 259.0, "stages": {"start": [32.
+run 4 cfg {} end: {"footprint_end_mb": 386.0, "footprint_peak_mb": 409.0, "stages": {"start": [32.
+run 5 cfg {"arena": false} end: {"footprint_end_mb": 108.0, "footprint_peak_mb": 256.0, "stages": {"start": [32.
+run 5 cfg {} end: {"footprint_end_mb": 387.0, "footprint_peak_mb": 410.0, "stages": {"start": [32.
+run 6 cfg {"arena": false} end: {"footprint_end_mb": 108.0, "footprint_peak_mb": 259.0, "stages": {"start": [32.
+run 6 cfg {} end: {"footprint_end_mb": 387.0, "footprint_peak_mb": 409.0, "stages": {"start": [32.
+SAMPLE_DONE

@@ -8,7 +8,7 @@
 >
 > **Still open (not fixed here):** both voice manifests ship with a zero
 > `sha256`, so the registry rejects both packs until Mani runs
-> `shasum -a 256 lite/models/hima-tts-nano-te/onnx/voices/step_int8.onnx`
+> `shasum -a 256 lite/models/vaanix-voice-te/onnx/voices/step_int8.onnx`
 > and pastes the hash into `configs/voices/srinivas.yaml` and
 > `configs/voices/sravani.yaml`, then copies them to
 > `voices/*/manifest.yaml`. The legacy fallback keeps both voices
@@ -68,6 +68,36 @@ Notes:
   (rounded up) before validation; `VAANI_MAX_UPLOAD_MB` is in MB.
 - No secrets in this file. API keys stay in `TELUGU_API_KEYS` (env).
 - Unknown keys in the file are an error, not silently ignored.
+
+### 1A-1. Which speech-to-text model the server runs
+
+The value `models/telugu-asr-micro` in `configs/vaani.yaml` above is the
+config file's value, not the effective server default. When neither
+`VAANI_ASR_MODEL` nor `TELUGU_WHISPER_MODEL` is set in the environment, the
+normal server starts with the accurate model and falls back to micro.
+
+| Env variable | Default | Meaning |
+|---|---|---|
+| `VAANI_ASR_MODEL` | unset: accurate with fallback to micro | `micro`, `lite` or `models/telugu-asr-micro` selects the low-memory Whisper tiny int8 recognizer. `accurate` selects accurate with no fallback. |
+| `VAANI_ASR_ACCURATE_DIR` | unset | Local accurate model folder, for example a fine-tuned one, containing `model.int8.onnx`, `vocab.txt` and `config.json`. When unset, VaaniX checks `models/telugu-asr-accurate`, `eval/.cache/models/indicconformer-te-onnx-int8` and `~/.cache/vaani/telugu-asr-accurate`. |
+| `VAANI_ASR_ACCURATE_MEM_ARENA` | off | Set `1` to turn the onnxruntime CPU memory arena back on for accurate. |
+| `VAANI_OFFLINE` | off | Set `1` to prevent downloads. Use a model that is already cached or stored locally. |
+| `VAANI_ASR_LM` | on | Language-model beam search for the accurate recognizer. Set `0` to use greedy decoding. Needs `pyctcdecode`, `kenlm` (for example from the `camel-kenlm` wheel, `pip install "vaanix[lm]"`) and the LM file. Falls back to greedy decoding if anything is missing. |
+| `VAANI_ASR_LM_URL` | `https://github.com/mani1028/VaaniX/releases/download/asr-lm-v1/telugu_3gram.bin` | Download location for the 33.9 MB LM file when it is not found locally. Downloaded once into `$VAANI_CACHE_DIR/telugu-asr-lm/` (default `~/.cache/vaani/telugu-asr-lm/`). Not downloaded when `VAANI_OFFLINE=1`; a missing file only means greedy decoding. |
+| `VAANI_ASR_LM_PATH` | unset | Explicit language-model file. Otherwise `models/telugu-asr-lm/telugu_3gram.bin`, then `$VAANI_CACHE_DIR/telugu-asr-lm/telugu_3gram.bin` (default `~/.cache/vaani/telugu-asr-lm/`), then a download from `VAANI_ASR_LM_URL`. |
+| `VAANI_ASR_LM_ALPHA`, `VAANI_ASR_LM_BETA`, `VAANI_ASR_LM_UNK`, `VAANI_ASR_LM_BEAM` | 0.2, 0.8, -2.0, 32 | Language-model weight, word bonus, unknown-word penalty and beam width. |
+| `VAANI_CUSTOM_WORDS` | unset | UTF-8 file with one custom word or phrase per line. Accurate rewrites near-miss words to these spellings. |
+
+The accurate model is the MIT-licensed IndicConformer Telugu ONNX int8
+model `OpenVoiceOS/ai4bharat-indicconformer-te-onnx` (131 MB), downloaded
+lazily on the first transcription. If it cannot be downloaded or loaded,
+the default server logs a warning and uses micro when that model is
+present. Restart the server after changing these variables.
+
+Per request, `model=vaani-asr-accurate` on `POST /v1/audio/transcriptions`
+requests the accurate model. `vaani-asr` and `vaani-asr-small` use the
+recognizer configured for the server. See
+[Choose a speech-to-text model](../README.md#choose-a-speech-to-text-model).
 
 ### 1B. Strict validation — never a silent default
 
@@ -153,6 +183,8 @@ when a voice does not name one, and the order listed in `/v1/models`.
 
 - **Missing voice pack** → 503 for that voice only; other voices keep
   working. The pack appears in `registry.rejected` with the reason.
+- **Missing default ASR model** → the server falls back to micro as
+  described above in section 1A-1. If no usable recognizer remains, transcriptions return 503.
 - **Missing ASR model** → transcriptions are 503 naming what was
   tried; TTS still works, and vice versa. The two tasks never share a
   failure mode: TTS engines are per-voice, ASR is one shared instance,
@@ -213,7 +245,7 @@ keeps serving throughout.
 {
   "status": "degraded",
   "auth_mode": "required",
-  "version": "0.2.4",
+  "version": "0.3.0",
   "components": {
     "overall": "degraded",
     "asr": {"status": "ok", "chain": [{"name": "telugu-asr-micro", "ok": true, "reason": "model directory present"}], "loaded": false, "default": "telugu-asr-micro"},

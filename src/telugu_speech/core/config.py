@@ -434,6 +434,9 @@ def _find_config_file(explicit: str | Path | None) -> Path | None:
         if not path.is_file():
             raise ConfigError(f"config file '{path}' (from VAANI_CONFIG) does not exist")
         return path
+    bundled = Path(__file__).resolve().parents[1] / "_assets" / "configs" / "vaani.yaml"
+    if bundled.is_file():
+        return bundled
     candidate = _project_root() / "configs" / "vaani.yaml"
     return candidate if candidate.is_file() else None
 

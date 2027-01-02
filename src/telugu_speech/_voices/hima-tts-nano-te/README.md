@@ -1,1 +1,0 @@
-../../../../lite/models/hima-tts-nano-te/README.md

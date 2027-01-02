@@ -288,6 +288,13 @@ class FasterWhisperBackend:
 
 def build_backend(spec: dict[str, object]) -> AsrBackend:
     backend = str(spec.get("backend", ""))
+    if backend == "indicconformer_onnx":
+        from telugu_speech.asr.indicconformer_onnx import IndicConformerOnnxBackend
+
+        return IndicConformerOnnxBackend(
+            model_dir=spec.get("model_dir"),  # type: ignore[arg-type]
+            repo_id=str(spec.get("repo_id", "OpenVoiceOS/ai4bharat-indicconformer-te-onnx")),
+        )
     if backend == "indicconformer":
         return IndicConformerBackend(
             checkpoint=str(spec.get("checkpoint", "ai4bharat/indicconformer_stt_te_hybrid_ctc_rnnt_large")),

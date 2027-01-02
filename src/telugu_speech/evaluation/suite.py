@@ -65,7 +65,7 @@ def model_catalog(root: Path) -> list[dict[str, object]]:
         ("stt", "telugu-asr-small", root / "models/telugu-asr", "Optional larger Telugu Whisper. Scored only when the folder is present."),
         ("stt", "whisper.cpp", root / "models/whisper-cpp-telugu", "Not bundled. A missing folder is not a result."),
         ("stt", "sherpa-onnx", root / "models/sherpa-onnx-telugu", "Not bundled. A missing folder is not a result."),
-        ("tts", "hima-int8", root / "lite/models/hima-tts-nano-te", "Our voices Srinivas and Sravani. This is the Hima Nano int8 pack, not a second engine."),
+        ("tts", "hima-int8", (root / "lite/models/vaanix-voice-te" if (root / "lite/models/vaanix-voice-te").is_dir() or not (root / "lite/models/hima-tts-nano-te").is_dir() else root / "lite/models/hima-tts-nano-te"), "Our voices Srinivas and Sravani. This is the Hima Nano int8 pack, not a second engine."),
         ("tts", "chatterbox", root / "models/chatterbox-telugu", "Not bundled. Not scored."),
         ("tts", "laya", root / "models/laya-telugu", "Not bundled. Not scored."),
         ("tts", "indic-tiny", root / "models/tts/indic-tiny-tts-telugu", "Removed from the product. Not scored."),

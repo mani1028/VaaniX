@@ -11,7 +11,7 @@ def test_listed_voices_are_spread_across_one_pack() -> None:
     assert "telugu_karthik" not in catalog
     assert "te_female_01" not in catalog
     assert "te_male_01" not in catalog
-    assert {item["download_id"] for item in catalog.values()} == {"hima-tts-nano-te"}
+    assert {item["download_id"] for item in catalog.values()} == {"vaanix-voice-te"}
     assert sample_names() == {spec["sample"] for spec in VOICES.values()}
     assert catalog["telugu_srinivas"]["gender"] == "male"
     assert catalog["telugu_srinivas"]["language"] == "te"
@@ -20,7 +20,7 @@ def test_listed_voices_are_spread_across_one_pack() -> None:
     assert catalog["telugu_srinivas"]["shared_weights"] is True
     assert catalog["telugu_sravani"]["gender"] == "female"
     assert catalog["telugu_srinivas"]["available"] is (
-        Path("lite/models/hima-tts-nano-te/onnx/voices/step_int8.onnx").is_file()
+        Path("lite/models/vaanix-voice-te/onnx/voices/step_int8.onnx").is_file()
     )
     assert not Path("pro").exists()
     default = backend_for_voice("telugu_default")

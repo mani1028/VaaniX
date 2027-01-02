@@ -33,9 +33,13 @@ async def detect(
         status = 503 if code == "api_keys_not_configured" else 401
         raise HTTPException(status_code=status, detail={"code": code, "message": "Authentication failed."}) from exc
     payload = await read_wav_upload(audio, settings.max_upload_bytes)
-    if not CONFIG.is_file():
+    config_path = CONFIG
+    bundled = Path(__file__).resolve().parents[1] / "_assets" / "configs" / "detection.yaml"
+    if not config_path.is_file() and CONFIG == Path("configs/detection.yaml") and bundled.is_file():
+        config_path = bundled
+    if not config_path.is_file():
         raise HTTPException(status_code=503, detail={"code": "model_unavailable", "message": "Detection config is missing."})
-    config = load_detection_config(CONFIG)
+    config = load_detection_config(config_path)
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory) / "audio.wav"
         path.write_bytes(payload)

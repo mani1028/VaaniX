@@ -202,7 +202,9 @@ def _stt() -> list[dict[str, object]]:
 
 
 def _tts() -> list[dict[str, object]]:
-    pack = ROOT / "lite/models/hima-tts-nano-te/onnx/voices/step_int8.onnx"
+    pack = ROOT / "lite/models/vaanix-voice-te/onnx/voices/step_int8.onnx"
+    if not pack.is_file() and (ROOT / "lite/models/hima-tts-nano-te/onnx/voices/step_int8.onnx").is_file():
+        pack = ROOT / "lite/models/hima-tts-nano-te/onnx/voices/step_int8.onnx"
     if not pack.is_file():
         return [{"voice": "hima-int8", "status": "not_measured", "reason": "voice pack missing"}]
     from telugu_speech.tts.runtime import clear_shared_engines
@@ -269,7 +271,9 @@ def _switch_time() -> float | None:
 
 
 def _concurrency() -> list[dict[str, object]]:
-    pack = ROOT / "lite/models/hima-tts-nano-te/onnx/voices/step_int8.onnx"
+    pack = ROOT / "lite/models/vaanix-voice-te/onnx/voices/step_int8.onnx"
+    if not pack.is_file() and (ROOT / "lite/models/hima-tts-nano-te/onnx/voices/step_int8.onnx").is_file():
+        pack = ROOT / "lite/models/hima-tts-nano-te/onnx/voices/step_int8.onnx"
     if not pack.is_file():
         return []
     from telugu_speech.tts.voices import backend_for_voice
@@ -319,7 +323,9 @@ def _concurrency() -> list[dict[str, object]]:
 
 def _combined() -> dict[str, object]:
     audio = ROOT / "data/raw/fleurs_te/fleurs_000.wav"
-    pack = ROOT / "lite/models/hima-tts-nano-te/onnx/voices/step_int8.onnx"
+    pack = ROOT / "lite/models/vaanix-voice-te/onnx/voices/step_int8.onnx"
+    if not pack.is_file() and (ROOT / "lite/models/hima-tts-nano-te/onnx/voices/step_int8.onnx").is_file():
+        pack = ROOT / "lite/models/hima-tts-nano-te/onnx/voices/step_int8.onnx"
     if not audio.is_file() or not pack.is_file() or not (ROOT / "models/telugu-asr-micro/model.bin").is_file():
         return {"status": "not_measured"}
     from telugu_speech.asr.infer import FasterWhisperBackend

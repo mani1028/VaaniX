@@ -1,0 +1,34 @@
+{
+  "memory": {
+    "peak_footprint_mb": 420.0,
+    "peak_rss_mb": 479.3
+  },
+  "scores": {
+    "vaani_andhra_codemix": {
+      "clips": 30,
+      "audio_s": 177.9,
+      "infer_s": 101.7,
+      "rtf": 0.5721,
+      "wer": 0.6279,
+      "cer": 0.3798,
+      "norm_wer": 0.522,
+      "norm_cer": 0.3251,
+      "eng_words": 106,
+      "eng_latin_recall": 0.3774,
+      "eng_any_recall": 0.5849
+    },
+    "overall": {
+      "clips": 30,
+      "audio_s": 177.9,
+      "infer_s": 101.7,
+      "rtf": 0.5721,
+      "wer": 0.6279,
+      "cer": 0.3798,
+      "norm_wer": 0.522,
+      "norm_cer": 0.3251,
+      "eng_words": 106,
+      "eng_latin_recall": 0.3774,
+      "eng_any_recall": 0.5849
+    }
+  }
+}

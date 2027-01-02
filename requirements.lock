@@ -2,7 +2,7 @@
 # Notably pins av<19 because av 19.x breaks faster-whisper audio decoding.
 # Install with: pip install -r requirements.lock && pip install --no-deps -e .
 
-av==18.1.0
+av==18.1.1
 ctranslate2==4.9.0
 fastapi==0.165.0
 faster-whisper==1.2.1

@@ -61,7 +61,7 @@ Full architecture: `docs/ARCHITECTURE.md`. The one-paragraph version:
 ## 5. Debugging checklist
 
 1. `curl http://127.0.0.1:8000/health` — if this fails, the server is not up or not on port 8000.
-2. Voice pack on disk? `models/telugu-asr-micro` and `lite/models/hima-tts-nano-te` must exist; a missing folder → 503 naming the path.
+2. Voice pack on disk? `models/telugu-asr-micro` and `lite/models/vaanix-voice-te` must exist; a missing folder → 503 naming the path.
 3. Voice-pack `sha256` filled in? A zero hash means the registry rejects the pack (legacy fallback keeps the voices working — check `GET /v1/audio/voices` to see which path served you).
 4. Key right? Missing/wrong key → 401, OpenAI shape on `/v1/*`.
 5. Text has Telugu letters? TTS input with no Telugu letters → 400 `invalid_text`.

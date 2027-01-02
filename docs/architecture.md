@@ -150,7 +150,7 @@ code-mixed words entirely (mixed WER 0.5458, Telugu-only WER 0.4394).
 That is why `core/text.py` keeps Latin words and why the ASR upgrade
 ladder (vasista22-small, IndicConformer) matters.
 
-VaaniX pack (from `lite/models/hima-tts-nano-te/README.md`, pack's own
+VaaniX pack (from `lite/models/vaanix-voice-te/README.md`, pack's own
 measurements, Apple M4 Pro, 48 sentences): int8 is **15.0× real-time**
 at 4 threads, 10.5× at 1 thread; model files for one voice set 84 MB
 int8 vs 273 MB fp32; letters-wrong 3.39% int8 vs 3.15% fp32 (Sarvam
@@ -166,7 +166,7 @@ remains for the old path until the API migrates to the pool (Part 2+).
 | Engine RAM 260–470 MB / 2 engines 640–720 MB | **TBD — brief-supplied, unmeasured**; `/usr/bin/time -v python -m telugu_speech.cli ...`, read Maximum RSS |
 | TTS/ASR RTF on 2 vCPU (not M4/M5) | bench harness: audio duration vs wall time, p50/p95 |
 | Docker image size | `docker images vaani-x` after build |
-| Voice-pack `sha256` (step_int8.onnx) | `shasum -a 256 lite/models/hima-tts-nano-te/onnx/voices/step_int8.onnx` on the Mac — no shell access in Part 1, so manifests ship with a zero hash and the registry rejects them until filled |
+| Voice-pack `sha256` (step_int8.onnx) | `shasum -a 256 lite/models/vaanix-voice-te/onnx/voices/step_int8.onnx` on the Mac — no shell access in Part 1, so manifests ship with a zero hash and the registry rejects them until filled |
 | Piper Telugu voice licence | Read the voice card at the manifest's `licence_url` |
 | IndicConformer / Sarvam parity | **Not measured** in this checkout (NeMo not installed, no Sarvam key) — see `docs/benchmark_results.md` |
 

@@ -9,7 +9,7 @@ A model license is not the license of its training data. Before releasing weight
 | IndicConformer Telugu hybrid CTC/RNN-T | MIT, gated download | ASR teacher and baseline |
 | IndicConformer 600M multilingual | MIT, separate checkpoint | Do not treat it as the 120M Telugu model |
 | `models/telugu-asr-micro` from `vasista22/whisper-telugu-tiny` | Apache-2.0 | Default compact STT (~42 MB int8). |
-| `lite/models/hima-tts-nano-te` (`Prahaladha/hima-tts-nano-te-ONNX`) | `other` (no terms stated on HF card) | Default offline TTS voice pack (Srinivas, Sravani). Confirm upstream terms before commercial/paid use. |
+| `lite/models/vaanix-voice-te` (`Prahaladha/hima-tts-nano-te-ONNX`) | `other` (no terms stated on HF card) | Default offline TTS voice pack (Srinivas, Sravani). Confirm upstream terms before commercial/paid use. |
 | ukta-app/whisper-telugu-ct2 / `models/telugu-asr` | Apache-2.0 conversion of `vasista22/whisper-telugu-small` | Optional larger STT (~241 MB). |
 | facebook/mms-tts-tel / `models/telugu-tts` / `models/telugu-tts-micro` | CC-BY-NC-4.0 | Offline TTS (~139 MB full, ~25 MB int8-on-disk). Research/non-commercial until replaced. |
 | IndicF5 | MIT, plus a voice-consent term on the model card | TTS quality reference. No cloning without permission |

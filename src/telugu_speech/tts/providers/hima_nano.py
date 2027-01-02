@@ -1,8 +1,8 @@
 """Hima Nano TTS provider (engine: ``hima-nano``) — the shipped default.
 
 Wraps the project's own ``HimaTeluguBackend`` (``tts/voices.py``) —
-the lite pack ``lite/models/hima-tts-nano-te`` (Prahaladha
-hima-tts-nano-te, 62M params, ONNX int8, licence: other, 24 kHz).
+the lite pack ``lite/models/vaanix-voice-te`` (Prahaladha
+vaanix-voice-te, 62M params, ONNX int8, licence: other, 24 kHz).
 Both shipped voices share this ONE int8 pack; the speaker is selected
 by name ("Srinivas" / "Sravani", seed 0), not by a separate model file.
 Do NOT re-implement the model here, and do NOT delete or replace
@@ -10,7 +10,7 @@ Do NOT re-implement the model here, and do NOT delete or replace
 
 Real backend API (read from ``tts/voices.py`` 2026-11-21):
   * ``HimaTeluguBackend(checkpoint, speaker, seed)``
-    — checkpoint is the pack dir (``lite/models/hima-tts-nano-te``).
+    — checkpoint is the pack dir (``lite/models/vaanix-voice-te``).
   * ``synthesize(text, reference_audio, reference_text, output_path) -> Path``
     — writes a WAV (via ``tts/chunks.py``: 180-char pieces, 0.12 s gaps,
     peak normalised to 0.9) and returns the path.
@@ -52,7 +52,7 @@ class HimaNanoBackend(BaseTTSBackend):
         super().__init__(pack)
         # Speaker name is the pack's display name: "Srinivas" / "Sravani".
         # The legacy backend takes (checkpoint_dir, speaker, seed=0), where
-        # checkpoint_dir is the PACK ROOT (lite/models/hima-tts-nano-te),
+        # checkpoint_dir is the PACK ROOT (lite/models/vaanix-voice-te),
         # not the voice folder: model_path is
         #   <pack root>/onnx/voices/step_int8.onnx
         # so the root is three levels up from the model file. If a future

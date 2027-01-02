@@ -1,7 +1,7 @@
 """Voice registry: what is installed, what is a voice, what is not.
 
 No model weights are loaded. A voice pack is a folder shape in tmp_path:
-``lite/models/hima-tts-nano-te/onnx/voices/step_int8.onnx`` plus
+``lite/models/vaanix-voice-te/onnx/voices/step_int8.onnx`` plus
 ``voices/voices.json``. A missing marker means ``available`` is False —
 never a synthesized result.
 
@@ -28,7 +28,7 @@ from telugu_speech.tts.voices import (
     selected_voices,
 )
 
-PACK_REL = Path("lite/models/hima-tts-nano-te")
+PACK_REL = Path("lite/models/vaanix-voice-te")
 
 
 def _make_pack(root: Path) -> Path:

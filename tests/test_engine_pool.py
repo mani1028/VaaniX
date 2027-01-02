@@ -145,7 +145,7 @@ def test_slots_are_clamped(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_tmp_voice_pack_backend_is_lazy_and_lists_over_http(tmp_path: Path) -> None:
-    pack = tmp_path / "lite/models/hima-tts-nano-te"
+    pack = tmp_path / "lite/models/vaanix-voice-te"
     (pack / "onnx" / "voices").mkdir(parents=True)
     (pack / "onnx" / "voices" / "step_int8.onnx").write_bytes(b"fake-onnx")
     (pack / "voices").mkdir(parents=True, exist_ok=True)

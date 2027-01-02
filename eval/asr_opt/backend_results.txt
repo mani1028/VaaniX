@@ -1,0 +1,10 @@
+backend_optimized_mlc0 r1 | {"footprint_end_mb": 107.0, "footprint_peak_mb": 250.0} | preds_backend_opt_1.jsonl WER 0.4239 CER 0.2044 normWER 0.3518 RTF 0.0186
+backend_optimized_mlc0 r2 | {"footprint_end_mb": 107.0, "footprint_peak_mb": 268.0} | preds_backend_opt_2.jsonl WER 0.4239 CER 0.2044 normWER 0.3518 RTF 0.0183
+backend_optimized_mlc0 r3 | {"footprint_end_mb": 106.0, "footprint_peak_mb": 280.0} | preds_backend_opt_3.jsonl WER 0.4239 CER 0.2044 normWER 0.3518 RTF 0.0186
+backend_optimized_no_mlc | {"footprint_end_mb": 709.0, "footprint_peak_mb": 709.0} | preds_backend_opt_nomlc.jsonl WER 0.4239 CER 0.2044 normWER 0.3518 RTF 0.0145
+backend_arena_on_mlc0 | {"footprint_end_mb": 386.0, "footprint_peak_mb": 407.0} | preds_backend_arena1.jsonl WER 0.4239 CER 0.2044 normWER 0.3518 RTF 0.0140
+backend_optimized_mlc0_all240 | {"footprint_end_mb": 108.0, "footprint_peak_mb": 308.0} | preds_backend_opt_all240.jsonl WER 0.4036 CER 0.1900 normWER 0.3428 RTF 0.0184
+backend_optimized_no_mlc_all240 | {"footprint_end_mb": 356.0, "footprint_peak_mb": 1254.0} | preds_backend_opt_all240_nomlc.jsonl WER 0.4036 CER 0.1900 normWER 0.3428 RTF 0.0146
+micro_no_mlc_all240 | {"footprint_end_mb": 285.0, "footprint_peak_mb": 458.0} | preds_micro_all240.jsonl WER 0.5022 CER 0.2653 normWER 0.4513 RTF 0.1972
+micro_mlc0_all240 | {"footprint_end_mb": 116.0, "footprint_peak_mb": 242.0} | preds_micro_all240_mlc0.jsonl WER 0.5022 CER 0.2653 normWER 0.4513 RTF 0.2453
+BACKEND_DONE

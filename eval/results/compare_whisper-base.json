@@ -1,0 +1,54 @@
+{
+  "memory": {
+    "peak_footprint_mb": 479.0,
+    "peak_rss_mb": 370.6
+  },
+  "scores": {
+    "fleurs_te_test": {
+      "clips": 60,
+      "audio_s": 639.5,
+      "infer_s": 123.7,
+      "rtf": 0.1934,
+      "wer": 1.6016,
+      "cer": 1.1478,
+      "norm_wer": 1.6016,
+      "norm_cer": 1.1478
+    },
+    "openslr66_te": {
+      "clips": 60,
+      "audio_s": 243.0,
+      "infer_s": 78.7,
+      "rtf": 0.3238,
+      "wer": 1.6986,
+      "cer": 1.2202,
+      "norm_wer": 1.6986,
+      "norm_cer": 1.2202
+    },
+    "vaani_andhra_codemix": {
+      "clips": 120,
+      "audio_s": 684.9,
+      "infer_s": 571.2,
+      "rtf": 0.8339,
+      "wer": 2.2126,
+      "cer": 1.5416,
+      "norm_wer": 2.1775,
+      "norm_cer": 1.5382,
+      "eng_words": 331,
+      "eng_latin_recall": 0.0242,
+      "eng_any_recall": 0.0242
+    },
+    "overall": {
+      "clips": 240,
+      "audio_s": 1567.4,
+      "infer_s": 773.6,
+      "rtf": 0.4935,
+      "wer": 1.926,
+      "cer": 1.3471,
+      "norm_wer": 1.9108,
+      "norm_cer": 1.3444,
+      "eng_words": 331,
+      "eng_latin_recall": 0.0242,
+      "eng_any_recall": 0.0242
+    }
+  }
+}

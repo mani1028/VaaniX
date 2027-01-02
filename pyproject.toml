@@ -1,18 +1,20 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "vaanix"
-version = "0.2.4"
+version = "0.3.0"
 description = "Self-hosted low-memory Telugu speech-to-text and text-to-speech API."
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Telugu AI Speech Lab" }]
 keywords = ["telugu", "speech-to-text", "text-to-speech", "asr", "tts"]
 classifiers = [
   "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3 :: Only",
   "Operating System :: OS Independent",
   "Topic :: Multimedia :: Sound/Audio :: Speech",
 ]
@@ -39,7 +41,14 @@ host = [
   "safetensors>=0.4,<1",
   "sentencepiece>=0.2,<1",
 ]
-dev = ["httpx>=0.27,<1", "pytest>=8,<9"]
+# Language-model beam search for the accurate engine (default on when available).
+# camel-kenlm is a maintained KenLM build with prebuilt wheels for macOS
+# (arm64/x86_64) and Linux (x86_64/aarch64), Python 3.9-3.14; it installs the
+# same kenlm module. pyctcdecode declares numpy<2, but it runs on numpy 2
+# and only needs pygtrie at runtime, so install it without its dependencies
+# to keep numpy 2.x:  pip install pyctcdecode==0.5.0 --no-deps && pip install pygtrie
+lm = ["camel-kenlm>=2026.2.7", "pyctcdecode==0.5.0", "pygtrie>=2.5,<3"]
+dev = ["build>=1.2,<2", "httpx>=0.27,<1", "pytest>=8,<9", "twine>=5,<7"]
 # Benchmark harness: pytest for the harness tests, jiwer to cross-check WER
 # against the repo's own implementation (see telugu_speech/bench.py
 # --crosscheck-jiwer). Neither is needed to run the server.
@@ -53,7 +62,13 @@ bench = ["pytest>=8,<9", "jiwer>=3,<4"]
 # scripts/fetch_lite_voice.py). They are manual, per-need installs —
 # never add torch to [host]: it would add ~1-2 GB to the image.
 
+[project.urls]
+Homepage = "https://github.com/mani1028/VaaniX"
+Repository = "https://github.com/mani1028/VaaniX"
+Issues = "https://github.com/mani1028/VaaniX/issues"
+
 [project.scripts]
+vaanix = "telugu_speech.server:main"
 telugu-bench = "telugu_speech.cli:main"
 telugu-api = "telugu_speech.api.main:main"
 vaani-api = "telugu_speech.api.main:main"
@@ -64,7 +79,10 @@ bhasha-catalog = "bhasha_platform.catalog:main"
 where = ["src", "platform/src"]
 
 [tool.setuptools.package-data]
-"telugu_speech" = ["_voices/**/*"]
+"telugu_speech" = ["_voices/**/*", "_assets/**/*"]
+
+[tool.setuptools.exclude-package-data]
+"telugu_speech" = ["**/__pycache__/*", "**/*.pyc"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

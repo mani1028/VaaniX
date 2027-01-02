@@ -1,0 +1,56 @@
+{
+  "model": "whisper-telugu-small",
+  "manifest": "eval/manifest_test.jsonl",
+  "memory": {
+    "peak_footprint_mb": 826.0,
+    "peak_rss_mb": 919.4
+  },
+  "scores": {
+    "fleurs_te_test": {
+      "clips": 30,
+      "audio_s": 319.9,
+      "infer_s": 272.0,
+      "rtf": 0.8502,
+      "wer": 0.3631,
+      "cer": 0.2316,
+      "norm_wer": 0.3611,
+      "norm_cer": 0.2297
+    },
+    "openslr66_te": {
+      "clips": 30,
+      "audio_s": 116.1,
+      "infer_s": 130.2,
+      "rtf": 1.1212,
+      "wer": 0.2252,
+      "cer": 0.0405,
+      "norm_wer": 0.2252,
+      "norm_cer": 0.0405
+    },
+    "vaani_andhra_codemix": {
+      "clips": 60,
+      "audio_s": 346.8,
+      "infer_s": 406.9,
+      "rtf": 1.173,
+      "wer": 0.5328,
+      "cer": 0.3462,
+      "norm_wer": 0.4098,
+      "norm_cer": 0.2633,
+      "eng_words": 182,
+      "eng_latin_recall": 0.4725,
+      "eng_any_recall": 0.7088
+    },
+    "overall": {
+      "clips": 120,
+      "audio_s": 782.9,
+      "infer_s": 809.1,
+      "rtf": 1.0334,
+      "wer": 0.4376,
+      "cer": 0.2695,
+      "norm_wer": 0.372,
+      "norm_cer": 0.2264,
+      "eng_words": 182,
+      "eng_latin_recall": 0.4725,
+      "eng_any_recall": 0.7088
+    }
+  }
+}

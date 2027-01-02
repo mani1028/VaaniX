@@ -1,0 +1,156 @@
+name: Release
+
+# Publishes only when a version tag such as v0.2.4 is pushed.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Test and build Python packages
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          lfs: true
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Install and verify version
+        env:
+          VAANIX_NO_VOICE_DOWNLOAD: "1"
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m pip install -e ".[host,dev]"
+          python - <<'PY'
+          import os, re, tomllib
+
+          with open("pyproject.toml", "rb") as handle:
+              version = tomllib.load(handle)["project"]["version"]
+          with open("src/telugu_speech/__init__.py", encoding="utf-8") as handle:
+              from pathlib import Path
+              source = Path("src/telugu_speech/__init__.py").read_text(encoding="utf-8")
+              match = re.search(r"^__version__[ ]*=[ ]*[']([^']+)[']", source.replace(chr(34), chr(39)), re.M)
+          tag = os.environ["GITHUB_REF_NAME"]
+          if tag != "v" + version or not match or match.group(1) != version:
+              raise SystemExit(f"Tag {tag} must match pyproject.toml and src/telugu_speech/__init__.py ({version}).")
+          PY
+      - name: Tests
+        env:
+          VAANIX_NO_VOICE_DOWNLOAD: "1"
+        run: python -m pytest -q
+      - name: Build distributions
+        run: |
+          PYTHONPATH=src python - <<'PY'
+          import os, shutil
+          from pathlib import Path
+
+          dest = Path("src/telugu_speech/_voices/vaanix-voice-te")
+          marker = dest / "onnx/voices/step_int8.onnx"
+
+          def real(path):
+              if not path.is_file() or path.stat().st_size < 1_000_000:
+                  return False
+              with path.open("rb") as handle:
+                  return not handle.read(80).startswith(b"version https://git-lfs")
+
+          if not real(marker):
+              os.environ["VAANIX_NO_VOICE_DOWNLOAD"] = "1"
+              from telugu_speech.tts.voices import _WEIGHT_FILES, ensure_voice_weights
+
+              os.environ.pop("VAANIX_NO_VOICE_DOWNLOAD", None)
+              cached = ensure_voice_weights()
+              for name in _WEIGHT_FILES:
+                  target = dest / name
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  if target.is_symlink():
+                      target.unlink()
+                  shutil.copyfile(cached / name, target)
+          if not real(marker):
+              raise SystemExit("voice pack is missing or is still a Git LFS pointer; refusing to publish")
+          PY
+          python -m build
+          python -m twine check --strict dist/*
+          python - <<'PY'
+          from pathlib import Path
+
+          for path in sorted(Path("dist").iterdir()):
+              size = path.stat().st_size
+              print(f"{path.name} {size}")
+              if size > 100 * 1024 * 1024:
+                  raise SystemExit(f"{path.name} is over the PyPI file limit")
+          PY
+      - name: Store distributions
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-distributions
+          path: dist/
+          if-no-files-found: error
+
+  publish-pypi:
+    name: Publish to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/vaanix
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-distributions
+          path: dist/
+      - name: Publish with trusted publishing
+        uses: pypa/gh-action-pypi-publish@release/v1
+
+  publish-ghcr:
+    name: Publish container to GHCR
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          lfs: true
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable=${{ !contains(github.ref_name, '-') }}
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

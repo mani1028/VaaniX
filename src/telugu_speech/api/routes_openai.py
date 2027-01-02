@@ -11,7 +11,7 @@ Telugu engines — no cloud, no new model downloads:
 Honest limits, all documented in ``docs/API_V2.md``:
 
 * All ``vaani-tts-*`` model names map to the one installed local engine
-  (Hima ONNX int8, ``lite/models/hima-tts-nano-te``). Piper and IndicF5
+  (Hima ONNX int8, ``lite/models/vaanix-voice-te``). Piper and IndicF5
   are future tiers, not installed — the names are aliases, not engines.
 * ``speed`` is accepted (0.25–4.0) and currently a no-op: the local
   engine speaks at its natural rate.
@@ -56,6 +56,7 @@ from telugu_speech import __version__
 from telugu_speech.api.auth import authorize_any
 from telugu_speech.api.public_names import public_engine
 from telugu_speech.api.schemas import OpenAISpeechRequest
+from telugu_speech.asr.indicconformer_onnx import IndicConformerOnnxBackend, is_accurate_model_name
 from telugu_speech.asr.infer import FasterWhisperBackend, ModelUnavailable, accepted_transcript
 from telugu_speech.asr.utf8_repair import repair_segments
 from telugu_speech.api.uploads import SUPPORTED_AUDIO_EXTENSIONS
@@ -74,7 +75,8 @@ _TTS_MODELS = ("vaani-tts-piper", "vaani-tts-hima", "vaani-tts")
 # Listed publicly by GET /v1/models and /health. vaani-tts-hima stays accepted
 # for existing callers but is not advertised.
 _PUBLIC_TTS_MODELS = ("vaani-tts", "vaani-tts-nano", "vaani-tts-piper")
-_ASR_MODELS = ("vaani-asr-small", "vaani-asr")
+_ASR_MODELS = ("vaani-asr-small", "vaani-asr", "vaani-asr-accurate")
+_ASR_ACCEPTED_MODELS = (*_ASR_MODELS, "accurate")
 _AUDIO_FORMATS = ("mp3", "wav", "opus", "flac")
 _AUDIO_MIME = {
     "mp3": "audio/mpeg",
@@ -314,7 +316,13 @@ def _registry_packs() -> list[_VoicePack] | None:
 def _list_voice_packs() -> list[_VoicePack]:
     packs = _registry_packs()
     if packs is not None:
-        return packs
+        from pathlib import Path
+
+        # Installed wheels carry the voice files but not the repository's
+        # voice manifests, so list the voices shipped inside the package.
+        installed_assets = Path(__file__).resolve().parents[1] / "_assets"
+        if packs or not installed_assets.is_dir():
+            return packs
     installed = list_installed_voices()
     return [
         _VoicePack(
@@ -771,13 +779,15 @@ async def transcriptions(
     language: str = Form(default="te"),
     response_format: str = Form(default="json"),
     temperature: float = Form(default=0.0),
+    prompt: str | None = Form(default=None),
+    vocabulary: str | None = Form(default=None),
     authorization: str | None = Header(default=None),
     x_api_key: str | None = Header(default=None),
 ):
     try:
         key = _authenticate(request, authorization, x_api_key)
         _check_rate_limit(key)
-        if model not in _ASR_MODELS:
+        if model not in _ASR_ACCEPTED_MODELS:
             raise _ApiError(
                 404,
                 "model_not_found",
@@ -813,8 +823,18 @@ async def transcriptions(
                 "invalid_audio",
                 "Upload an audio file (wav, mp3, m4a, mp4, mpeg, mpga, webm, flac, ogg, opus).",
             )
-        backend = request.app.state.asr_backend
-        if suffix != ".wav" and not isinstance(backend, FasterWhisperBackend):
+        if is_accurate_model_name(model):
+            backend = getattr(request.app.state, "accurate_asr_backend", None)
+            if backend is None:
+                backend = (
+                    request.app.state.asr_backend
+                    if isinstance(request.app.state.asr_backend, IndicConformerOnnxBackend)
+                    else IndicConformerOnnxBackend()
+                )
+                request.app.state.accurate_asr_backend = backend
+        else:
+            backend = request.app.state.asr_backend
+        if suffix != ".wav" and not isinstance(backend, (FasterWhisperBackend, IndicConformerOnnxBackend)):
             raise _ApiError(
                 400,
                 "invalid_audio",
@@ -830,7 +850,14 @@ async def transcriptions(
             except UnreadableWav as exc:
                 raise _ApiError(400, "invalid_audio", str(exc)) from exc
             try:
-                text, duration, segments, words = await anyio.to_thread.run_sync(_transcribe_file, path, backend)
+                from telugu_speech.asr.lm_decode import request_custom_words
+
+                def _run_with_words():
+                    # anyio copies the current context into the worker thread.
+                    with request_custom_words(vocabulary, prompt):
+                        return _transcribe_file(path, backend)
+
+                text, duration, segments, words = await anyio.to_thread.run_sync(_run_with_words)
             except ModelUnavailable as exc:
                 raise _ApiError(503, "model_unavailable", str(exc), "server_error") from exc
             except Exception as exc:

@@ -24,7 +24,7 @@ Discovery order (first match wins for a duplicate id, and the winner is
 logged so a shadowing pack is never silent):
   1. ``VAANI_VOICES_DIR`` (colon-separated, in order)
   2. ``<project>/voices/`` — the canonical home for new packs
-  3. ``<project>/lite/models/`` — legacy home (hima-tts-nano-te lives here)
+  3. ``<project>/lite/models/`` — legacy home (vaanix-voice-te lives here)
 
 Validation is strict but non-fatal: a bad pack is recorded in
 ``registry.rejected`` with the exact reason (missing field, missing file,
@@ -177,8 +177,22 @@ def _validate_manifest(raw: dict, pack_dir: Path) -> VoicePack:
         raise VoicePackError(f"{where}: sample_rate must be positive, got {sample_rate}")
     if not _SHA_RE.match(str(raw["sha256"]).lower()):
         raise VoicePackError(f"{where}: sha256 must be 64 lowercase hex chars")
-    model_path = (pack_dir / str(raw["model_path"])).resolve()
-    config_path = (pack_dir / str(raw["config_path"])).resolve()
+    def resolve_file(value: str) -> Path:
+        path = (pack_dir / value).resolve()
+        if not path.is_file():
+            for source, fallback in (
+                ("lite/models/vaanix-voice-te/", "lite/models/hima-tts-nano-te/"),
+                ("lite/models/hima-tts-nano-te/", "lite/models/vaanix-voice-te/"),
+            ):
+                normalized = value
+                if source in normalized:
+                    alternative = (pack_dir / normalized.replace(source, fallback)).resolve()
+                    if alternative.is_file():
+                        return alternative
+        return path
+
+    model_path = resolve_file(str(raw["model_path"]))
+    config_path = resolve_file(str(raw["config_path"]))
     if not model_path.is_file():
         raise VoicePackError(f"{where}: model file not found: {model_path}")
     if not config_path.is_file():

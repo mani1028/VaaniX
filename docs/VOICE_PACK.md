@@ -74,7 +74,7 @@ and never silently substitutes another voice.
 
 | id | name | gender | engine | status in Part 1 |
 |---|---|---|---|---|
-| `telugu_srinivas` | Srinivas | male | `hima-nano` | Manifest template in `configs/voices/srinivas.yaml` — `sha256` / `licence` / `sample_rate` are **TBD** (Mac offline, pack unread). Fill them from `lite/models/hima-tts-nano-te/` before shipping. |
+| `telugu_srinivas` | Srinivas | male | `hima-nano` | Manifest template in `configs/voices/srinivas.yaml` — `sha256` / `licence` / `sample_rate` are **TBD** (Mac offline, pack unread). Fill them from `lite/models/vaanix-voice-te/` before shipping. |
 | `telugu_sravani` | Sravani | female | `hima-nano` | Same as above — `configs/voices/sravani.yaml`. |
 
 Default voice is `telugu_sravani`, style

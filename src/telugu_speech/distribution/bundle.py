@@ -11,7 +11,7 @@ from pathlib import Path
 import zipfile
 from typing import BinaryIO
 
-from telugu_speech.tts.voices import PACK, SAMPLE_DIR, VOICES, pack_ready
+from telugu_speech.tts.voices import PACK, SAMPLE_DIR, VOICES, pack_dir, pack_ready
 
 CORE_DIRS = ("src", "tests", "docs")
 CORE_FILES = (
@@ -41,7 +41,7 @@ SKIP_PARTS = {
 
 def pack_for_voice(voice_id: str) -> tuple[Path, str] | None:
     if voice_id in VOICES:
-        return PACK, "hima-tts-nano-te"
+        return PACK, "vaanix-voice-te"
     return None
 
 
@@ -106,10 +106,10 @@ def bundle_files(root: Path, voice_ids: str | list[str], include_pack_siblings: 
             if _include_file(root, path):
                 files.append((path, path.relative_to(root).as_posix()))
     for pack_path, _pack_id in packs:
-        pack_root = root / pack_path
+        pack_root = pack_dir(root)
         for path in pack_root.rglob("*"):
             if _include_file(root, path):
-                files.append((path, path.relative_to(root).as_posix()))
+                files.append((path, (pack_path / path.relative_to(pack_root)).as_posix()))
     for sample in _sample_names(ids, include_pack_siblings):
         path = root / SAMPLE_DIR / sample
         if _include_file(root, path):

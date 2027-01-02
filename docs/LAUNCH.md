@@ -6,7 +6,7 @@ How to make Vaani X the project Telugu developers reach for first, without claim
 
 | # | Gate | Command | Pass means |
 | --- | --- | --- | --- |
-| 1 | Voice-pack hash filled | `shasum -a 256 lite/models/hima-tts-nano-te/onnx/voices/step_int8.onnx`, paste into both `configs/voices/*.yaml`, copy to `voices/*/manifest.yaml` | Registry accepts both packs; `GET /v1/audio/voices` lists them from the registry, not the fallback |
+| 1 | Voice-pack hash filled | `shasum -a 256 lite/models/vaanix-voice-te/onnx/voices/step_int8.onnx`, paste into both `configs/voices/*.yaml`, copy to `voices/*/manifest.yaml` | Registry accepts both packs; `GET /v1/audio/voices` lists them from the registry, not the fallback |
 | 2 | Tests green | `.venv311/bin/python -m pytest -q` | Exit 0 |
 | 3 | Smoke curls pass | Old `/api/v1/*` routes + new `/v1/*` routes (README Checks section) | Both surfaces answer correctly |
 | 4 | Bench, frozen set | `python -m telugu_speech.bench --asr-model telugu-asr-micro --sets fleurs-te kathbath-te cv-te --n 200` | n ≥ 200/set, ≥ 20 speakers, WER+CER+AER + RTF + RAM + SHA recorded |

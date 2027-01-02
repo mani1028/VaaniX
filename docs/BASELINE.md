@@ -82,7 +82,7 @@ multilingual **small** behind the 972,425,620 B row in
 | --- | --- | ---: | ---: |
 | `models/telugu-tts` (Meta MMS Telugu VITS, FP32, **CC-BY-NC-4.0**) | `model.safetensors` 145,251,448 + tokenizer/config files | 145,254,657 | 138.5 |
 | `models/telugu-tts-micro` (MMS INT8-on-disk, **CC-BY-NC-4.0**) | `weights.int8.npz` 26,207,151; `scales.json` 58,612 + tokenizer/config files | 26,269,200 | 25.1 |
-| `lite/models/hima-tts-nano-te` (VaaniX ONNX int8, 62M params, **default TTS engine**) | `onnx/voices/step_int8.onnx` 48,565,039; `onnx/voices/frame_int8.onnx` 11,622,260; `onnx/decoder_int8.onnx` 23,482,392; `prefix.safetensors` 18,020,039; `tokenizer.model` 618,690; `voices/voices.safetensors` 50,688; `voices/voices.json` 349; `config.yaml` 676; `README.md` 3,848; `requirements.txt` 61; plus a second `onnx/base/step_int8.onnx` 48,565,039 (same size) | 150,929,081 inventoried (plus `hima_onnx/` + `text/` code dirs, not inventoried) | 143.9 |
+| `lite/models/vaanix-voice-te` (VaaniX ONNX int8, 62M params, **default TTS engine**) | `onnx/voices/step_int8.onnx` 48,565,039; `onnx/voices/frame_int8.onnx` 11,622,260; `onnx/decoder_int8.onnx` 23,482,392; `prefix.safetensors` 18,020,039; `tokenizer.model` 618,690; `voices/voices.safetensors` 50,688; `voices/voices.json` 349; `config.yaml` 676; `README.md` 3,848; `requirements.txt` 61; plus a second `onnx/base/step_int8.onnx` 48,565,039 (same size) | 150,929,081 inventoried (plus `hima_onnx/` + `text/` code dirs, not inventoried) | 143.9 |
 
 One-voice-set int8 weights (`step` + `frame` + `decoder_int8`) =
 83,669,691 B (~84 MB decimal), matching the upstream pack README's

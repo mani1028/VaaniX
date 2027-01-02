@@ -1,0 +1,8 @@
+include setup.py README.md LICENSE pyproject.toml index.html requirements.lock
+include configs/vaani.yaml configs/detection.yaml
+recursive-include src/telugu_speech/_voices *
+global-exclude __pycache__ *.py[cod] .DS_Store .env .env.*
+recursive-exclude .eggs *
+prune .git
+prune build
+prune dist

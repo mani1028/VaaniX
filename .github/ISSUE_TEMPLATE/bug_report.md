@@ -36,7 +36,7 @@ Paste the response or error — including the full error shape (`{"error": {...}
 
 ## Did you check?
 
-- [ ] The voice pack is on disk (`models/telugu-asr-micro`, `lite/models/hima-tts-nano-te`)
+- [ ] The voice pack is on disk (`models/telugu-asr-micro`, `lite/models/vaanix-voice-te`)
 - [ ] The voice-pack `sha256` is filled in (see README blocker section)
 - [ ] `GET /health` returns `ok`
 - [ ] The same request works against the other surface (`/api/v1/*` vs `/v1/*`)

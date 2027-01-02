@@ -36,7 +36,7 @@ lite/models/telugu-tiny-tts/
 *.wav
 !lite/voices/samples/*.wav
 !src/telugu_speech/_voices/samples/*.wav
-!lite/models/hima-tts-nano-te/**/*.onnx
+!lite/models/vaanix-voice-te/**/*.onnx
 !src/telugu_speech/_voices/**/*.onnx
 *.flac
 *.mp3
@@ -44,3 +44,12 @@ lite/models/telugu-tiny-tts/
 .engineering/reports/
 compare_out/
 build/
+
+# Optional Telugu language model for accurate ASR (built by scripts/build_telugu_lm.py)
+models/telugu-asr-lm/
+eval/nofinetune/
+
+# Additional caches and local editing backups
+.mypy_cache/
+.ruff_cache/
+eval/**/*.before*

@@ -42,7 +42,7 @@ class VoicePackError(VaaniError):
     """A voice pack is malformed, incomplete, or fails checksum validation.
 
     The message MUST name the pack directory and the missing field/file,
-    e.g. ``voice pack 'lite/models/hima-tts-nano-te': manifest.yaml is
+    e.g. ``voice pack 'lite/models/vaanix-voice-te': manifest.yaml is
     missing required field 'sha256'``. A bad pack is rejected; it never
     crashes the server — the registry logs it and continues with the
     remaining packs.

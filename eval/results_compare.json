@@ -1,0 +1,56 @@
+{
+  "whisper-telugu-base": {
+    "memory": {
+      "peak_footprint_mb": 378.0,
+      "peak_rss_mb": 426.8
+    },
+    "scores": {
+      "fleurs_te_test": {
+        "clips": 60,
+        "audio_s": 639.5,
+        "infer_s": 596.7,
+        "rtf": 0.9331,
+        "wer": 0.449,
+        "cer": 0.2711,
+        "norm_wer": 0.4485,
+        "norm_cer": 0.2725
+      },
+      "openslr66_te": {
+        "clips": 60,
+        "audio_s": 243.0,
+        "infer_s": 79.5,
+        "rtf": 0.3271,
+        "wer": 0.2705,
+        "cer": 0.0555,
+        "norm_wer": 0.2705,
+        "norm_cer": 0.0601
+      },
+      "vaani_andhra_codemix": {
+        "clips": 120,
+        "audio_s": 684.9,
+        "infer_s": 300.1,
+        "rtf": 0.4381,
+        "wer": 0.5397,
+        "cer": 0.2897,
+        "norm_wer": 0.5233,
+        "norm_cer": 0.3297,
+        "eng_words": 331,
+        "eng_latin_recall": 0.0,
+        "eng_any_recall": 0.5076
+      },
+      "overall": {
+        "clips": 240,
+        "audio_s": 1567.4,
+        "infer_s": 976.3,
+        "rtf": 0.6228,
+        "wer": 0.4765,
+        "cer": 0.2574,
+        "norm_wer": 0.4678,
+        "norm_cer": 0.2773,
+        "eng_words": 331,
+        "eng_latin_recall": 0.0,
+        "eng_any_recall": 0.5076
+      }
+    }
+  }
+}

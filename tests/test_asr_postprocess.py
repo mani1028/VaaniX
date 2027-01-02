@@ -150,3 +150,36 @@ def test_restore_english_loanwords_handles_tenglish_and_telugu_suffixes() -> Non
     # Pure Telugu words remain untouched.
     pure = "నమస్కారం, ఈ రోజు వాతావరణం చాలా బాగుంది."
     assert restore_english_loanwords(pure) == pure
+
+
+def test_restore_english_loanwords_handles_noisy_variants_and_fuzzy_drift() -> None:
+    from telugu_speech.text.postprocess import restore_english_loanwords
+
+    # Short English words often mangled in noisy speech (e.g. alarm -> అలాం)
+    assert restore_english_loanwords("ఉదయం 6 గంటలకు అలాం పెట్టు") == "ఉదయం 6 గంటలకు alarm పెట్టు"
+    assert restore_english_loanwords("అలార్మ్ ఆఫ్ చెయ్యి") == "alarm ఆఫ్ చెయ్యి"
+    # Everyday Tenglish loanwords + phonetic drift (vowel length / trailing -u)
+    assert restore_english_loanwords("ఆ షాపు పక్కన రోడ్డు మీద బిల్డింగ్ ఉంది") == "ఆ shop పక్కన road మీద building ఉంది"
+    assert restore_english_loanwords("కంప్యుటర్ లో హాస్పిటలు రిపోర్ట్ ఉంది") == "computer లో hospital report ఉంది"
+    assert restore_english_loanwords("మొబైలులో ఫొటో సేవ్ చెయ్యి") == "mobile లో photo save చెయ్యి"
+    # Ambiguous native Telugu words must stay unmapped even with fuzzy matching.
+    assert restore_english_loanwords("పీస్ ఇవ్వండి") == "పీస్ ఇవ్వండి"
+    assert restore_english_loanwords("వాళ్ళు అక్కడ కారు") == "వాళ్ళు అక్కడ కారు"
+    assert restore_english_loanwords("నాకు పాలు కావాలి") == "నాకు పాలు కావాలి"
+
+
+
+def test_restore_english_loanwords_noisy_andhra_additions() -> None:
+    from telugu_speech.text.postprocess import restore_english_loanwords
+
+    # Added from the 240-clip benchmark (noisy Andhra phone code-mix).
+    assert restore_english_loanwords("డెంటల్ hospital") == "dental hospital"
+    assert restore_english_loanwords("లైక్ వెజిటేబుల్స్ ఇట్స్") == "like vegetables ఇట్స్"
+    assert restore_english_loanwords("ఫేస్ క్రీమ్స్") == "ఫేస్ creams"
+    # Drifted spelling of creams, via the conservative phonetic fallback.
+    assert restore_english_loanwords("ఫేస్ క్రిమ్స్ అంటే") == "ఫేస్ creams అంటే"
+    # Words left unmapped on purpose: ambiguous, or seen as misrecognitions.
+    for text in ("పీస్ ఇవ్వండి", "రెండు పాయింట్ నాలుగు", "ఛాంపియన్ షిప్ లో", "మనకి పార్ట్ నాలో"):
+        assert restore_english_loanwords(text) == text
+    # Turning restoration off leaves the new entries alone.
+    assert clean_transcript("డెంటల్ క్రీమ్స్", restore_english=False) == "డెంటల్ క్రీమ్స్"

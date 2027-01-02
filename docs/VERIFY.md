@@ -46,7 +46,7 @@ checks what owns port 8000 before starting the server.
 Mani measured on the Mac:
 
 ```text
-shasum -a 256 lite/models/hima-tts-nano-te/onnx/voices/step_int8.onnx
+shasum -a 256 lite/models/vaanix-voice-te/onnx/voices/step_int8.onnx
 # a2d0dbbac3cd39f86d7b3125c405418a02d0cf1132b9e3cf64546ca4f3487f22
 ```
 

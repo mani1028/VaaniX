@@ -11,7 +11,7 @@ They are NOT the live packs. The registry discovers live packs in:
 
 ```bash
 # 1. Fill in the TBD fields in srinivas.yaml / sravani.yaml from the real pack:
-sha256sum "lite/models/hima-tts-nano-te/<model file>"   # -> sha256
+sha256sum "lite/models/vaanix-voice-te/<model file>"   # -> sha256
 #    sample_rate + licence + licence_url from the pack's config.json / voice card
 
 # 2. Copy each manifest into its pack folder:

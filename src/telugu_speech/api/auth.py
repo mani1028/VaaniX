@@ -30,9 +30,9 @@ class Settings:
             auth_mode=auth_mode,
             api_keys=keys,
             max_upload_bytes=max_upload,
-            asr_backend=os.environ.get("TELUGU_ASR_BACKEND", "faster_whisper"),
-            asr_decoding=os.environ.get("TELUGU_ASR_DECODING", "ctc"),
-            whisper_model=os.environ.get("TELUGU_WHISPER_MODEL", "models/telugu-asr-micro"),
+            asr_backend=os.environ.get("VAANI_ASR_BACKEND") or os.environ.get("TELUGU_ASR_BACKEND", "faster_whisper"),
+            asr_decoding=os.environ.get("VAANI_ASR_DECODING") or os.environ.get("TELUGU_ASR_DECODING", "ctc"),
+            whisper_model=os.environ.get("VAANI_ASR_MODEL") or os.environ.get("TELUGU_WHISPER_MODEL", "models/telugu-asr-micro"),
             tts_backend=os.environ.get("TELUGU_TTS_BACKEND", "mms-micro"),
         )
 

@@ -142,6 +142,10 @@ ASR_SPECS: dict[str, tuple[str, str]] = {
     "telugu-asr": ("faster-whisper", "models/telugu-asr"),
     "vasista22-small": ("faster-whisper", "models/vasista22-whisper-telugu-small"),
     "vasista22-base": ("faster-whisper", "models/vasista22-whisper-telugu-base"),
+    "telugu-asr-accurate": (
+        "indicconformer-onnx",
+        "OpenVoiceOS/ai4bharat-indicconformer-te-onnx",
+    ),
     "indicconformer-600m": (
         "indicconformer",
         "ai4bharat/indicconformer_stt_te_hybrid_ctc_rnnt_large",
@@ -152,6 +156,8 @@ ASR_SPECS: dict[str, tuple[str, str]] = {
 ASR_MODEL_ALIASES = {
     "vaani-asr-small": "telugu-asr-micro",
     "vaani-asr": "telugu-asr-micro",
+    "vaani-asr-accurate": "telugu-asr-accurate",
+    "accurate": "telugu-asr-accurate",
 }
 
 # OpenAI-style TTS model aliases accepted by POST /v1/audio/speech.
@@ -197,6 +203,14 @@ def probe_asr_entry(name: str, project_root: Path | None = None) -> BackendAttem
         if importlib.util.find_spec("faster_whisper") is None:
             return BackendAttempt(name=name, ok=False, reason="faster-whisper package is not installed")
         return BackendAttempt(name=name, ok=True, reason="model directory present")
+    if kind == "indicconformer-onnx":
+        missing = [lib for lib in ("onnxruntime", "numpy") if importlib.util.find_spec(lib) is None]
+        if missing:
+            return BackendAttempt(
+                name=name, ok=False,
+                reason=f"{' and '.join(missing)} not installed — accurate ONNX ASR needs onnxruntime + numpy",
+            )
+        return BackendAttempt(name=name, ok=True, reason="onnxruntime present; MIT ONNX int8 model downloads lazily on first use")
     # indicconformer: needs torch + NeMo; the checkpoint itself is gated
     # and is only downloaded on first load, so the probe checks libraries.
     missing = [lib for lib in ("torch", "nemo") if importlib.util.find_spec(lib) is None]
@@ -234,6 +248,13 @@ def load_asr_backend(name: str, decoding: str = "ctc") -> object:
         # A bad env value raises here and is recorded as a failed chain
         # attempt by try_chain, naming the value — never silently ignored.
         return FasterWhisperBackend(location, decoding=decoding_from_env())
+    if kind == "indicconformer-onnx":
+        probe = probe_asr_entry(name)
+        if not probe.ok:
+            raise EngineNotLoadedError(probe.reason)
+        from telugu_speech.asr.indicconformer_onnx import IndicConformerOnnxBackend
+
+        return IndicConformerOnnxBackend(repo_id=location)
     from telugu_speech.asr.infer import IndicConformerBackend
 
     if decoding not in ("ctc", "rnnt"):

@@ -1,0 +1,53 @@
+{
+  "vaanix-micro": {
+    "memory": {},
+    "scores": {
+      "fleurs_te_test": {
+        "clips": 60,
+        "audio_s": 639.5,
+        "infer_s": 248.4,
+        "rtf": 0.3884,
+        "wer": 0.4227,
+        "cer": 0.2037,
+        "norm_wer": 0.4218,
+        "norm_cer": 0.2029
+      },
+      "openslr66_te": {
+        "clips": 60,
+        "audio_s": 243.0,
+        "infer_s": 69.6,
+        "rtf": 0.2864,
+        "wer": 0.2842,
+        "cer": 0.0572,
+        "norm_wer": 0.2842,
+        "norm_cer": 0.0572
+      },
+      "vaani_andhra_codemix": {
+        "clips": 120,
+        "audio_s": 684.9,
+        "infer_s": 539.3,
+        "rtf": 0.7874,
+        "wer": 0.5412,
+        "cer": 0.277,
+        "norm_wer": 0.5263,
+        "norm_cer": 0.3388,
+        "eng_words": 331,
+        "eng_latin_recall": 0.0302,
+        "eng_any_recall": 0.5136
+      },
+      "overall": {
+        "clips": 240,
+        "audio_s": 1567.4,
+        "infer_s": 857.3,
+        "rtf": 0.5469,
+        "wer": 0.4687,
+        "cer": 0.2239,
+        "norm_wer": 0.4614,
+        "norm_cer": 0.2532,
+        "eng_words": 331,
+        "eng_latin_recall": 0.0302,
+        "eng_any_recall": 0.5136
+      }
+    }
+  }
+}

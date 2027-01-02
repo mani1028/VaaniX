@@ -59,15 +59,15 @@ is not claimed here: measure it after building with
 ## Model cache, SHA verification, offline mode
 
 - Cache volume: `/home/vaani/.cache/vaani` (Docker volume `vaani-cache`).
-  The entrypoint links `telugu-asr-micro` and `hima-tts-nano-te` from the
+  The entrypoint links `telugu-asr-micro` and `vaanix-voice-te` from the
   cache into the paths the app reads. Models survive container rebuilds.
 - Overrides: `VAANI_ASR_MODEL` sets the ASR folder (`TELUGU_WHISPER_MODEL`).
   `VAANI_TTS_PACK` is **not supported yet** — the app only reads
-  `lite/models/hima-tts-nano-te`; setting it fails startup loudly.
+  `lite/models/vaanix-voice-te`; setting it fails startup loudly.
 - SHA-256: after placing weights, record and verify them:
 
 ```bash
-sha256sum models/telugu-asr-micro/* lite/models/hima-tts-nano-te/onnx/voices/step_int8.onnx
+sha256sum models/telugu-asr-micro/* lite/models/vaanix-voice-te/onnx/voices/step_int8.onnx
 ```
 
   Expected hashes: **TBD** — fill them in after the first verified

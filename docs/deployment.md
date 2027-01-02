@@ -22,7 +22,7 @@ telugu-api
 - Set `TELUGU_CORS_ORIGINS` only to the browser origins that call the API. A `*` entry is ignored.
 - Cap body size with the proxy as well. The app rejects uploads above `TELUGU_MAX_UPLOAD_BYTES` (default 20 MB, hard maximum 50 MB).
 - Rate-limit at the proxy. This process does not have its own request quota. It accepts up to `TELUGU_LIMIT_CONCURRENCY` HTTP calls (default 256). Speech stays at one loaded engine until calls overlap, then grows to `TELUGU_SPEECH_SLOTS` (default 8, hard cap 16) and drops the extras when idle. Extra speech calls wait inside the process.
-- Speech to text needs `models/telugu-asr-micro`. Text to speech needs `lite/models/hima-tts-nano-te`.
+- Speech to text needs `models/telugu-asr-micro`. Text to speech needs `lite/models/vaanix-voice-te`.
 
 ## Rollback
 

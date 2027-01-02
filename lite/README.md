@@ -1,6 +1,6 @@
 # Telugu voice pack
 
-The weights are the VaaniX voice pack in `models/hima-tts-nano-te` (int8 ONNX, about 150 MB) and they ship with this folder.
+The weights are the VaaniX voice pack in `models/vaanix-voice-te` (int8 ONNX, about 150 MB) and they ship with this folder.
 
 The model's six published names are two pitches. On the same sentence the men are about 100–115 Hz and the women are about 185–195 Hz. A second sentence moves each group together, so Karthik is not a different person from Srinivas, and Bhavana is not a different person from Sravani.
 

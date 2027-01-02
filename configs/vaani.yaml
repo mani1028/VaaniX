@@ -9,7 +9,7 @@
 # (TELUGU_API_KEYS). GET /v1/config never returns a secret.
 #
 # Voice manifests in configs/voices/ and voices/*/manifest.yaml carry the
-# verified sha256 of lite/models/hima-tts-nano-te/onnx/voices/step_int8.onnx.
+# verified sha256 of lite/models/vaanix-voice-te/onnx/voices/step_int8.onnx.
 
 server:
   host: "127.0.0.1"          # VAANI_HOST (TELUGU_HOST also honoured)

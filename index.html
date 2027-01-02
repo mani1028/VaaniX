@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Vaani X: free, open-source, self-hosted Telugu and Tenglish speech-to-text and text-to-speech. CPU only, low memory, one API for many apps.">
   <meta name="theme-color" content="#ffffff">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cg stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M7 13v6M11.5 10v12M16 6v20M20.5 11v10M25 13v6'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cg stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M7 13v6M11.5 10v12M16 6v20M20.5 11v10M25 13v6'/%3E%3C/g%3E%3C/svg%3E">
   <title>Vaani X — Telugu Voice API</title>
   <style>
     :root {
@@ -253,6 +253,12 @@
     .upload label { display: block; font-weight: 600; color: var(--ink); font-size: 0.95rem; margin-bottom: 0.3rem; }
     input[type="file"] { width: 100%; border: 1px dashed var(--line-strong); border-radius: 10px; padding: 0.55rem; background: #fff; font: inherit; font-size: 0.92rem; }
 
+    .static-api { margin: 0 0 1rem; padding: 0.9rem 1rem; background: var(--soft); border: 1px solid var(--line); border-radius: 12px; }
+    .static-api[hidden] { display: none; }
+    .static-api-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+    .static-api label { font-weight: 600; font-size: 0.92rem; }
+    .static-api input { flex: 1 1 14rem; min-width: 0; min-height: 38px; padding: 0.45rem 0.7rem; border: 1px solid var(--line-strong); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; font-size: 0.95rem; }
+    .static-api p { margin: 0.55rem 0 0; color: var(--muted); font-size: 0.86rem; overflow-wrap: anywhere; }
     .conn { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.9rem; color: var(--muted); margin: 0 0 0.9rem; }
     .dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: #9ca3af; }
     .dot.ok { background: #16a34a; }
@@ -304,6 +310,37 @@
       *, *::before, *::after { transition: none !important; animation: none !important; }
       .hero-copy > *, .stage-hero { opacity: 1; transform: none; }
       .caret { display: none; }
+    }
+    .asr-model-details { margin: 1rem 0 0; }
+    .asr-model-details p { margin-top: 0.7rem; }
+    .asr-choice { margin-top: 1rem; }
+    .asr-choice table { table-layout: fixed; }
+    .asr-choice th, .asr-choice td { overflow-wrap: anywhere; }
+    .asr-choice th, .asr-choice td { white-space: normal; }
+    .asr-choice td code { white-space: normal; overflow-wrap: anywhere; }
+    @media (max-width: 760px) {
+      .asr-choice th, .asr-choice td, #config th { padding: 0.55rem 0.5rem; }
+    }
+    @media (max-width: 560px) {
+      .asr-choice table, .asr-choice tbody, .asr-choice tr, .asr-choice td { display: block; width: 100%; }
+      .asr-choice thead { display: none; }
+      .asr-choice tr { padding: 0.7rem 0; border-bottom: 1px solid var(--line); }
+      .asr-choice tr:last-child { border-bottom: 0; }
+      .asr-choice td { padding: 0.2rem 1rem; border: 0; }
+      .asr-choice td:first-child { font-weight: 650; color: var(--ink); }
+      .asr-choice td:nth-child(2)::before { content: "Accurate (default): "; font-weight: 650; }
+      .asr-choice td:nth-child(3)::before { content: "Low-memory micro: "; font-weight: 650; }
+    }
+    @media (max-width: 560px) {
+      #config > .wrap > .table-wrap table,
+      #config > .wrap > .table-wrap tbody { display: block; width: 100%; }
+      #config > .wrap > .table-wrap thead { display: none; }
+      #config > .wrap > .table-wrap tr { display: block; padding: 0.65rem 0.9rem; border-bottom: 1px solid var(--line); }
+      #config > .wrap > .table-wrap tr:last-child { border-bottom: 0; }
+      #config > .wrap > .table-wrap td { display: block; padding: 0.1rem 0; border: 0; overflow-wrap: anywhere; }
+      #config > .wrap > .table-wrap td code { white-space: normal; overflow-wrap: anywhere; }
+      #config > .wrap > .table-wrap td:nth-child(2)::before { content: "Default: "; color: var(--muted); }
+      #choose-asr-model pre, #finetune-asr pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     }
   </style>
 </head>
@@ -386,9 +423,18 @@
         <div class="sec-head">
           <p class="kicker">Voice studio</p>
           <h2 class="sec" id="try-title">Try Vaani X in your browser</h2>
-          <p>Type Telugu or Tenglish and press Play, or switch to Speech to Text and speak into your microphone or upload an audio file. The studio calls the Vaani X server that serves this page.</p>
+          <p>Type Telugu or Tenglish and press Play, or switch to Speech to Text and speak into your microphone or upload an audio file. The studio uses your Vaani X server.</p>
         </div>
         <p class="conn" id="conn" role="status"><span class="dot" id="conn-dot" aria-hidden="true"></span><span id="conn-text">Checking the Vaani X server…</span></p>
+        <form class="static-api" id="static-api" hidden novalidate>
+          <div class="static-api-row">
+            <label for="api-url">Vaani X server address</label>
+            <input type="url" id="api-url" value="http://127.0.0.1:8030" autocomplete="url" spellcheck="false">
+            <button type="submit" class="btn primary small">Connect</button>
+            <a class="btn secondary small" id="api-open" href="http://127.0.0.1:8030/" target="_blank" rel="noopener">Open server website</a>
+          </div>
+          <p id="api-cors"></p>
+        </form>
         <div class="studio">
           <div class="tabs" role="tablist" aria-label="Studio mode">
             <button type="button" id="tab-tts" role="tab" aria-selected="true" aria-controls="panel-tts">Text to Speech</button>
@@ -538,7 +584,7 @@
           </div>
           <div class="card">
             <h3>Speech to text output</h3>
-            <p>English words that the recognizer writes in Telugu script are restored to English spelling. Telugu case endings stay as separate Telugu words.</p>
+            <p>English words that the recognizer writes in Telugu script are restored to English spelling. Telugu case endings stay as separate Telugu words. The built-in list now covers about 800 spellings, including plurals such as కలర్లు → colors and close spelling variants such as రేంబో → rainbow.</p>
             <p class="example" lang="te">నా ఫోన్లో యూట్యూబ్లో వీడియో ప్లే చేయి<br>→ నా phone లో YouTube లో video play చేయి</p>
             <p class="example" lang="te">కెమెరాతో ఫోటో తీసి ఈమెయిల్ పంపు<br>→ camera తో photo తీసి email పంపు</p>
             <p>This is on by default. Set <code>VAANI_RESTORE_ENGLISH=0</code> to keep the recognizer’s own spelling.</p>
@@ -579,11 +625,12 @@
           <div class="card">
             <h3>Speech to text</h3>
             <ul>
-              <li>Recognizer: int8 Telugu Whisper tiny in <code>models/telugu-asr-micro</code> (faster-whisper), built from <code>vasista22/whisper-telugu-tiny</code>.</li>
+              <li>Default recognizer: accurate, the MIT-licensed AI4Bharat IndicConformer Telugu ONNX int8 model (<a href="https://huggingface.co/OpenVoiceOS/ai4bharat-indicconformer-te-onnx"><code>OpenVoiceOS/ai4bharat-indicconformer-te-onnx</code></a>). It downloads 131 MB on the first transcription and falls back to micro if it cannot be downloaded or loaded.</li>
+              <li>Low-memory option: int8 Telugu Whisper tiny in <code>models/telugu-asr-micro</code> (faster-whisper), built from <code>vasista22/whisper-telugu-tiny</code>. Set <code>VAANI_ASR_MODEL=micro</code> to use it.</li>
               <li>One recognizer is shared by all transcription calls.</li>
               <li>Transcript formats on <code>/v1/audio/transcriptions</code>: <code>json</code>, <code>verbose_json</code> (with segment and word timestamps), <code>srt</code>, <code>vtt</code>, <code>text</code>.</li>
               <li><code>language</code> must be <code>te</code>. There is no translation.</li>
-              <li>Measured 20 Nov 2026 on 10 clean clips: WER 0.2899, CER 0.0811. This is not a public benchmark.</li>
+              <li>Earlier measurement, micro recognizer, 20 Nov 2026 on 10 clean clips: WER 0.2899, CER 0.0811. This is not a public benchmark.</li>
             </ul>
           </div>
           <div class="card">
@@ -595,6 +642,36 @@
               <li>Optional sentence streaming as server-sent events (WAV only).</li>
               <li>Measured 28 Nov 2026: 12 sentences scored by this same recognizer, relative CER 0.081. This is not a human listening score.</li>
             </ul>
+          </div>
+        </div>
+
+        <div class="card asr-choice" id="choose-asr-model">
+          <h3>Choose a speech-to-text model</h3>
+          <p>Accurate is the default. You do not need to set anything to use it.</p>
+          <div class="table-wrap" style="margin-top:0.8rem">
+            <table>
+              <thead><tr><th scope="col">Feature</th><th scope="col">Accurate (default)</th><th scope="col">Low-memory micro</th></tr></thead>
+              <tbody>
+                <tr><td>Model</td><td>AI4Bharat IndicConformer Telugu, ONNX int8 (MIT)</td><td>Whisper tiny int8 in <code>models/telugu-asr-micro</code> (Apache-2.0)</td></tr>
+                <tr><td>Accuracy, normalized WER (lower is better)</td><td>0.3518 on 120 held-out clips; 0.3428 on all 240 clips</td><td>0.4694 on 120 held-out clips; 0.4513 on all 240 clips</td></tr>
+                <tr><td>Memory, live server</td><td>233-235 MB peak during a burst; 118 MB idle</td><td>261-264 MB peak during a burst; 134-135 MB idle</td></tr>
+                <tr><td>Download</td><td>131 MB on the first transcription, then reused from disk</td><td>Provide <code>models/telugu-asr-micro</code> yourself</td></tr>
+                <tr><td>When to use</td><td>Most servers, when you want the fewest transcription errors</td><td>Very low-RAM devices where the isolated benchmark's lower peak matters (242 MB versus 308 MB over 240 clips), or fully offline devices with no cached accurate model</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="asr-model-details">
+            <p>In the live-server test, accurate actually used less memory than micro. Set the environment variable before starting or restarting the server:</p>
+            <div class="code"><button type="button" class="copy">Copy</button><pre>unset VAANI_ASR_MODEL
+vaanix serve                                   # default: accurate with fallback
+VAANI_ASR_MODEL=micro vaanix serve             # low-memory; also lite or models/telugu-asr-micro
+VAANI_ASR_MODEL=accurate vaanix serve          # accurate only, no fallback</pre></div>
+            <p>With Docker, add <code>-e VAANI_ASR_MODEL=micro</code> or <code>-e VAANI_ASR_MODEL=accurate</code> to <code>docker run</code>, keeping the models mount for micro.</p>
+            <p>For one request, send <code>model=vaani-asr-accurate</code> to <code>POST /v1/audio/transcriptions</code>. On a server set to micro, this request uses accurate without falling back. <code>vaani-asr</code> and <code>vaani-asr-small</code> use the recognizer configured for the server.</p>
+            <div class="code"><button type="button" class="copy">Copy</button><pre>curl -s -H "Authorization: Bearer $TELUGU_API_KEYS" \
+  -F "file=@clip.wav" -F "model=vaani-asr-accurate" -F "language=te" \
+  http://127.0.0.1:8030/v1/audio/transcriptions</pre></div>
+            <p><strong>Offline and fallback:</strong> run one transcription while online to download and cache the accurate model, then set <code>VAANI_OFFLINE=1</code> to prevent downloads. By default, if accurate cannot be downloaded or loaded, the server logs a warning and uses micro. <code>VAANI_ASR_MODEL=accurate</code> turns that fallback off. Transcription returns 503 if the selected recognizer, including any fallback, is unavailable.</p>
           </div>
         </div>
       </div>
@@ -637,7 +714,7 @@
             <thead><tr><th>Method</th><th>Path</th><th>What it does</th></tr></thead>
             <tbody>
               <tr><td><span class="method post">POST</span></td><td><code>/v1/audio/speech</code></td><td>Text to speech. JSON body, audio bytes back. Default voice <code>sravani</code>, default format <code>mp3</code>.</td></tr>
-              <tr><td><span class="method post">POST</span></td><td><code>/v1/audio/transcriptions</code></td><td>Speech to text. Multipart <code>file</code>. Model <code>vaani-asr</code> or <code>vaani-asr-small</code>.</td></tr>
+              <tr><td><span class="method post">POST</span></td><td><code>/v1/audio/transcriptions</code></td><td>Speech to text. Multipart <code>file</code>. Model <code>vaani-asr</code> or <code>vaani-asr-small</code> (the server's configured recognizer), or <code>vaani-asr-accurate</code>.</td></tr>
               <tr><td><span class="method get">GET</span></td><td><code>/v1/audio/voices</code></td><td>Installed voices.</td></tr>
               <tr><td><span class="method get">GET</span></td><td><code>/v1/models</code></td><td>Model list.</td></tr>
               <tr><td><span class="method post">POST</span></td><td><code>/api/v1/tts/generate</code></td><td>Native text to speech. Returns JSON with <code>audio_url</code>.</td></tr>
@@ -726,7 +803,7 @@ with open("clip.wav", "rb") as audio:
         <div class="sec-head">
           <p class="kicker">Python package</p>
           <h2 class="sec" id="python-title">Use it without a server</h2>
-          <p>Install <code>vaanix</code> and import <code>telugu_speech</code>. The voices are inside the package; the recognizer weights in <code>models/telugu-asr-micro</code> are not.</p>
+          <p>Install <code>vaanix</code> and import <code>telugu_speech</code>. The voices are inside the package. The recognizer weights are not: the accurate model downloads on first transcription, and the optional micro model lives in <code>models/telugu-asr-micro</code>.</p>
         </div>
         <div class="grid g2">
           <div class="card">
@@ -740,10 +817,17 @@ engine.synthesize("నమస్కారం", None, "", Path("speech.wav"))</pre
           <div class="card">
             <h3>Transcribe</h3>
             <div class="code"><button type="button" class="copy">Copy</button><pre>from pathlib import Path
+from telugu_speech.asr.indicconformer_onnx import IndicConformerOnnxBackend
 from telugu_speech.asr.infer import FasterWhisperBackend
 
-engine = FasterWhisperBackend("models/telugu-asr-micro")
-print(engine.transcribe(Path("clip.wav")))</pre></div>
+# Accurate (default recognizer)
+engine = IndicConformerOnnxBackend()
+print(engine.transcribe(Path("clip.wav")))
+
+# Low-memory option:
+# micro = FasterWhisperBackend("models/telugu-asr-micro")
+# print(micro.transcribe(Path("clip.wav")))</pre></div>
+            <p>Pass a folder to <code>IndicConformerOnnxBackend</code> or set <code>VAANI_ASR_ACCURATE_DIR</code> to load a local model. For automatic fallback to micro, import <code>AccurateWithMicroFallback</code> from the same module instead.</p>
           </div>
         </div>
       </div>
@@ -755,7 +839,7 @@ print(engine.transcribe(Path("clip.wav")))</pre></div>
         <div class="sec-head">
           <p class="kicker">Install</p>
           <h2 class="sec" id="install-title">Install and run</h2>
-          <p>Use Python 3.11. The voices ship in the package; put the recognizer weights in <code>models/telugu-asr-micro</code>, or the transcription routes return 503.</p>
+          <p>Use Python 3.11. The voices ship in the package. The default accurate recognizer downloads 131 MB on the first transcription, so it does not need the micro model. Put the optional micro recognizer in <code>models/telugu-asr-micro</code> to use it or keep it as a fallback. Transcription routes return 503 only when the selected recognizer, including any fallback, is unavailable. See <a href="#choose-asr-model">Choose a speech-to-text model</a>.</p>
         </div>
         <div class="grid g2">
           <div class="card">
@@ -764,20 +848,21 @@ print(engine.transcribe(Path("clip.wav")))</pre></div>
 cd VaaniX
 python3.11 -m venv .venv311
 source .venv311/bin/activate
-pip install vaanix
+pip install .
 
 export TELUGU_SPEECH_AUTH=local_open
 export TELUGU_HOST=127.0.0.1
 export TELUGU_PORT=8030
 export BHASHA_ENABLE_PLATFORM=0
-telugu-api</pre></div>
+vaanix serve</pre></div>
             <p>Then open <a href="http://127.0.0.1:8030/">http://127.0.0.1:8030/</a> to see this page, and check <code>curl -s http://127.0.0.1:8030/api/v1/health</code>.</p>
+            <p>To install a published release from PyPI without cloning, run <code>pip install vaanix</code> in a virtual environment.</p>
             <p><code>pyproject.toml</code> pins <code>av&gt;=11,&lt;19</code>. For a reproducible install use <code>pip install -r requirements.lock</code>. <code>vaani-api</code> also starts the server.</p>
           </div>
           <div class="card">
             <h3>With Docker</h3>
             <p>Weights are mounted from the host, never baked into the image.</p>
-            <div class="code"><button type="button" class="copy">Copy</button><pre>docker build -t vaani-x:0.2.4-slim .
+            <div class="code"><button type="button" class="copy">Copy</button><pre>docker build -t vaani-x:0.3.0-slim .
 printf 'TELUGU_API_KEYS=choose-a-long-random-key\n' > .env
 docker compose up --build -d</pre></div>
             <p>Compose publishes <code>127.0.0.1:8030</code> and runs with <code>TELUGU_SPEECH_AUTH=required</code>.</p>
@@ -811,9 +896,42 @@ docker compose up --build -d</pre></div>
               <tr><td><code>VAANI_DEFAULT_VOICE</code></td><td><code>telugu_sravani</code></td><td>Default voice.</td></tr>
               <tr><td><code>VAANI_RESTORE_ENGLISH</code></td><td><code>1</code></td><td>Restore English loanwords in transcripts.</td></tr>
               <tr><td><code>VAANI_RATE_LIMIT_PER_MINUTE</code></td><td><code>2000</code></td><td>Per-key limit on <code>/v1/*</code> routes.</td></tr>
+              <tr><td><code>VAANI_ASR_MODEL</code></td><td>unset: accurate with fallback to micro</td><td><code>micro</code> (also <code>lite</code> or <code>models/telugu-asr-micro</code>) selects the low-memory recognizer. <code>accurate</code> selects accurate with no fallback.</td></tr>
+              <tr><td><code>VAANI_ASR_ACCURATE_DIR</code></td><td>unset</td><td>Local accurate model folder, for example a fine-tuned one, containing <code>model.int8.onnx</code>, <code>vocab.txt</code> and <code>config.json</code>. By default Vaani X looks in local model folders, then <code>~/.cache/vaani/telugu-asr-accurate</code>.</td></tr>
+              <tr><td><code>VAANI_ASR_ACCURATE_MEM_ARENA</code></td><td><code>0</code></td><td>Set <code>1</code> to turn the onnxruntime CPU memory arena back on for accurate. Leave off to use less memory.</td></tr>
+              <tr><td><code>VAANI_OFFLINE</code></td><td><code>0</code></td><td>Set <code>1</code> to prevent downloads. Cached and local models still work.</td></tr>
+              <tr><td><code>VAANI_ASR_LM</code></td><td>on</td><td>Language-model beam search on accurate. Set <code>0</code> for greedy decoding. Needs <code>pyctcdecode</code>, <code>kenlm</code> (prebuilt <code>camel-kenlm</code> wheels, <code>pip install "vaanix[lm]"</code>) and the language-model file; otherwise greedy decoding is used.</td></tr>
+              <tr><td><code>VAANI_ASR_LM_URL</code></td><td>GitHub release asset</td><td>Where the 33.9 MB language-model file is downloaded from on first use if it is not stored locally. Skipped when <code>VAANI_OFFLINE=1</code>.</td></tr>
+              <tr><td><code>VAANI_CUSTOM_WORDS</code></td><td>unset</td><td>File with one custom word or phrase per line for accurate transcriptions.</td></tr>
               <tr><td><code>BHASHA_ENABLE_PLATFORM</code></td><td><code>1</code> in code</td><td>Set <code>0</code> to run the speech API only.</td></tr>
             </tbody>
           </table>
+        </div>
+
+        <div class="card" id="finetune-asr" style="margin-top:1rem">
+          <h3>Fine-tune the accurate model</h3>
+          <p>For developers: use the <a href="https://github.com/mani1028/VaaniX/blob/main/eval/finetune/vaanix_indicconformer_finetune.ipynb">IndicConformer fine-tuning notebook</a> on a free GPU. Full details are in the <a href="https://github.com/mani1028/VaaniX/blob/main/docs/ASR_IMPROVEMENT_PLAN.md">ASR improvement plan</a>.</p>
+          <ol style="margin-top:0.7rem">
+            <li>Upload the notebook to Kaggle or Google Colab and turn on a T4 GPU. On Kaggle use Settings → Accelerator; on Colab use Runtime → Change runtime type.</li>
+            <li>Accept the terms for <a href="https://huggingface.co/ai4bharat/indicconformer_stt_te_hybrid_ctc_rnnt_large">AI4Bharat IndicConformer Telugu</a> and the gated datasets, then save a Hugging Face read token as the secret <code>HF_TOKEN</code>.</li>
+            <li>Run all cells. If the session stops, run the notebook again to resume from the latest checkpoint. Colab saves checkpoints to Google Drive; on Kaggle, attach the previous output as input in a new session.</li>
+            <li>Download <code>vaanix-accurate-finetuned.zip</code>, unzip it, and start the server with <code>VAANI_ASR_ACCURATE_DIR</code> pointing at that folder:</li>
+          </ol>
+          <div class="code"><button type="button" class="copy">Copy</button><pre>mkdir -p models/telugu-asr-accurate-finetuned
+unzip vaanix-accurate-finetuned.zip -d models/telugu-asr-accurate-finetuned
+VAANI_ASR_MODEL=accurate VAANI_ASR_ACCURATE_DIR="$PWD/models/telugu-asr-accurate-finetuned" vaanix serve</pre></div>
+          <ol start="5" style="margin-top:0.7rem">
+            <li>Score the model with <code>eval/bench_accurate.py</code> on <code>eval/manifest_test.jsonl</code>. This script ignores <code>VAANI_ASR_ACCURATE_DIR</code> and always loads <code>eval/.cache/models/indicconformer-te-onnx-int8</code>, so back up that folder, copy the new files in, run the benchmark, and restore the backup:</li>
+          </ol>
+          <div class="code"><button type="button" class="copy">Copy</button><pre>B=eval/.cache/models/indicconformer-te-onnx-int8
+cp -R "$B" "$B.orig"
+cp models/telugu-asr-accurate-finetuned/model.int8.onnx models/telugu-asr-accurate-finetuned/vocab.txt models/telugu-asr-accurate-finetuned/config.json "$B"/
+.venv311/bin/python eval/bench_accurate.py --model indicconformer-te-onnx-int8 --manifest eval/manifest_test.jsonl --tag finetuned_test120
+cp "$B.orig"/model.int8.onnx "$B.orig"/vocab.txt "$B.orig"/config.json "$B"/</pre></div>
+          <ol start="6" style="margin-top:0.7rem">
+            <li>Keep the fine-tuned model only if its normalized WER beats the current 0.3518 on the 120 held-out clips, and check each part of the test set as well.</li>
+          </ol>
+          <p style="margin-top:0.7rem">Run these commands from the root of the cloned repository. See the <a href="https://github.com/mani1028/VaaniX/blob/main/README.md#fine-tune-the-accurate-model">README</a> for preparing the benchmark audio and downloading the original benchmark model.</p>
         </div>
       </div>
     </section>
@@ -890,6 +1008,31 @@ docker compose up --build -d</pre></div>
       </div>
     </section>
 
+    <!-- BENCHMARK -->
+    <section class="block" id="benchmark" aria-labelledby="benchmark-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="kicker">Accuracy benchmark</p>
+          <h2 class="sec" id="benchmark-title">Measured on 240 real Telugu clips</h2>
+          <p>120 noisy Andhra Pradesh phone recordings (95 with English mixed in), 60 clean FLEURS clips and 60 OpenSLR 66 clips. Same audio for every model, CPU only.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Model</th><th>WER</th><th>CER</th><th>Normalized WER</th><th>Peak memory</th></tr></thead>
+            <tbody>
+              <tr><td>Vaani X accurate (default)</td><td>0.404</td><td>0.190</td><td>0.343</td><td>308 MB</td></tr>
+              <tr><td>Vaani X micro (low-memory option)</td><td>0.502</td><td>0.265</td><td>0.451</td><td>242 MB</td></tr>
+              <tr><td>Whisper Telugu base</td><td>0.477</td><td>0.257</td><td>0.468</td><td>378 MB</td></tr>
+              <tr><td>Whisper base (multilingual)</td><td>1.926</td><td>1.347</td><td>1.911</td><td>479 MB</td></tr>
+              <tr><td>Whisper tiny (multilingual)</td><td>3.417</td><td>3.089</td><td>3.410</td><td>326 MB</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="hint">Lower is better. Normalized WER treats an English word as correct whether it is written in Telugu or Latin script. Accurate mode (MIT IndicConformer ONNX int8, 131 MB lazy download, about 54× faster than real time on CPU) is the default and falls back to micro if it cannot be downloaded or loaded; set <code>VAANI_ASR_MODEL=micro</code> for the low-memory micro recognizer. Peak memory is measured with <code>MallocLargeCache=0</code>, as the server runs on macOS.</p>
+        <p class="hint">On by default: language-model beam search lowers normalized WER on the 120 held-out clips from 0.352 to 0.333, and on the Tenglish Vaani slice from 0.415 to 0.391. Custom words can be sent per request with <code>vocabulary</code> or <code>prompt</code>, or set for the server with <code>VAANI_CUSTOM_WORDS</code>.</p>
+      </div>
+    </section>
+
     <!-- LICENCE -->
     <section class="block" id="licence" aria-labelledby="licence-title">
       <div class="wrap">
@@ -903,7 +1046,8 @@ docker compose up --build -d</pre></div>
             <thead><tr><th>Part</th><th>Licence</th></tr></thead>
             <tbody>
               <tr><td>Server code</td><td>MIT (<a href="https://github.com/mani1028/VaaniX/blob/main/LICENSE">LICENSE</a>)</td></tr>
-              <tr><td>Recognizer weights</td><td>Apache-2.0</td></tr>
+              <tr><td>Accurate recognizer weights (default)</td><td>MIT — AI4Bharat IndicConformer Telugu, <a href="https://huggingface.co/OpenVoiceOS/ai4bharat-indicconformer-te-onnx">ONNX conversion by OpenVoiceOS</a></td></tr>
+              <tr><td>Micro recognizer weights</td><td>Apache-2.0</td></tr>
               <tr><td>VaaniX voice pack</td><td><code>other</code> — read the voice pack’s README before you redistribute it or use it in a paid product</td></tr>
             </tbody>
           </table>
@@ -926,7 +1070,7 @@ docker compose up --build -d</pre></div>
     <div class="wrap">
       <div class="foot-grid">
         <div>
-          <h2>Vaani X 0.2.4</h2>
+          <h2>Vaani X 0.3.0</h2>
           <p style="margin:0">Free, open-source Telugu and Tenglish speech-to-text and text-to-speech you host yourself. Not a Sarvam product.</p>
         </div>
         <div>
@@ -988,29 +1132,121 @@ docker compose up --build -d</pre></div>
       });
     });
 
-    // Server connection check (the API serves this page at /)
+    // The API marks the copy of this page that it serves itself.
+    const staticPage = !document.querySelector('meta[name="vaanix-api"][content="same-origin"]');
     let servedByApi = false;
+    let apiBase = "http://127.0.0.1:8030";
     const connDot = $("conn-dot");
     const connText = $("conn-text");
-    async function checkServer() {
-      if (location.protocol === "file:") {
-        connDot.classList.add("bad");
-        connText.textContent = "Opened as a file. Saved voice samples still play; to generate speech or transcribe, start telugu-api and open http://127.0.0.1:8030/.";
-        return;
+    const apiPanel = $("static-api");
+    const apiInput = $("api-url");
+    const apiOpen = $("api-open");
+    const apiCors = $("api-cors");
+
+    function staticHelp() {
+      return "Connect to your Vaani X server at " + apiBase + ". Start it with vaanix serve, then use the connection panel in the studio.";
+    }
+    function apiFetch(path, options) {
+      if (staticPage && !servedByApi) return Promise.reject(new Error(staticHelp()));
+      return fetch((staticPage ? apiBase : "") + path, options);
+    }
+    function loadVoices() {
+      return apiFetch("/api/v1/tts/voices").then((response) => response.ok ? response.json() : null).then((payload) => {
+        if (!payload || !Array.isArray(payload.voices)) return;
+        const ids = new Set(payload.voices.map((item) => item.id));
+        document.querySelectorAll("[data-voice]").forEach((node) => { node.hidden = !ids.has(node.dataset.voice); });
+        if (!ids.has(current) && payload.voices[0]) selectVoice(payload.voices[0].id);
+      }).catch(() => {});
+    }
+    function setConnection(ok, text) {
+      servedByApi = ok;
+      connDot.classList.toggle("ok", ok);
+      connDot.classList.toggle("bad", !ok);
+      connText.textContent = text;
+    }
+    function normalizeApi(value) {
+      let url;
+      try { url = new URL(value.trim()); } catch (error) { throw new Error("Enter a full server address, such as http://127.0.0.1:8030."); }
+      if ((url.protocol !== "http:" && url.protocol !== "https:") || url.username || url.password || url.search || url.hash) {
+        throw new Error("Enter an http or https server address, such as http://127.0.0.1:8030.");
       }
-      try {
-        const response = await fetch("/api/v1/health", { cache: "no-store" });
-        if (response.ok) {
-          servedByApi = true;
-          connDot.classList.add("ok");
-          connText.textContent = "Connected to the Vaani X server. Play and transcribe are ready.";
+      return (url.origin + url.pathname).replace(/\/+$/, "");
+    }
+    function showApiAddress() {
+      apiInput.value = apiBase;
+      apiOpen.href = apiBase + "/";
+      const origin = location.protocol === "file:" ? "null" : location.origin;
+      if (location.protocol === "file:") {
+        apiCors.textContent = "The simplest option is to open your Vaani X server directly using the link above.";
+      } else {
+        apiCors.textContent = "To use this page itself, start the server with: vaanix serve --cors-origin " + origin;
+      }
+    }
+    let connectionAttempt = 0;
+    async function checkServer() {
+      const attempt = ++connectionAttempt;
+      if (staticPage) {
+        try {
+          apiBase = normalizeApi(apiInput.value);
+        } catch (error) {
+          setConnection(false, error.message);
           return;
         }
-      } catch (error) { /* no server on this origin */ }
-      connDot.classList.add("bad");
-      connText.textContent = "No Vaani X server on this address. Saved voice samples still play. To generate speech or transcribe, run telugu-api and open http://127.0.0.1:8030/.";
+        showApiAddress();
+        if (location.protocol === "https:" && apiBase.startsWith("http:")) {
+          const target = new URL(apiBase);
+          if (!["localhost", "127.0.0.1", "[::1]"].includes(target.hostname)) {
+            setConnection(false, "This secure page needs an https server address, or a local server at http://127.0.0.1:8030.");
+            return;
+          }
+        }
+      }
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
+      try {
+        const response = await fetch((staticPage ? apiBase : "") + "/api/v1/health", { cache: "no-store", signal: controller.signal });
+        if (attempt !== connectionAttempt) return;
+        if (response.ok) {
+          const payload = await response.json();
+          if (attempt !== connectionAttempt) return;
+          if (!payload || typeof payload.status !== "string") throw new Error("Not a Vaani X server");
+          setConnection(true, "Connected to the Vaani X server" + (staticPage ? " at " + apiBase : "") + ". Play and transcribe are ready.");
+          if (staticPage) {
+            try { localStorage.setItem("vaanix-api-url", apiBase); } catch (error) { /* storage may be unavailable */ }
+            await loadVoices();
+          }
+          return;
+        }
+      } catch (error) { /* no reachable server */ }
+      finally { clearTimeout(timer); }
+      if (attempt !== connectionAttempt) return;
+      if (staticPage) {
+        setConnection(false, "Could not connect to " + apiBase + ". Check that your Vaani X server is running and allows this website, or open the server directly. Saved voice samples still play.");
+      } else {
+        setConnection(false, "No Vaani X server on this address. Connect to your Vaani X server at http://127.0.0.1:8030. Saved voice samples still play.");
+      }
     }
-    checkServer();
+    if (staticPage) {
+      apiPanel.hidden = false;
+      try {
+        const saved = localStorage.getItem("vaanix-api-url");
+        if (saved) apiBase = normalizeApi(saved);
+      } catch (error) { /* use the default address */ }
+      try {
+        const requested = new URLSearchParams(location.search).get("api");
+        if (requested) apiBase = normalizeApi(requested);
+      } catch (error) { /* ignore an invalid address in the link */ }
+      showApiAddress();
+      connDot.classList.add("bad");
+      connText.textContent = "This is a static copy of the website. Connect to your Vaani X server at " + apiBase + " to generate speech or transcribe. Saved voice samples still play.";
+      apiPanel.addEventListener("submit", (event) => {
+        event.preventDefault();
+        setConnection(false, "Connecting…");
+        checkServer();
+      });
+    } else {
+      checkServer().then(() => { if (servedByApi) loadVoices(); });
+    }
 
     // Voices
     const voices = {
@@ -1077,6 +1313,7 @@ docker compose up --build -d</pre></div>
       return (raw && raw.length < 200 ? raw + " " : "") + "(HTTP " + code + ")";
     }
     function noServerText() {
+      if (staticPage) return staticHelp() + " You can still play the saved samples.";
       return "No Vaani X server answered. Start it with telugu-api and open http://127.0.0.1:8030/. You can still play the saved samples.";
     }
 
@@ -1088,7 +1325,7 @@ docker compose up --build -d</pre></div>
       setStatus("Speaking with " + voices[current].label + "…");
       let response;
       try {
-        response = await fetch("/v1/audio/speech", {
+        response = await apiFetch("/v1/audio/speech", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ model: "vaani-tts", input: text, voice: voices[current].api, response_format: format, speed: rate })
@@ -1189,8 +1426,8 @@ docker compose up --build -d</pre></div>
       const body = new FormData();
       body.append("audio", blob, name || "speech.wav");
       let response;
-      try { response = await fetch("/api/v1/asr/transcribe", { method: "POST", body }); }
-      catch (error) { throw new Error("No Vaani X server answered. Start telugu-api and open http://127.0.0.1:8030/."); }
+      try { response = await apiFetch("/api/v1/asr/transcribe", { method: "POST", body }); }
+      catch (error) { throw new Error(staticPage ? staticHelp() : "No Vaani X server answered. Start telugu-api and open http://127.0.0.1:8030/."); }
       const raw = await response.text();
       let payload = null;
       try { payload = JSON.parse(raw); } catch (error) { payload = null; }
@@ -1210,6 +1447,7 @@ docker compose up --build -d</pre></div>
         target.textContent = "";
         return;
       }
+      if (staticPage && !servedByApi) { target.textContent = staticHelp(); return; }
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         target.textContent = "This browser cannot open the microphone here. Upload an audio file instead.";
         return;
@@ -1316,8 +1554,8 @@ docker compose up --build -d</pre></div>
       body.append("audio", file, file.name || "speech.wav");
       target.textContent = "Detecting language…";
       let response;
-      try { response = await fetch("/api/v1/detect", { method: "POST", body }); }
-      catch (error) { target.textContent = "No Vaani X server answered. Start telugu-api and open http://127.0.0.1:8030/."; return; }
+      try { response = await apiFetch("/api/v1/detect", { method: "POST", body }); }
+      catch (error) { target.textContent = staticPage ? staticHelp() : "No Vaani X server answered. Start telugu-api and open http://127.0.0.1:8030/."; return; }
       const raw = await response.text();
       let payload = null;
       try { payload = JSON.parse(raw); } catch (error) { payload = null; }
@@ -1335,13 +1573,6 @@ docker compose up --build -d</pre></div>
       meta.textContent = bits.join(" · ");
     };
 
-    // Hide voices the server does not have
-    fetch("/api/v1/tts/voices").then((response) => response.ok ? response.json() : null).then((payload) => {
-      if (!payload || !Array.isArray(payload.voices)) return;
-      const ids = new Set(payload.voices.map((item) => item.id));
-      document.querySelectorAll("[data-voice]").forEach((node) => { node.hidden = !ids.has(node.dataset.voice); });
-      if (!ids.has(current) && payload.voices[0]) selectVoice(payload.voices[0].id);
-    }).catch(() => {});
   })();
   </script>
 <script>
