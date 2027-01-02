@@ -1,4 +1,4 @@
-"""Vaani X core — the engine port. Voices are USB connectors; this is the port.
+"""VaaniX core — the engine port. Voices are USB connectors; this is the port.
 
 Importing ``telugu_speech.core`` loads NO model, NO voice engine, and NO
 FastAPI app. It only exposes the registry, the engine pool, the text

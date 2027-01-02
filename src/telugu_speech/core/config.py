@@ -1,4 +1,4 @@
-"""Vaani X core configuration — one file + env overrides, validated strictly.
+"""VaaniX core configuration — one file + env overrides, validated strictly.
 
 Two layers, kept separate on purpose:
 

@@ -592,7 +592,18 @@ def _disable_macos_large_malloc_cache() -> None:
     os.execv(sys.executable, [sys.executable, *sys.argv])
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    import argparse
+
+    from telugu_speech import __version__
+
+    parser = argparse.ArgumentParser(
+        prog=None,
+        description="Start the VaaniX API and website (same as 'vaanix serve').",
+    )
+    parser.add_argument("--version", action="version", version=f"vaanix {__version__}")
+    # Called by 'vaanix serve' too, so ignore arguments meant for that command.
+    parser.parse_known_args(argv)
     _disable_macos_large_malloc_cache()
     import uvicorn
 

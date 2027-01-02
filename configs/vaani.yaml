@@ -1,4 +1,4 @@
-# Vaani X — the ONE config file a developer edits (v2.1).
+# VaaniX — the ONE config file a developer edits (v2.1).
 #
 # Precedence (highest wins):  environment variable (VAANI_*)  >  this file  >  built-in defaults.
 # Every value is validated at startup and on POST /v1/reload. A bad value

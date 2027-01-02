@@ -1,4 +1,4 @@
-# Vaani X — true baseline (measured 22 Nov 2026)
+# VaaniX — true baseline (measured 22 Nov 2026)
 
 Recorded by the MEASURE worker before any accuracy work. Every number
 below was read from the code, configs, or files on this Mac on

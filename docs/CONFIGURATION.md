@@ -1,4 +1,4 @@
-# Vaani X v2.1 — Configuration, fallback chains, hot reload, graceful degradation
+# VaaniX v2.1 — Configuration, fallback chains, hot reload, graceful degradation
 
 > Status: built 2026-11-21, deployed to the Mac the same day. NOT verified
 > — there is no shell on the Mac for the builder, so nothing here is
@@ -245,7 +245,7 @@ keeps serving throughout.
 {
   "status": "degraded",
   "auth_mode": "required",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "components": {
     "overall": "degraded",
     "asr": {"status": "ok", "chain": [{"name": "telugu-asr-micro", "ok": true, "reason": "model directory present"}], "loaded": false, "default": "telugu-asr-micro"},

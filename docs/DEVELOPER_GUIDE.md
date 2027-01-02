@@ -1,8 +1,8 @@
-# Developer Guide — Vaani X 0.2.0
+# Developer Guide — VaaniX 0.2.0
 
-This is the guide for developers who build *on* Vaani X (call the API) and developers who build *in* it (change the core). The README is the 60-second version; this is the working version.
+This is the guide for developers who build *on* VaaniX (call the API) and developers who build *in* it (change the core). The README is the 60-second version; this is the working version.
 
-## 1. Calling Vaani X
+## 1. Calling VaaniX
 
 ### Which surface?
 

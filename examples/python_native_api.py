@@ -1,7 +1,7 @@
-# Vaani X — native API example (Python, no OpenAI SDK)
+# VaaniX — native API example (Python, no OpenAI SDK)
 #
 # Prerequisites:
-#   1. The server is running on localhost:8000 (see README quickstart):
+#   1. The server is running on localhost:8030 (see README quickstart):
 #        telugu-api
 #      with TELUGU_API_KEYS set.
 #   2. Install httpx:  pip install httpx
@@ -21,7 +21,7 @@ import os
 
 import httpx
 
-BASE = os.environ.get("VAANI_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
+BASE = os.environ.get("VAANI_BASE_URL", "http://127.0.0.1:8030").rstrip("/")
 API_KEY = os.environ.get("TELUGU_API_KEYS", "choose-a-long-random-key").split(",")[0]
 HEADERS = {"Authorization": f"Bearer {API_KEY}"}
 

@@ -1,4 +1,4 @@
-"""OpenAI-compatible audio routes (Vaani X API v2, ``/v1/*``).
+"""OpenAI-compatible audio routes (VaaniX API v2, ``/v1/*``).
 
 Drop-in replacement surface for OpenAI's audio API, backed by the local
 Telugu engines — no cloud, no new model downloads:
@@ -846,7 +846,9 @@ async def transcriptions(
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / filename
             path.write_bytes(payload)
-            from telugu_speech.api.uploads import UnreadableWav, require_readable_audio
+            from telugu_speech.api.uploads import UnreadableWav, content_named_path, require_readable_audio
+
+            path = content_named_path(path)
 
             try:
                 require_readable_audio(path)

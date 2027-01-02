@@ -1,4 +1,4 @@
-# Vaani X — lightweight audit (22 Nov 2026)
+# VaaniX — lightweight audit (22 Nov 2026)
 
 Work of the LIGHTWEIGHT worker. Scope: dependencies, lazy loading, INT8
 on the default path, Docker. The ACCURACY worker owns ASR decoding, VAD,

@@ -1,4 +1,4 @@
-# Verify Vaani X on the Mac — the correct commands
+# Verify VaaniX on the Mac — the correct commands
 
 This file exists because the first verification run on 2026-11-21 failed
 in a misleading way. Read the root causes first, then run the steps in

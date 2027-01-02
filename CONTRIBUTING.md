@@ -1,4 +1,4 @@
-# Contributing to Vaani X
+# Contributing to VaaniX
 
 Thank you for helping make Telugu speech self-hostable. This project wins by being small, honest, and easy to try — every contribution should make one of those three things stronger.
 

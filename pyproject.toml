@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vaanix"
-version = "0.3.1"
+version = "0.3.2"
 description = "Self-hosted low-memory Telugu speech-to-text and text-to-speech API."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -80,6 +80,7 @@ where = ["src", "platform/src"]
 
 [tool.setuptools.package-data]
 "telugu_speech" = ["_voices/**/*", "_assets/**/*"]
+"bhasha_platform" = ["models.yaml"]
 
 [tool.setuptools.exclude-package-data]
 "telugu_speech" = ["**/__pycache__/*", "**/*.pyc"]

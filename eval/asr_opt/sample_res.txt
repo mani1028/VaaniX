@@ -1,1 +1,0 @@
-{"footprint_end_mb": 387.0, "footprint_peak_mb": 409.0, "stages": {"start": [32.0, 32.0], "loaded": [91.0, 192.0]}}

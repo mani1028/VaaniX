@@ -1,4 +1,4 @@
-"""Vaani X backend fallback chains (v2.1) — flexible without silent swaps.
+"""VaaniX backend fallback chains (v2.1) — flexible without silent swaps.
 
 Two rules govern everything here:
 
@@ -43,6 +43,7 @@ from __future__ import annotations
 
 import contextvars
 import importlib.util
+import os
 import logging
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -188,6 +189,87 @@ def _project_root() -> Path:
     return Path(__file__).resolve().parents[3]
 
 
+
+def _default_asr_engine(cfg: object | None) -> tuple[str, bool]:
+    """Return (default ASR engine name, whether micro is an automatic fallback).
+
+    Mirrors the startup choice in api/main.py: accurate by default with a
+    fallback to micro; VAANI_ASR_MODEL=accurate without fallback; micro names
+    or a model path select micro.
+    """
+    import os
+
+    from telugu_speech.asr.indicconformer_onnx import is_accurate_model_name
+
+    requested = (os.environ.get("VAANI_ASR_MODEL") or os.environ.get("TELUGU_WHISPER_MODEL") or "").strip()
+    backend = str(getattr(cfg, "asr_backend", "") or "").replace("-", "_")
+    model = str(getattr(cfg, "asr_model", "") or "")
+    if is_accurate_model_name(requested) or backend == "indicconformer_onnx" or is_accurate_model_name(model):
+        return "telugu-asr-accurate", False
+    if not requested and backend in {"", "faster_whisper"}:
+        return "telugu-asr-accurate", True
+    return "telugu-asr-micro", False
+
+
+def _public_probe(entry: dict) -> dict:
+    """Replace absolute filesystem paths in a probe result with a short label."""
+    import re
+
+    reason = entry.get("reason")
+    if isinstance(reason, str):
+        entry = dict(entry)
+        entry["reason"] = _strip_paths(reason)
+    return entry
+
+
+def _strip_paths(text: str) -> str:
+    """Replace absolute filesystem paths in a public message with a short label."""
+    import re
+
+    return re.sub(r"(?<![\w.])/(?:[^\s/()]+/)+[^\s/():,]+", "<path>", text)
+
+
+def _public_config_file(value: object) -> str | None:
+    """Show the config file without the absolute directory (no server paths in public replies)."""
+    if not value:
+        return None
+    path = Path(str(value))
+    parts = path.parts
+    if "configs" in parts:
+        return "/".join(parts[parts.index("configs"):])
+    if "_assets" in parts:
+        return "packaged " + path.name
+    return path.name
+
+
+def probe_accurate_entry() -> BackendAttempt:
+    """Cheap check: accurate model files present, or downloadable on first use."""
+    missing = [lib for lib in ("onnxruntime", "numpy") if importlib.util.find_spec(lib) is None]
+    if missing:
+        return BackendAttempt(
+            name="telugu-asr-accurate", ok=False,
+            reason=f"{' and '.join(missing)} not installed; accurate ONNX ASR needs onnxruntime + numpy",
+        )
+    from telugu_speech.asr.indicconformer_onnx import _has_weights, resolve_accurate_model_dir
+
+    try:
+        target = resolve_accurate_model_dir()
+        present = _has_weights(target)
+    except Exception:  # noqa: BLE001 - health must not raise
+        present = False
+    if present:
+        return BackendAttempt(name="telugu-asr-accurate", ok=True, reason="accurate model files present")
+    if os.environ.get("VAANI_OFFLINE", "").strip().lower() in {"1", "true", "yes"}:
+        return BackendAttempt(
+            name="telugu-asr-accurate", ok=False,
+            reason="accurate model not downloaded and VAANI_OFFLINE is enabled",
+        )
+    return BackendAttempt(
+        name="telugu-asr-accurate", ok=True,
+        reason="accurate model downloads on first use (MIT ONNX int8)",
+    )
+
+
 def probe_asr_entry(name: str, project_root: Path | None = None) -> BackendAttempt:
     """Cheap probe: is this ASR chain entry even loadable? No model is loaded."""
     spec = ASR_SPECS.get(name)
@@ -197,6 +279,8 @@ def probe_asr_entry(name: str, project_root: Path | None = None) -> BackendAttem
             reason=f"unknown backend {name!r}; known: {', '.join(sorted(ASR_SPECS))}",
         )
     kind, location = spec
+    if name == "telugu-asr-accurate":
+        return probe_accurate_entry()
     root = Path(project_root) if project_root else _project_root()
     if kind == "faster-whisper":
         model_dir = (root / location) if not Path(location).is_absolute() else Path(location)
@@ -324,9 +408,23 @@ def component_status(pool: object | None = None,
     chain: list[str] = list(getattr(cfg, "asr_chain", ("telugu-asr-micro",))) if cfg is not None else ["telugu-asr-micro"]
     default_voice = str(getattr(cfg, "default_voice", "telugu_sravani")) if cfg is not None else "telugu_sravani"
 
-    asr_entries = [probe_asr_entry(name).to_dict() for name in chain]
+    # The server default is the accurate recognizer unless VAANI_ASR_MODEL
+    # selects micro (see api/main.py). Report that, not the legacy micro chain.
+    default_engine, accurate_fallback = _default_asr_engine(cfg)
+    if default_engine == "telugu-asr-accurate":
+        chain = ["telugu-asr-accurate"] + (["telugu-asr-micro"] if accurate_fallback else [])
+    asr_entries = [_public_probe(probe_asr_entry(name).to_dict()) for name in chain]
     asr_ok = [e for e in asr_entries if e["ok"]]
-    if asr_ok:
+    if default_engine == "telugu-asr-accurate":
+        # Accurate is usable when its files are present or it may download them.
+        # With the micro fallback, a usable micro model keeps the server working.
+        if asr_entries and asr_entries[0]["ok"]:
+            asr_status = "ok"
+        elif accurate_fallback and asr_ok:
+            asr_status = "degraded"
+        else:
+            asr_status = "unavailable"
+    elif asr_ok:
         asr_status = "ok" if len(asr_ok) == len(asr_entries) else "degraded"
     else:
         asr_status = "unavailable"
@@ -345,7 +443,14 @@ def component_status(pool: object | None = None,
                 }
         except Exception as exc:  # noqa: BLE001 — health must not raise
             rejected.append({"pack_dir": "registry", "reason": str(exc)})
-        rejected.extend(getattr(registry, "rejected", []) or [])
+        for item in getattr(registry, "rejected", []) or []:
+            if isinstance(item, dict):
+                item = dict(item)
+                if "pack_dir" in item:
+                    item["pack_dir"] = Path(str(item["pack_dir"])).name
+                if isinstance(item.get("reason"), str):
+                    item["reason"] = _strip_paths(item["reason"])
+            rejected.append(item)
     for item in legacy_voices or []:
         voice_id = str(item.get("id", ""))
         if voice_id and voice_id not in voices:
@@ -371,7 +476,7 @@ def component_status(pool: object | None = None,
             "status": asr_status,
             "chain": asr_entries,
             "loaded": bool(loaded_asr),
-            "default": chain[0] if chain else None,
+            "default": default_engine,
         },
         "tts": {
             "status": tts_status,
@@ -386,6 +491,6 @@ def component_status(pool: object | None = None,
         "config": {
             "status": "ok",
             "offline": bool(getattr(cfg, "offline", False)) if cfg is not None else False,
-            "file": getattr(cfg, "config_file", None) if cfg is not None else None,
+            "file": _public_config_file(getattr(cfg, "config_file", None)) if cfg is not None else None,
         },
     }

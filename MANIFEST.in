@@ -6,3 +6,4 @@ recursive-exclude .eggs *
 prune .git
 prune build
 prune dist
+include platform/src/bhasha_platform/models.yaml

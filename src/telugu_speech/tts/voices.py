@@ -38,14 +38,14 @@ VOICES = {
         "seed": 0,
         "gender": "male",
         "sample": "srinivas.wav",
-        "note": "Deep trained male, about 100 to 115 Hz. Karthik and Pranay match this pitch.",
+        "note": "Deep trained male, about 100 to 115 Hz.",
     },
     "telugu_sravani": {
         "speaker": "Sravani",
         "seed": 0,
         "gender": "female",
         "sample": "sravani.wav",
-        "note": "Trained female, about 185 to 225 Hz. Bhavana and Lakshmi match this pitch.",
+        "note": "Trained female, about 185 to 225 Hz.",
     },
 }
 
@@ -276,7 +276,7 @@ def list_installed_voices(root: Path | None = None) -> list[dict[str, object]]:
                 "shared_weights": False,
                 "download_id": None,
                 "samples": [],
-                "note": f"Voice pack registered from {pack.pack_dir}.",
+                "note": "Voice pack registered in the voice registry.",
                 "paths": [str(pack.pack_dir)],
             }
         )

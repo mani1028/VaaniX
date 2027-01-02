@@ -1,4 +1,4 @@
-# Vaani X — accuracy (measured 20–22 Nov 2026)
+# VaaniX — accuracy (measured 20–22 Nov 2026)
 
 This file is the honest accuracy record. Every number carries its test
 set, clip count, and conditions. Nothing here claims the system is 100%

@@ -1,4 +1,4 @@
-# Vaani X CI: pytest + benchmark gate.
+# VaaniX CI: pytest + benchmark gate.
 #
 # STATUS: live. This workflow runs on every push to main, every v* tag and
 # every pull request against main (see the Actions tab on GitHub).

@@ -63,3 +63,6 @@ eval/**/*.before*
 
 # Downloaded bench-gate models
 bench/gate/.models/
+
+# Scratch benchmark logs and predictions from ASR optimization runs
+eval/asr_opt/

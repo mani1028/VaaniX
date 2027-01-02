@@ -1,6 +1,6 @@
-# Vaani X API v2 — OpenAI-compatible drop-in
+# VaaniX API v2 — OpenAI-compatible drop-in
 
-Vaani X v2 speaks the OpenAI audio API on `/v1/*`, backed by the local
+VaaniX v2 speaks the OpenAI audio API on `/v1/*`, backed by the local
 Telugu engines. Existing code that calls OpenAI works with **only a
 `base_url` change** — no new SDK, no new auth scheme, no cloud.
 
@@ -21,7 +21,7 @@ Health needs no key:
 
 ```bash
 curl -s http://127.0.0.1:8030/health
-# {"status":"ok","version":"0.3.1","auth_mode":"required",
+# {"status":"ok","version":"0.3.2","auth_mode":"required",
 #  "voices":["telugu_srinivas","telugu_sravani"],
 #  "models":["vaani-tts","vaani-tts-nano","vaani-tts-piper","vaani-asr-small","vaani-asr"],
 #  "slots":8,"asr_backend":"faster_whisper"}
@@ -99,7 +99,7 @@ console.log(transcription.text);
 
 Auth accepts **either** `Authorization: Bearer <key>` **or**
 `X-API-Key: <key>`, using the same keys from `TELUGU_API_KEYS`.
-`local_open` mode skips the key on loopback only, as before.
+`local_open` mode (the default outside Docker) skips the key for every caller that can reach the port, not only this computer. Use it only when the server listens on `127.0.0.1`; if other computers can reach the port, set `TELUGU_SPEECH_AUTH=required` and `TELUGU_API_KEYS`.
 
 ### POST /v1/audio/speech
 

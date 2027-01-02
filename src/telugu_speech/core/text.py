@@ -1,4 +1,4 @@
-"""Vaani X core text pipeline — Telugu-first, code-mixed aware.
+"""VaaniX core text pipeline — Telugu-first, code-mixed aware.
 
 Order of operations (do not reorder — each step assumes the previous):
   1. NFC normalisation (``unicodedata.normalize``)

@@ -1,6 +1,6 @@
 # Code of Conduct
 
-Vaani X is a project for Telugu developers, and for anyone who wants Telugu speech to be self-hostable. Be the kind of community that makes people want to contribute.
+VaaniX is a project for Telugu developers, and for anyone who wants Telugu speech to be self-hostable. Be the kind of community that makes people want to contribute.
 
 ## Our standards
 

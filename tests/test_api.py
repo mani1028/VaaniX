@@ -44,8 +44,8 @@ def test_dashboard_is_served() -> None:
     client = TestClient(app)
     page = client.get("/")
     assert page.status_code == 200
-    # Branding is Vaani X since v2.1 Part C - "Telugu Speech Engine" no longer appears.
-    assert "Vaani X" in page.text
+    # Branding is VaaniX since v2.1 Part C - "Telugu Speech Engine" no longer appears.
+    assert "VaaniX" in page.text
     assert "Telugu Voice API" in page.text
     assert "vaanix" in page.text
     assert "pip install vaanix" in page.text

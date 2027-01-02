@@ -1,7 +1,7 @@
 # VOICE_PACK.md — the USB connector contract
 
 A voice is a **folder with a `manifest.yaml`**. That is the whole
-contract. If a folder satisfies it, it works in Vaani X. If it does not,
+contract. If a folder satisfies it, it works in VaaniX. If it does not,
 the registry rejects it with a named reason and the server keeps running.
 
 ## 1. Pack layout

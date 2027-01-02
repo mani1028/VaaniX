@@ -1,6 +1,19 @@
-# Changelog — Vaani X (telugu-speech)
+# Changelog — VaaniX (telugu-speech)
 
 All dates 2026. Unverified items are marked as such — nothing here claims a test run that did not happen.
+
+## 0.3.2 — Audit fixes (2 Jan 2027)
+
+- Security: `GET /api/v1/tts/voices/download` and `GET /api/v1/tts/voices/download/{voice_id}` now require the same API key as the other TTS routes. In `required` mode, callers that are not on this computer get 401 without a key.
+- `GET /api/v1/tts/voices` now uses the same key rules as `GET /v1/audio/voices` and no longer returns server filesystem paths (`model_path`, `paths`). Voice notes no longer mention voices that are not offered.
+- Health: `GET /api/v1/health` reports the real default recognizer (`telugu-asr-accurate`, with the micro fallback) and is `ok` when the accurate model is present or can download on first use. It no longer shows absolute filesystem paths.
+- Word model: when `pyctcdecode` or a KenLM module is missing, VaaniX no longer downloads the 34 MB language-model file and logs one clear message that says how to install it. They are not added to the default install because `pyctcdecode` requires `numpy<2` and would downgrade numpy.
+- Uploads: audio format is detected from the file content, so an MP3, WebM or other recording uploaded with a `.wav` name is accepted.
+- `telugu-api --help` and `vaani-api --help` print help and exit instead of starting the server. `bhasha-catalog` works from a pip install because the model registry is now packaged.
+- Fixed unclosed files in the voice runtime (ResourceWarning).
+- Docs: `local_open` is documented as skipping the key for every caller that can reach the port, matching the code (keep the server on 127.0.0.1). README word-model accuracy updated to normalized WER 0.3338. Examples use port 8030. The changelog note about zero manifest hashes is corrected.
+- Repository: removed 134 scratch files under `eval/asr_opt/`; added `.github/dependabot.yml` (weekly pip and GitHub Actions checks).
+- Website and docs spell the name VaaniX consistently.
 
 ## 0.3.1 — Post-release fixes (2 Jan 2027)
 
@@ -28,7 +41,7 @@ All dates 2026. Unverified items are marked as such — nothing here claims a te
 - `tts/voices.py` refactored, `backend_for_voice()` signature preserved exactly.
 - `configs/voices/srinivas.yaml` + `sravani.yaml`, `docs/ARCHITECTURE.md`, `docs/VOICE_PACK.md`.
 - Real VaaniX facts corrected: 62M params, ONNX int8, 24 kHz, 15.0× real-time at 4 threads, 84 MB model files; chunks cap 180 chars, text cap 2000.
-- **Blocker:** both manifests ship with a zero `sha256` — the registry rejects both packs until Mani fills the real hash (legacy fallback keeps voices working).
+- Both voice manifests first shipped with a zero `sha256`; the real hashes were filled in on 21 Nov 2026, and the registry accepts both packs.
 
 ### Part 2 — OpenAI-compatible API
 

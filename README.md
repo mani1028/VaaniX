@@ -1,4 +1,4 @@
-# Vaani X
+# VaaniX
 
 Open-source Telugu speech, offered free. One package. Two ways to use it.
 
@@ -94,7 +94,7 @@ In the live-server test, accurate actually used less memory than micro. See [doc
 
 **Accuracy features for accurate.**
 
-- **Language-model decoding (on by default):** accurate decodes with CTC beam search rescored by a 33.9 MB Telugu 3-gram language model. On the 120 held-out clips it lowers normalized WER from 0.3518 to 0.3331 and raises English words written in Latin script from 46% to 51%. It needs `pyctcdecode` and a KenLM module: `pip install "vaanix[lm]"`, or `pip install camel-kenlm pygtrie` plus `pip install --no-deps pyctcdecode==0.5.0` (camel-kenlm ships prebuilt wheels for macOS arm64/x86_64 and Linux x86_64/aarch64). The Docker image installs them. The LM file is not in the wheel. If it is not in `models/telugu-asr-lm/telugu_3gram.bin` or the cache, VaaniX downloads it once on first use from `VAANI_ASR_LM_URL` (default: the `asr-lm-v1` release asset on GitHub, `telugu_3gram.bin`). You can also build it locally with `python scripts/build_telugu_lm.py --install`. If the packages or the file are missing, or `VAANI_OFFLINE=1` prevents the download, VaaniX quietly keeps greedy decoding. Set `VAANI_ASR_LM=0` to turn LM decoding off.
+- **Language-model decoding (on by default):** accurate decodes with CTC beam search rescored by a 33.9 MB Telugu 3-gram language model. On the 120 held-out clips it lowers normalized WER from 0.3518 to 0.3338 and raises English words written in Latin script from 46% to 51%. It needs `pyctcdecode` and a KenLM module: `pip install "vaanix[lm]"`, or `pip install camel-kenlm pygtrie` plus `pip install --no-deps pyctcdecode==0.5.0` (camel-kenlm ships prebuilt wheels for macOS arm64/x86_64 and Linux x86_64/aarch64). The Docker image installs them. The LM file is not in the wheel. If it is not in `models/telugu-asr-lm/telugu_3gram.bin` or the cache, VaaniX downloads it once on first use from `VAANI_ASR_LM_URL` (default: the `asr-lm-v1` release asset on GitHub, `telugu_3gram.bin`). You can also build it locally with `python scripts/build_telugu_lm.py --install`. If the packages or the file are missing, or `VAANI_OFFLINE=1` prevents the download, VaaniX quietly keeps greedy decoding. Set `VAANI_ASR_LM=0` to turn LM decoding off.
 - **English restoration (on by default):** after decoding, English words written in Telugu script are written in Latin letters. Besides the original list, about 500 more spellings are recognised, plurals such as కలర్లు → colors are written as English plurals, and close spelling variants are matched only when their transliteration is identical and the first letter agrees. Set `VAANI_RESTORE_ENGLISH=0` to turn restoration off.
 - **Custom words:** send `vocabulary=hospital, dental` (or `prompt=`) with a transcription request, or set `VAANI_CUSTOM_WORDS` to a file with one word or phrase per line. Near-miss spellings are corrected, including English words written in Telugu script.
 
@@ -388,8 +388,8 @@ One-time setup:
 For each release, set the same new version in `pyproject.toml` and `src/telugu_speech/__init__.py`, run the tests, and commit and push the change. Then create and push a matching tag:
 
 ```bash
-git tag v0.3.1
-git push origin v0.3.1
+git tag v0.3.2
+git push origin v0.3.2
 ```
 
 Only pushing a version tag starts `.github/workflows/release.yml`. It runs the tests, checks that the tag matches both versions, builds the Python packages, publishes them to PyPI, and publishes the container for amd64 and arm64 to GHCR. Review the voice-pack licence before redistributing the packages or image.

@@ -56,7 +56,7 @@ class DecodingConfig:
 
     def __post_init__(self) -> None:
         if self.language != "te":
-            raise ValueError("language is locked to 'te' for Vaani X; do not auto-detect")
+            raise ValueError("language is locked to 'te' for VaaniX; do not auto-detect")
         if self.beam_size < 1 or self.beam_size > 10:
             raise ValueError("beam_size must be 1..10")
         if not 0.0 <= self.temperature <= 1.0:

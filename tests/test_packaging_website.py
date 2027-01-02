@@ -60,7 +60,7 @@ def test_static_site_has_connection_panel():
     assert page.elements["api-open"][1]["href"] == "http://127.0.0.1:8030/"
     assert "apiPanel.hidden = false" in static
     assert "apiPanel.addEventListener" in static
-    assert "Connect to your Vaani X server at " in static
+    assert "Connect to your VaaniX server at " in static
 
     served = TestClient(app).get("/")
     assert served.status_code == 200
@@ -151,7 +151,7 @@ def test_cli_serve_sets_options(monkeypatch):
     keys = ("VAANI_HOST", "VAANI_PORT", "VAANI_CORS_ORIGINS")
     for key in keys:
         monkeypatch.setenv(key, "")
-    monkeypatch.setattr(api_main, "main", lambda: calls.append({key: os.environ[key] for key in keys}))
+    monkeypatch.setattr(api_main, "main", lambda *a, **k: calls.append({key: os.environ[key] for key in keys}))
     main(["serve", "--host", "127.0.0.1", "--port", "8034",
           "--cors-origin", "http://127.0.0.1:8080"])
     assert calls == [{

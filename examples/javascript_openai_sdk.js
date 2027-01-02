@@ -1,7 +1,7 @@
-// Vaani X — OpenAI SDK example (JavaScript / Node.js)
+// VaaniX — OpenAI SDK example (JavaScript / Node.js)
 //
 // Prerequisites:
-//   1. The server is running on localhost:8000 (see README quickstart):
+//   1. The server is running on localhost:8030 (see README quickstart):
 //        telugu-api
 //      with TELUGU_API_KEYS set, e.g.:
 //        TELUGU_API_KEYS='choose-a-long-random-key'
@@ -21,7 +21,7 @@ import OpenAI from "openai";
 import fs from "node:fs";
 
 const client = new OpenAI({
-  baseURL: process.env.VAANI_BASE_URL ?? "http://localhost:8000/v1",
+  baseURL: process.env.VAANI_BASE_URL ?? "http://localhost:8030/v1",
   apiKey: (process.env.TELUGU_API_KEYS ?? "choose-a-long-random-key").split(",")[0],
 });
 

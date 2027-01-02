@@ -48,7 +48,7 @@ class ErrorBody(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# OpenAI-compatible shapes (Vaani X API v2, /v1/*).
+# OpenAI-compatible shapes (VaaniX API v2, /v1/*).
 #
 # These mirror the OpenAI audio API so existing OpenAI SDK code works with
 # only a base_url change. Fields the local engine cannot honour yet

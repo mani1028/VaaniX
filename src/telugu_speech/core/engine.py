@@ -1,4 +1,4 @@
-"""Vaani X core engine pool — one shared ASR, one TTS engine per voice.
+"""VaaniX core engine pool — one shared ASR, one TTS engine per voice.
 
 Rules that make this low-resource instead of merely small:
   * Engines are LAZY: nothing is loaded at import or at server start.

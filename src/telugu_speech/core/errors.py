@@ -1,4 +1,4 @@
-"""Vaani X core errors — OpenAI-shaped, never a bare traceback to a client.
+"""VaaniX core errors — OpenAI-shaped, never a bare traceback to a client.
 
 Every error raised by the core carries:
   * ``code`` — a stable machine-readable code (e.g. ``voice_not_found``)
@@ -14,7 +14,7 @@ from __future__ import annotations
 
 
 class VaaniError(Exception):
-    """Base error for everything Vaani X core raises."""
+    """Base error for everything VaaniX core raises."""
 
     code = "vaani_error"
     http_status = 500

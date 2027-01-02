@@ -310,7 +310,18 @@ class IndicConformerOnnxBackend:
             return None
         import logging
 
-        path = lm_decode.resolve_lm_path()
+        path = lm_decode.resolve_lm_path(download=False)
+        if path is None:
+            missing = lm_decode.missing_lm_packages()
+            if missing:
+                self._lm_failed = True
+                logging.getLogger(__name__).warning(
+                    "Language-model decoding is off because %s not installed; using greedy decoding. "
+                    'Install it with: pip install "vaanix[lm]".',
+                    " and ".join(missing),
+                )
+                return None
+            path = lm_decode.resolve_lm_path()
         if path is None:
             self._lm_failed = True
             logging.getLogger(__name__).warning(
@@ -320,6 +331,7 @@ class IndicConformerOnnxBackend:
         try:
             labels = lm_decode.labels_from_vocab(self._vocab, self._blank_id)
             self._lm = lm_decode.LmBeamDecoder(labels, path)
+            logging.getLogger(__name__).info("Language-model decoding on (Telugu 3-gram, %s).", path.name)
         except Exception as exc:
             self._lm_failed = True
             logging.getLogger(__name__).warning(

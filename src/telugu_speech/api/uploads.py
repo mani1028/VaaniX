@@ -105,9 +105,61 @@ def _require_readable_via_pyav(path: Path, *, wav_error: bool = False) -> None:
         raise UnreadableAudio("Upload a readable, complete audio file.") from exc
 
 
+_CONTENT_SUFFIXES = (
+    (b"RIFF", ".wav"),
+    (b"RF64", ".wav"),
+    (b"fLaC", ".flac"),
+    (b"OggS", ".ogg"),
+    (b"ID3", ".mp3"),
+    (b"FORM", ".aiff"),
+)
+
+
+def sniff_audio_suffix(path: Path) -> str | None:
+    """Guess the container from the first bytes, ignoring the file name. None if unknown."""
+    try:
+        with path.open("rb") as handle:
+            head = handle.read(12)
+    except OSError:
+        return None
+    for magic, suffix in _CONTENT_SUFFIXES:
+        if head.startswith(magic):
+            if magic == b"RIFF" and head[8:12] != b"WAVE":
+                continue
+            return suffix
+    if len(head) >= 8 and head[4:8] == b"ftyp":
+        return ".m4a"
+    if head.startswith(b"\x1a\x45\xdf\xa3"):
+        return ".webm"
+    if len(head) >= 2 and head[0] == 0xFF and (head[1] & 0xE0) == 0xE0:
+        return ".mp3"
+    return None
+
+
+def content_named_path(path: Path) -> Path:
+    """Return a path whose suffix matches the file content, renaming inside the same temp dir if needed.
+
+    Browsers and apps sometimes upload an MP3 or WebM recording as "clip.wav".
+    Decoders that pick a format by extension would reject it, so the stored
+    temp file gets the suffix of its actual content.
+    """
+    detected = sniff_audio_suffix(path)
+    if detected is None:
+        return path
+    suffix = path.suffix.lower()
+    same = {".ogg", ".opus"} if detected == ".ogg" else {".m4a", ".mp4"} if detected == ".m4a" else {detected}
+    if suffix in same:
+        return path
+    renamed = path.with_name(path.stem + ".content" + detected)
+    path.rename(renamed)
+    return renamed
+
+
 def require_readable_audio(path: Path) -> None:
     """Validate any supported audio file (PCM WAV via wave, float/extensible WAV and others via PyAV)."""
-    if path.suffix.lower() == ".wav":
+    detected = sniff_audio_suffix(path)
+    looks_like_wav = detected == ".wav" if detected is not None else path.suffix.lower() == ".wav"
+    if looks_like_wav:
         try:
             require_readable_wav(path)
             return

@@ -36,7 +36,7 @@ def main(argv: list[str] | None = None) -> None:
 
     from telugu_speech.api.main import main as serve_main
 
-    serve_main()
+    serve_main([])
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 #!/bin/sh
-# Vaani X — curl examples
+# VaaniX — curl examples
 #
-# Prerequisites: the server is running on localhost:8000 (see README):
+# Prerequisites: the server is running on localhost:8030 (see README):
 #   export TELUGU_API_KEYS='choose-a-long-random-key'
 #   telugu-api
 # Run:  sh examples/curl.sh
@@ -12,7 +12,7 @@
 # /v1/* errors are OpenAI-shaped; /api/v1/* keeps its old shape.
 
 set -e
-BASE="${VAANI_BASE_URL:-http://127.0.0.1:8000}"
+BASE="${VAANI_BASE_URL:-http://127.0.0.1:8030}"
 KEY="${TELUGU_API_KEYS:-choose-a-long-random-key}"
 
 # --- Health (no key) ---

@@ -143,7 +143,7 @@ def find_kenlm_bin(name: str, repo_root: Path) -> str:
     found = shutil.which(name)
     if found:
         return found
-    local = repo_root / "eval" / "nofinetune" / "build_kenlm" / "kenlm" / "build" / "bin" / name
+    local = repo_root / "eval" / ".cache" / "build_kenlm" / "kenlm" / "build" / "bin" / name
     if local.is_file():
         return str(local)
     raise FileNotFoundError(f"Could not find KenLM binary '{name}' in PATH or {local}")
@@ -179,7 +179,7 @@ def build_kenlm(
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out-dir", type=Path, default=Path("eval/nofinetune/lm"))
+    ap.add_argument("--out-dir", type=Path, default=Path("eval/.cache/lm"))
     ap.add_argument("--manifest", type=Path, default=Path("eval/manifest.jsonl"))
     ap.add_argument("--max-mb", type=int, default=200)
     ap.add_argument("--order", type=int, default=3)

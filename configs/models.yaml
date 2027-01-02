@@ -1,8 +1,8 @@
-# Vaani X model catalogue — ASR upgrade path.
+# VaaniX model catalogue — ASR upgrade path.
 #
 # Every WER below is tied to its named test set; do NOT compare rows as if
 # they were the same set. "expected_wer" is the published figure for that
-# set, not a promise for Vaani X audio. A model is only "recommended"
+# set, not a promise for VaaniX audio. A model is only "recommended"
 # after it is measured by this repo's bench (docs/benchmark_results.md).
 # "sha256" / "revision" marked TBD must be filled from a real download
 # before the model is quoted anywhere. Nothing here downloads anything;

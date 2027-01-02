@@ -1,4 +1,4 @@
-# Vaani X Core Engine v2 — Architecture (Part 1: CORE + USB-style voice plugins)
+# VaaniX Core Engine v2 — Architecture (Part 1: CORE + USB-style voice plugins)
 
 > Status: Part 1 built 2026-11-21 and deployed to the Mac the same day.
 > The Mac went offline mid-task (~15:32–15:35 UTC) and recovered; the

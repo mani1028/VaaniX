@@ -64,7 +64,8 @@ class OnnxTTS:
         self.model_dir, self.onnx_dir = model_dir, onnx_dir
         self._normalize, self._sentences = _load_normalize(model_dir), _sentences
         import sentencepiece as spm
-        cfg = yaml.safe_load(open(os.path.join(model_dir, "config.yaml")))
+        with open(os.path.join(model_dir, "config.yaml"), encoding="utf-8") as cfg_file:
+            cfg = yaml.safe_load(cfg_file)
         self.language = cfg["language"]
         s = cfg.get("sampler", {})
         self.guidance = float(s.get("guidance", 1.25))
@@ -78,7 +79,8 @@ class OnnxTTS:
         self.n_heads, self.d = m["n_heads"], m["d_model"]
         self.head_dim = self.d // self.n_heads
         self.sp = spm.SentencePieceProcessor(model_file=os.path.join(model_dir, "tokenizer.model"))
-        self.voices = [v["name"] for v in json.load(open(os.path.join(model_dir, "voices", "voices.json")))["voices"]]
+        with open(os.path.join(model_dir, "voices", "voices.json"), encoding="utf-8") as voices_file:
+            self.voices = [v["name"] for v in json.load(voices_file)["voices"]]
         self._voice_w = {}
         pf = os.path.join(model_dir, "prefix.safetensors")
         with safe_open(pf if os.path.exists(pf) else os.path.join(model_dir, "model.safetensors"), framework="np") as f:

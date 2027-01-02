@@ -1,13 +1,13 @@
-# Vaani X + VoiceFlow — voice-broadcast integration example
+# VaaniX + VoiceFlow — voice-broadcast integration example
 #
 # VoiceFlow is a single-admin voice broadcast portal for India
 # (FastAPI backend, React frontend, Plivo/Exotel for calls). This
-# example shows the Vaani X half of a broadcast: turn each recipient's
-# Telugu message into audio with the OpenAI-compatible Vaani X API,
+# example shows the VaaniX half of a broadcast: turn each recipient's
+# Telugu message into audio with the OpenAI-compatible VaaniX API,
 # then hand the audio to the telephony step.
 #
 # Prerequisites:
-#   1. Vaani X is running on localhost:8000 (see README quickstart):
+#   1. VaaniX is running on localhost:8030 (see README quickstart):
 #        telugu-api
 #      with TELUGU_API_KEYS set.
 #   2. Install httpx:  pip install httpx
@@ -17,7 +17,7 @@
 #     (e.g. broadcast_audio/919999999999.wav, 24 kHz, Srinivas voice).
 #   - A call plan (JSON) is printed: phone + audio file per recipient.
 #   - NO call is placed by this script. place_call() is a clearly
-#     marked hook: wire it to your Plivo/Exotel call there. Vaani X
+#     marked hook: wire it to your Plivo/Exotel call there. VaaniX
 #     does not know your telephony credentials and never asks for them.
 #
 # Telugu only. Text is capped at 4096 chars per /v1/audio/speech
@@ -30,7 +30,7 @@ from pathlib import Path
 
 import httpx
 
-BASE = os.environ.get("VAANI_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
+BASE = os.environ.get("VAANI_BASE_URL", "http://127.0.0.1:8030").rstrip("/")
 API_KEY = os.environ.get("TELUGU_API_KEYS", "choose-a-long-random-key").split(",")[0]
 HEADERS = {"Authorization": f"Bearer {API_KEY}", "Content-Type": "application/json"}
 
@@ -46,7 +46,7 @@ RECIPIENTS = [
 
 
 def generate_audio(text: str, voice: str) -> bytes:
-    """One Vaani X TTS call. Returns WAV bytes. Raises on HTTP error."""
+    """One VaaniX TTS call. Returns WAV bytes. Raises on HTTP error."""
     resp = httpx.post(
         f"{BASE}/v1/audio/speech",
         headers=HEADERS,

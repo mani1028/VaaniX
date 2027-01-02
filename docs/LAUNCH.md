@@ -1,6 +1,6 @@
-# Launch kit — Vaani X
+# Launch kit — VaaniX
 
-How to make Vaani X the project Telugu developers reach for first, without claiming anything that is not yet true. Launch is a checklist, not a date on a calendar: every item below is either measured or explicitly not launched yet.
+How to make VaaniX the project Telugu developers reach for first, without claiming anything that is not yet true. Launch is a checklist, not a date on a calendar: every item below is either measured or explicitly not launched yet.
 
 ## 1. Measure BEFORE launching (do not skip)
 
@@ -28,7 +28,7 @@ If any gate fails, launch later. A launch with a failing gate is how a project g
 
 ## 3. README checklist (the Kitten TTS playbook)
 
-Kitten TTS hit #1 on Hacker News with one number in the title ("25MB CPU-Only"), a live demo, and `pip install`. Vaani X's version:
+Kitten TTS hit #1 on Hacker News with one number in the title ("25MB CPU-Only"), a live demo, and `pip install`. VaaniX's version:
 
 - [ ] One number in the title: "Telugu voice API in 60 MB, runs on a $5-class VPS, OpenAI-compatible" — with the footnote that 60 MB is the Piper-class voice size, not a measured Docker size.
 - [ ] 60-second quickstart at the top (README has it).
@@ -44,9 +44,9 @@ Kitten TTS hit #1 on Hacker News with one number in the title ("25MB CPU-Only"),
 
 Pick one. All three carry one number, one price-class, and one compatibility claim — and none claims accuracy that is not measured.
 
-1. "Vaani X — Telugu voice API in 60 MB, runs on a $5 VPS, OpenAI-compatible"
+1. "VaaniX — Telugu voice API in 60 MB, runs on a $5 VPS, OpenAI-compatible"
 2. "Show HN: Self-host Telugu TTS + STT in 60 MB — drop-in OpenAI replacement"
-3. "Vaani X: a Telugu voice API you can self-host on a 1 GB VPS (OpenAI-compatible)"
+3. "VaaniX: a Telugu voice API you can self-host on a 1 GB VPS (OpenAI-compatible)"
 
 Post body: one-line claim + the 60-second quickstart + the honest accuracy box + the benchmark table + the limitations + a link to the Hugging Face Space (below). Answer the first hard comment with a measurement, not an adjective.
 
@@ -54,7 +54,7 @@ Post body: one-line claim + the 60-second quickstart + the honest accuracy box +
 
 Goal: a visitor hears Telugu in 10 seconds without installing anything.
 
-1. Create a Hugging Face org/space for Vaani X (Gradio or a static demo page).
+1. Create a Hugging Face org/space for VaaniX (Gradio or a static demo page).
 2. One text box (pre-filled with a Telugu sentence), two voice buttons (Srinivas / Sravani), one Play button, and one upload box for STT.
 3. The Space calls the hosted demo server — or, if the demo server is not yet up, say so plainly and link the Docker one-liner instead. Do not fake audio.
 4. Link the Space from the README, from the Show HN post, and from `index.html`.
@@ -66,7 +66,7 @@ Goal: a visitor hears Telugu in 10 seconds without installing anything.
 2. Hugging Face — Space live, model cards per model (not one mega-repo).
 3. Show HN — only after gates 1–6 above pass.
 4. Telugu-first communities — Swecha, AI4Bharat, Bhashini channels, and Telugu developer groups. Cross-post the bench table, not the slogan.
-5. VoiceFlow users — the `examples/voiceflow_integration.py` flow is the bridge: Vaani X as the Telugu voice behind a broadcast.
+5. VoiceFlow users — the `examples/voiceflow_integration.py` flow is the bridge: VaaniX as the Telugu voice behind a broadcast.
 
 ## 7. After launch
 

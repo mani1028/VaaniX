@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Something in Vaani X does not work as documented
+about: Something in VaaniX does not work as documented
 title: "[bug] "
 labels: bug
 ---
@@ -11,7 +11,7 @@ A clear description of the bug. What did you do, and what did you expect?
 
 ## Server version and hardware
 
-- Vaani X version (e.g. 0.2.0):
+- VaaniX version (e.g. 0.2.0):
 - How you run it (pip / Docker / compose):
 - Hardware (e.g. Tiny VPS 2 GB, Apple M5, Pi 4):
 - Python version:

@@ -133,9 +133,33 @@ def stream_speech(
     )
 
 
+def _require_auth(request: Request, authorization: str | None) -> None:
+    """Same key rules as the other TTS routes (required mode: remote callers need a key)."""
+    settings = request.app.state.settings
+    try:
+        host = request.client.host if request.client else None
+        authorize(settings, authorization, host)
+    except PermissionError as exc:
+        code = str(exc)
+        status = 503 if code == "api_keys_not_configured" else 401
+        raise HTTPException(status_code=status, detail={"code": code, "message": "Authentication failed."}) from exc
+
+
+_PRIVATE_VOICE_FIELDS = ("model_path", "paths")
+
+
+def _public_voice_entry(item: dict[str, object]) -> dict[str, object]:
+    """Drop server filesystem paths from a voice listing."""
+    return {key: value for key, value in item.items() if key not in _PRIVATE_VOICE_FIELDS}
+
+
 @router.get("/voices")
-def voices() -> dict[str, object]:
-    installed = public_payload(list_installed_voices())
+def voices(
+    request: Request,
+    authorization: str | None = Header(default=None),
+) -> dict[str, object]:
+    _require_auth(request, authorization)
+    installed = [_public_voice_entry(item) for item in public_payload(list_installed_voices())]
     return {
         "voices": installed,
         "download_id": "vaanix-voices",
@@ -196,7 +220,12 @@ def _prune_stored_wavs(output_dir: Path) -> None:
 
 
 @router.get("/voices/download")
-def download_selected_voices(voices: str, request: Request) -> FileResponse:
+def download_selected_voices(
+    voices: str,
+    request: Request,
+    authorization: str | None = Header(default=None),
+) -> FileResponse:
+    _require_auth(request, authorization)
     from telugu_speech.distribution.bundle import normalize_voice_ids, write_voice_bundle
 
     try:
@@ -226,7 +255,12 @@ def download_selected_voices(voices: str, request: Request) -> FileResponse:
 
 
 @router.get("/voices/download/{voice_id}")
-def download_voice_code(voice_id: str, request: Request) -> FileResponse:
+def download_voice_code(
+    voice_id: str,
+    request: Request,
+    authorization: str | None = Header(default=None),
+) -> FileResponse:
+    _require_auth(request, authorization)
     if not is_known_voice(voice_id):
         raise HTTPException(status_code=404, detail={"code": "unknown_voice", "message": "Voice is not installed."})
     root = Path(getattr(request.app.state, "bundle_root", "."))

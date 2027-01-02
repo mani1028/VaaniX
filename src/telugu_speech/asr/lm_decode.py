@@ -102,6 +102,18 @@ def download_lm(url: str | None = None, dest: Path | None = None, timeout: float
         return None
 
 
+def missing_lm_packages() -> list[str]:
+    """Names of the optional LM decoder packages that are not installed."""
+    import importlib.util
+
+    missing = []
+    if importlib.util.find_spec("pyctcdecode") is None:
+        missing.append("pyctcdecode")
+    if importlib.util.find_spec("kenlm") is None:
+        missing.append("a KenLM module (camel-kenlm)")
+    return missing
+
+
 def resolve_lm_path(download: bool = True) -> Path | None:
     explicit = os.environ.get("VAANI_ASR_LM_PATH", "").strip()
     if explicit:

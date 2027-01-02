@@ -1,7 +1,7 @@
-# Vaani X — OpenAI SDK example (Python)
+# VaaniX — OpenAI SDK example (Python)
 #
 # Prerequisites:
-#   1. The server is running on localhost:8000 (see README quickstart):
+#   1. The server is running on localhost:8030 (see README quickstart):
 #        telugu-api
 #      with TELUGU_API_KEYS set, e.g.:
 #        export TELUGU_API_KEYS='choose-a-long-random-key'
@@ -24,7 +24,7 @@ import os
 
 from openai import OpenAI
 
-BASE_URL = os.environ.get("VAANI_BASE_URL", "http://localhost:8000/v1")
+BASE_URL = os.environ.get("VAANI_BASE_URL", "http://localhost:8030/v1")
 API_KEY = os.environ.get("TELUGU_API_KEYS", "choose-a-long-random-key").split(",")[0]
 
 client = OpenAI(base_url=BASE_URL, api_key=API_KEY)

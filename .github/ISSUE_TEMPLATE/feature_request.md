@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest something Vaani X should do
+about: Suggest something VaaniX should do
 title: "[feature] "
 labels: enhancement
 ---
@@ -15,7 +15,7 @@ What should change? Which surface (`/api/v1/*`, `/v1/*`, core, bench, Docker)?
 
 ## Low-resource check
 
-Vaani X's product is being small. Does this change add a dependency, RAM, or disk? If so, what does it buy, and can it be opt-in (a tier, a flag, a separate pack) instead of default?
+VaaniX's product is being small. Does this change add a dependency, RAM, or disk? If so, what does it buy, and can it be opt-in (a tier, a flag, a separate pack) instead of default?
 
 ## Accuracy check
 

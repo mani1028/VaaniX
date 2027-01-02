@@ -1,4 +1,4 @@
-# Deployment tiers — Vaani X 0.2.0
+# Deployment tiers — VaaniX 0.2.0
 
 One image, one process, no database. The only thing that changes between
 tiers is how much RAM you give it and how many speech engines may overlap

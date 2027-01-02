@@ -4,6 +4,7 @@ Only utterances from speakers that are NOT in the 240-clip evaluation set are
 used, and utterances whose text matches an evaluation reference are dropped.
 """
 import json, re, sys, pyarrow.parquet as pq
+from pathlib import Path
 from collections import Counter, defaultdict
 
 rows = [json.loads(l) for l in open("eval/manifest.jsonl")]
@@ -51,7 +52,11 @@ for x in t:
         pairs[(te, en)] += 1
 
 print("kept utterances", kept, "pair tokens", sum(pairs.values()), "distinct", len(pairs))
-json.dump([[a, b, c] for (a, b), c in pairs.most_common()], open("eval/nofinetune/english/mined_pairs.json", "w"), ensure_ascii=False)
+_OUT = Path("eval/.cache/english/mined_pairs.json")
+_OUT.parent.mkdir(parents=True, exist_ok=True)
+with _OUT.open("w", encoding="utf-8") as _handle:
+    json.dump([[a, b, c] for (a, b), c in pairs.most_common()], _handle, ensure_ascii=False)
+print("wrote", _OUT)
 by = defaultdict(Counter)
 for (te, en), c in pairs.items():
     by[te][en] += c

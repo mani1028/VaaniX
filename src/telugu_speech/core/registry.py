@@ -1,4 +1,4 @@
-"""Vaani X voice registry — voices are USB connectors, the core is the port.
+"""VaaniX voice registry — voices are USB connectors, the core is the port.
 
 A voice is a FOLDER containing a ``manifest.yaml``. Plugging a new voice
 in means dropping its folder into a voices directory and calling

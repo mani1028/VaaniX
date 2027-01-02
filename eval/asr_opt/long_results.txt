@@ -1,9 +1,0 @@
-== long audio
-{"file": "eval/asr_opt/long_30s.wav", "arena": "1", "segments": 2, "elapsed_s": 1.26, "footprint_end_mb": 330.0, "footprint_peak_mb": 336.0, "text_head": "సిిటాషియం వ బ లోహాలుాయి దాని డెబ్బై ఎనిమిది సిఫార్సులలో మొదటిది శత్రుదేశాల జోక్య"}
-{"file": "eval/asr_opt/long_30s.wav", "arena": "0", "segments": 2, "elapsed_s": 1.73, "footprint_end_mb": 118.0, "footprint_peak_mb": 310.0, "text_head": "సిిటాషియం వ బ లోహాలుాయి దాని డెబ్బై ఎనిమిది సిఫార్సులలో మొదటిది శత్రుదేశాల జోక్య"}
-{"file": "eval/asr_opt/long_60s.wav", "arena": "1", "segments": 3, "elapsed_s": 2.76, "footprint_end_mb": 530.0, "footprint_peak_mb": 546.0, "text_head": "సిిటాషియం వ బ లోహాలుాయి దాని డెబ్బై ఎనిమిది సిఫార్సులలో మొదటిది శత్రుదేశాల జోక్య"}
-{"file": "eval/asr_opt/long_60s.wav", "arena": "0", "segments": 3, "elapsed_s": 3.54, "footprint_end_mb": 115.0, "footprint_peak_mb": 370.0, "text_head": "సిిటాషియం వ బ లోహాలుాయి దాని డెబ్బై ఎనిమిది సిఫార్సులలో మొదటిది శత్రుదేశాల జోక్య"}
-{"file": "eval/asr_opt/long_120s.wav", "arena": "1", "segments": 5, "elapsed_s": 5.68, "footprint_end_mb": 558.0, "footprint_peak_mb": 604.0, "text_head": "సిిటాషియం వ బ లోహాలుాయి దాని డెబ్బై ఎనిమిది సిఫార్సులలో మొదటిది శత్రుదేశాల జోక్య"}
-{"file": "eval/asr_opt/long_120s.wav", "arena": "0", "segments": 5, "elapsed_s": 6.19, "footprint_end_mb": 114.0, "footprint_peak_mb": 674.0, "text_head": "సిిటాషియం వ బ లోహాలుాయి దాని డెబ్బై ఎనిమిది సిఫార్సులలో మొదటిది శత్రుదేశాల జోక్య"}
-{"file": "eval/asr_opt/long_300s.wav", "arena": "1", "segments": 12, "elapsed_s": 12.16, "footprint_end_mb": 532.0, "footprint_peak_mb": 589.0, "text_head": "సిిటాషియం వ బ లోహాలుాయి దాని డెబ్బై ఎనిమిది సిఫార్సులలో మొదటిది శత్రుదేశాల జోక్య"}
-{"file": "eval/asr_opt/long_300s.wav", "arena": "0", "segments": 12, "elapsed_s": 13.72, "footprint_end_mb": 116.0, "footprint_peak_mb": 396.0, "text_head": "సిిటాషియం వ బ లోహాలుాయి దాని డెబ్బై ఎనిమిది సిఫార్సులలో మొదటిది శత్రుదేశాల జోక్య"}

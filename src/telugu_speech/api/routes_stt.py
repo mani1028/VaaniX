@@ -17,7 +17,7 @@ from fastapi import APIRouter, File, Header, HTTPException, Query, Request, Uplo
 
 from telugu_speech.api.auth import authorize
 from telugu_speech.api.schemas import AsrResponse
-from telugu_speech.api.uploads import UnreadableWav, read_audio_upload, require_readable_audio
+from telugu_speech.api.uploads import UnreadableWav, content_named_path, read_audio_upload, require_readable_audio
 from telugu_speech.asr.infer import ModelUnavailable
 from telugu_speech.text.normalization import NormalizationConfig, has_code_mix, normalize_text
 from telugu_speech.text.styles import apply_output_style
@@ -41,6 +41,7 @@ def transcribe_wav(request: Request, payload: bytes, style: str, filename: str =
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory) / safe_name
         path.write_bytes(payload)
+        path = content_named_path(path)
         try:
             require_readable_audio(path)
             hypothesis = backend.transcribe(path)

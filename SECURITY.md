@@ -13,7 +13,7 @@
 
 ## What does not count
 
-- `local_open` mode skipping the key on loopback. That is documented, development-only behaviour — do not publish that mode.
+- `local_open` mode skipping the key. It does so for every caller that can reach the port, so it is development-only behaviour: keep the server on `127.0.0.1` and do not publish that mode.
 - The process not terminating TLS and not quota-ing callers. That is by design: put TLS and a rate limit on a proxy (see README).
 
 ## Supported versions
