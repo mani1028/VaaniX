@@ -140,7 +140,7 @@ measurable and would touch two route files; left alone.
 | ASR default chain `asr.chain: [telugu-asr-micro]` (`configs/vaani.yaml`) | faster-whisper tiny, `models/telugu-asr-micro` (42.2 MiB on disk, BASELINE) | INT8 — `asr/decode.py:DecodingConfig.compute_type = "int8"` (default), passed as `compute_type=` to `WhisperModel` in `asr/infer.py:FasterWhisperBackend._load` |
 | ASR alternate `telugu-asr` (small, 241.4 MiB) | Same code path, `models/telugu-asr` | INT8 (same `compute_type`, same int8 `model.bin`) |
 | LID (`/api/v1/detect`) | faster-whisper multilingual tiny, `models/whisper-multilingual-tiny` | INT8 — hardcoded `compute_type="int8"` in `detection/lid.py` |
-| TTS default chain `tts.chain: [hima-nano]`, voice `telugu_sravani` | VaaniX ONNX, `lite/models/vaanix-voice-te` (62M params) | INT8 — `tts/voices.py` builds `OnnxTTS(..., precision="int8")`; loads `onnx/voices/step_int8.onnx` + `frame_int8.onnx` + `decoder_int8.onnx` |
+| TTS default chain `tts.chain: [vaanix-voice]`, voice `telugu_sravani` | VaaniX ONNX, `lite/models/vaanix-voice-te` (62M params) | INT8 — `tts/voices.py` builds `OnnxTTS(..., precision="int8")`; loads `onnx/voices/step_int8.onnx` + `frame_int8.onnx` + `decoder_int8.onnx` |
 | TTS alternate voice `telugu_sravani` | Same shared pack, other speaker preset | INT8 (same pack) |
 
 FP32 paths that still exist, and why they were left alone:

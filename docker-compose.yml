@@ -1,4 +1,4 @@
-# Vaani X 0.3.0 — local / Tiny VPS deployment (CPU only).
+# Vaani X 0.3.1 — local / Tiny VPS deployment (CPU only).
 #
 # Start:
 #   printf 'TELUGU_API_KEYS=choose-a-long-random-key\n' > .env
@@ -15,7 +15,7 @@
 # a third engine. See docs/DEPLOYMENT_TIERS.md before raising slots.
 #
 # The vaani-gpu service (profile "gpu") is documented only: its image
-# vaani-x:0.3.0-gpu is NOT built by this repo yet. Do not enable the
+# vaani-x:0.3.1-gpu is NOT built by this repo yet. Do not enable the
 # profile until that image exists.
 
 services:
@@ -23,7 +23,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: vaani-x:0.3.0-slim
+    image: vaani-x:0.3.1-slim
     container_name: vaani-x
     restart: unless-stopped
     ports:
@@ -54,7 +54,7 @@ services:
   # exists; until then `docker compose --profile gpu up` will fail to pull.
   vaani-gpu:
     profiles: ["gpu"]
-    image: vaani-x:0.3.0-gpu
+    image: vaani-x:0.3.1-gpu
     container_name: vaani-x-gpu
     ports:
       - "127.0.0.1:8001:8030"

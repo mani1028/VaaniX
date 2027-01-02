@@ -40,9 +40,9 @@ not silently fall through to defaults.
 | `asr.model` | `VAANI_ASR_MODEL` / `TELUGU_WHISPER_MODEL` | `models/telugu-asr-micro` | any non-empty string |
 | `asr.backend` | `VAANI_ASR_BACKEND` / `TELUGU_ASR_BACKEND` | `faster-whisper` | `faster-whisper` \| `indicconformer` |
 | `asr.decoding` | `VAANI_ASR_DECODING` / `TELUGU_ASR_DECODING` | `ctc` | `ctc` \| `rnnt` (indicconformer only) |
-| `tts.chain` | `VAANI_TTS_CHAIN` (comma-sep) | `[hima-nano]` | non-empty list of engine names |
+| `tts.chain` | `VAANI_TTS_CHAIN` (comma-sep) | `[vaanix-voice]` | non-empty list of engine names |
 | `tts.default_voice` | `VAANI_DEFAULT_VOICE` | `telugu_sravani` | any non-empty string |
-| `tts.default_engine` | `VAANI_DEFAULT_ENGINE` | `hima-nano` | must be in `tts.chain` |
+| `tts.default_engine` | `VAANI_DEFAULT_ENGINE` | `vaanix-voice` | must be in `tts.chain` |
 | `limits.tts_slots` | `VAANI_TTS_SLOTS` / `TELUGU_SPEECH_SLOTS` | `2` | 1–4 |
 | `limits.asr_slots` | `VAANI_ASR_SLOTS` | `2` | 1–4 |
 | `limits.cpu_threads` | `VAANI_CPU_THREADS` / `TELUGU_CPU_THREADS` | `2` | 1–4 |
@@ -153,7 +153,7 @@ is ever loaded by a probe**.
 
 ### 2B. TTS chain (`tts.chain`)
 
-Engines, not voices: `[hima-nano]` today; `piper` and `onnx-vits` are
+Engines, not voices: `[vaanix-voice]` today (the older name `hima-nano` is still accepted); `piper` and `onnx-vits` are
 provider modules that exist, but no Piper/onnx-vits voice pack is
 installed in this checkout, so listing them changes nothing until a
 pack for that engine is dropped into `voices/`. A voice pack names its
@@ -245,11 +245,11 @@ keeps serving throughout.
 {
   "status": "degraded",
   "auth_mode": "required",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "components": {
     "overall": "degraded",
     "asr": {"status": "ok", "chain": [{"name": "telugu-asr-micro", "ok": true, "reason": "model directory present"}], "loaded": false, "default": "telugu-asr-micro"},
-    "tts": {"status": "degraded", "voices": {"telugu_srinivas": {"status": "ok (legacy fallback)", "engine": "hima-onnx-int8", "loaded": false}}, "default_voice": "telugu_sravani", "rejected": [{"pack_dir": "...", "reason": "sha256 mismatch ..."}]},
+    "tts": {"status": "degraded", "voices": {"telugu_srinivas": {"status": "ok (legacy fallback)", "engine": "vaanix-voice-onnx-int8", "loaded": false}}, "default_voice": "telugu_sravani", "rejected": [{"pack_dir": "...", "reason": "sha256 mismatch ..."}]},
     "registry": {"status": "degraded", "rejected": [...]},
     "config": {"status": "ok", "offline": false, "file": ".../configs/vaani.yaml"}
   }

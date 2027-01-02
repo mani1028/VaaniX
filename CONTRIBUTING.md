@@ -26,7 +26,7 @@ Tests need no model weights. Install the bench extra only for the jiwer cross-ch
 Voices are folders with a `manifest.yaml` — the USB-connector contract. Full contract: `docs/VOICE_PACK.md`.
 
 1. Make the folder: `mkdir -p voices/telugu_<name>/` and put the model + config files in it.
-2. Write `manifest.yaml` in that folder: `id`, `name`, `gender`, `language: te`, `engine` (`hima-nano` | `piper` | `onnx-vits`), `model_path`, `config_path`, `sample_rate`, `licence`, `licence_url`, `sha256`, `version`, optional `tags`.
+2. Write `manifest.yaml` in that folder: `id`, `name`, `gender`, `language: te`, `engine` (`vaanix-voice` | `piper` | `onnx-vits`), `model_path`, `config_path`, `sample_rate`, `licence`, `licence_url`, `sha256`, `version`, optional `tags`.
 3. Hash the model: `sha256sum voices/telugu_<name>/model.onnx` (macOS: `shasum -a 256 …`) and paste the 64-hex hash into `sha256`. A wrong hash is a rejection, not a warning.
 4. Check the licence: read the voice card at `licence_url` and write the real licence into `licence`. Do not ship XTTS v2 (CPML, non-commercial) or MMS (CC-BY-NC) as a commercial-facing voice. Piper voices each carry their own licence.
 5. Reload: `registry.reload()` (restart the process until the reload endpoint lands). The voice appears in `GET /v1/audio/voices` immediately.

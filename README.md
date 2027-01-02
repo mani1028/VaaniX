@@ -388,8 +388,8 @@ One-time setup:
 For each release, set the same new version in `pyproject.toml` and `src/telugu_speech/__init__.py`, run the tests, and commit and push the change. Then create and push a matching tag:
 
 ```bash
-git tag v0.3.0
-git push origin v0.3.0
+git tag v0.3.1
+git push origin v0.3.1
 ```
 
 Only pushing a version tag starts `.github/workflows/release.yml`. It runs the tests, checks that the tag matches both versions, builds the Python packages, publishes them to PyPI, and publishes the container for amd64 and arm64 to GHCR. Review the voice-pack licence before redistributing the packages or image.

@@ -37,12 +37,13 @@ tts:
   # Ordered fallback chain of ENGINES (not voices). A voice pack names its
   # own engine in its manifest; the chain is the order engines are tried
   # when a voice does not name one, and the order listed in /v1/models.
-  #   hima-nano  (SHIPPED — the installed Hima ONNX int8 engine)
+  #   vaanix-voice  (SHIPPED — the installed VaaniX ONNX int8 engine; the older
+  #                  name hima-nano is still accepted)
   #   piper      (NOT installed — see docs/CONFIGURATION.md)
   #   onnx-vits  (NOT installed)
-  chain: [hima-nano]
+  chain: [vaanix-voice]
   default_voice: telugu_sravani     # VAANI_DEFAULT_VOICE
-  default_engine: hima-nano         # VAANI_DEFAULT_ENGINE
+  default_engine: vaanix-voice         # VAANI_DEFAULT_ENGINE
 
 limits:
   tts_slots: 2        # VAANI_TTS_SLOTS, 1-4. Two copies measured about 640-720 MB.

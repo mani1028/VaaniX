@@ -31,7 +31,7 @@ LEGACY_PACK_NAME = "hima-tts-nano-te"
 LEGACY_PACK = Path("lite/models") / LEGACY_PACK_NAME
 SAMPLE_DIR = Path("lite/voices/samples")
 DOWNLOAD_ID = "vaanix-voice-te"
-ENGINE_ID = "hima-onnx-int8"
+ENGINE_ID = "vaanix-voice-onnx-int8"
 VOICES = {
     "telugu_srinivas": {
         "speaker": "Srinivas",
@@ -398,7 +398,7 @@ class HimaTeluguBackend:
         self.speaker = speaker
         self.seed = seed
         label = speaker if speaker else f"seed{seed}"
-        self.name = f"hima-onnx-int8:{label}"
+        self.name = f"{ENGINE_ID}:{label}"
         self.requires_reference = False
         self.sample_rate_hz = 24000
         self._engine = None
@@ -411,7 +411,7 @@ class HimaTeluguBackend:
 
         threads = cpu_threads()
         self._engine = shared_engine(
-            ("hima-int8", str(root.resolve()), threads),
+            ("vaanix-voice-int8", str(root.resolve()), threads),
             lambda: _build_low_memory_onnx_tts(root, threads),
         )
         return self._engine
@@ -426,7 +426,7 @@ class HimaTeluguBackend:
 
         threads = cpu_threads()
         with borrow_engine(
-            ("hima-int8", str(root.resolve()), threads),
+            ("vaanix-voice-int8", str(root.resolve()), threads),
             lambda: _build_low_memory_onnx_tts(root, threads),
         ) as engine:
             chunks = list(self._speak(engine, text))
@@ -441,7 +441,7 @@ class HimaTeluguBackend:
 
         threads = cpu_threads()
         with borrow_engine(
-            ("hima-int8", str(root.resolve()), threads),
+            ("vaanix-voice-int8", str(root.resolve()), threads),
             lambda: _build_low_memory_onnx_tts(root, threads),
         ) as engine:
             yield from self._speak(engine, text)
@@ -613,7 +613,7 @@ def backend_for_voice(voice: str, root: Path | None = None):
         voice = preferred_voice(base)
     # v2: plugged-in voice with a non-Hima engine.
     for pack in _registry_packs():
-        if pack.id == voice and pack.engine != "hima-nano":
+        if pack.id == voice and pack.engine != "vaanix-voice":
             from telugu_speech.core.engine import get_pool
 
             return _LegacyFileAdapter(pack, get_pool())

@@ -10,7 +10,7 @@ labels: voice
 - Name / speaker:
 - Gender (male / female / neutral):
 - Language: te (Telugu only in v2)
-- Engine (hima-nano / piper / onnx-vits / other):
+- Engine (vaanix-voice / piper / onnx-vits / other):
 
 ## Source
 

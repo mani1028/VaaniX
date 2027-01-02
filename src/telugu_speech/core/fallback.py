@@ -163,8 +163,13 @@ ASR_MODEL_ALIASES = {
 # OpenAI-style TTS model aliases accepted by POST /v1/audio/speech.
 TTS_MODEL_ALIASES = {
     "vaani-tts-piper": "piper",
-    "vaani-tts-hima": "hima-nano",
-    "vaani-tts": "hima-nano",
+    "vaani-tts-hima": "vaanix-voice",
+    "vaani-tts": "vaanix-voice",
+    "vaani-tts-nano": "vaanix-voice",
+    "vaanix-voice": "vaanix-voice",
+    "vaanix-voice-onnx-int8": "vaanix-voice",
+    "hima-nano": "vaanix-voice",
+    "hima-onnx-int8": "vaanix-voice",
 }
 
 # Short voice aliases accepted by POST /v1/audio/speech (same map as
@@ -284,10 +289,10 @@ def resolve_tts_engine(requested: str | None) -> str:
     if requested is None:
         return ""
     name = TTS_MODEL_ALIASES.get(requested.strip(), requested.strip())
-    if name not in ("hima-nano", "piper", "onnx-vits"):
+    if name not in ("vaanix-voice", "piper", "onnx-vits"):
         raise VaaniError(
             f"Unknown TTS model: {requested!r}. Available models: "
-            "vaani-tts, vaani-tts-hima, vaani-tts-piper.",
+            "vaani-tts, vaanix-voice, vaani-tts-nano, vaani-tts-piper.",
             code="model_not_found", http_status=404,
         )
     return name
@@ -345,7 +350,7 @@ def component_status(pool: object | None = None,
         voice_id = str(item.get("id", ""))
         if voice_id and voice_id not in voices:
             voices[voice_id] = {
-                "status": "ok (legacy fallback)", "engine": str(item.get("backend", "hima-onnx-int8")),
+                "status": "ok (legacy fallback)", "engine": str(item.get("backend", "vaanix-voice-onnx-int8")),
                 "loaded": False,
             }
     if default_voice in voices:

@@ -2,6 +2,13 @@
 
 All dates 2026. Unverified items are marked as such — nothing here claims a test run that did not happen.
 
+## 0.3.1 — Post-release fixes (2 Jan 2027)
+
+- Voice engine names shown to users and developers are now VaaniX names: engine `vaanix-voice`, backend `vaanix-voice-onnx-int8` (voice catalog, `/v1/config`, `X-Vaani-Model`, TTS `backend` field). The older engine names from 0.3.0 are still accepted in config files, environment variables (`VAANI_TTS_CHAIN`, `VAANI_DEFAULT_ENGINE`), voice manifests and request model names.
+- Benchmark gate in CI now runs: `scripts/check_bench_gate.py` scores the default accurate recognizer on the 120 committed held-out test clips (`bench/gate/`) and fails when WER is more than 2 points worse than `bench/gate/baseline.json`.
+- GitHub Actions updated to versions that run on Node 24.
+- Website: the Try-it panel explains that VaaniX runs on your own computer or server (`pip install vaanix`, then `vaanix serve`) and that a page on another origin needs `VAANI_CORS_ORIGINS`.
+
 ## 2.1 — Developer experience (21 Nov 2026, Part C)
 
 - README rewritten: 60-second quickstart at the top, OpenAI SDK snippet, paid-API price table (November 2026 snapshot — re-check before publishing), benchmark table, licence box per model, limitations section. Honest accuracy box kept; all TBD labels kept.

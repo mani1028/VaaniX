@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 
 
 def _install_voices() -> None:

@@ -57,7 +57,7 @@ its pack folder and use plain filenames (`model.onnx`, `config.json`).
 | `name` | yes | display name, e.g. `Srinivas` |
 | `gender` | yes | `male` \| `female` \| `neutral` |
 | `language` | yes | `te` in v2 Part 1 |
-| `engine` | yes | `hima-nano` \| `piper` \| `onnx-vits` |
+| `engine` | yes | `vaanix-voice` \| `piper` \| `onnx-vits` |
 | `model_path` | yes | relative to pack folder; file must exist |
 | `config_path` | yes | relative to pack folder; file must exist |
 | `sample_rate` | yes | Hz, int, e.g. `22050` |

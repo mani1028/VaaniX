@@ -19,7 +19,7 @@ No claim in this file says the system is 100% accurate. It is not.
 | API | FastAPI, OpenAI-compatible `/v1/audio/*`, auth-required | `src/telugu_speech/api/` (`main.py`, `routes_openai.py`, `auth.py`) |
 | Config | `configs/vaani.yaml` v2.1, 26 keys, env `VAANI_*` > file > defaults | `configs/vaani.yaml` |
 | ASR chain | `[telugu-asr-micro]` (faster-whisper only) | `configs/vaani.yaml` |
-| TTS chain | `[hima-nano]` (VaaniX ONNX int8 only) | `configs/vaani.yaml` |
+| TTS chain | `[vaanix-voice]` (VaaniX ONNX int8 only) | `configs/vaani.yaml` |
 | Default voice | `telugu_sravani` | `configs/vaani.yaml` |
 | Slots / threads | TTS 2, ASR 2, CPU threads 2 | `configs/vaani.yaml` |
 | Text caps | max 2000 chars, max chunk 180 chars, upload 25 MB | `configs/vaani.yaml` |

@@ -71,7 +71,10 @@ _RATE_LIMIT_PER_MINUTE = 2000
 _RATE_WINDOW_SECONDS = 60.0
 _STARTED_AT = int(time.time())
 
-_TTS_MODELS = ("vaani-tts-piper", "vaani-tts-hima", "vaani-tts")
+_TTS_MODELS = (
+    "vaani-tts-piper", "vaani-tts-hima", "vaani-tts", "vaani-tts-nano",
+    "vaanix-voice", "vaanix-voice-onnx-int8", "hima-nano", "hima-onnx-int8",
+)
 # Listed publicly by GET /v1/models and /health. vaani-tts-hima stays accepted
 # for existing callers but is not advertised.
 _PUBLIC_TTS_MODELS = ("vaani-tts", "vaani-tts-nano", "vaani-tts-piper")
@@ -330,7 +333,7 @@ def _list_voice_packs() -> list[_VoicePack]:
             name=str(item.get("name") or item["id"]),
             gender=str(item.get("gender", "unknown")),
             language="te",
-            engine=public_engine(item.get("backend", "hima-onnx-int8")),
+            engine=public_engine(item.get("backend", "vaanix-voice-onnx-int8")),
             sample_rate=24000,
             licence=str(item.get("license", "other")),
         )

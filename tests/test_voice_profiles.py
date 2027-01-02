@@ -15,8 +15,8 @@ def test_listed_voices_are_spread_across_one_pack() -> None:
     assert sample_names() == {spec["sample"] for spec in VOICES.values()}
     assert catalog["telugu_srinivas"]["gender"] == "male"
     assert catalog["telugu_srinivas"]["language"] == "te"
-    assert catalog["telugu_srinivas"]["compatibility"] == ["hima-onnx-int8"]
-    assert catalog["telugu_sravani"]["compatibility"] == ["hima-onnx-int8"]
+    assert catalog["telugu_srinivas"]["compatibility"] == ["vaanix-voice-onnx-int8"]
+    assert catalog["telugu_sravani"]["compatibility"] == ["vaanix-voice-onnx-int8"]
     assert catalog["telugu_srinivas"]["shared_weights"] is True
     assert catalog["telugu_sravani"]["gender"] == "female"
     # Real weights (not Git LFS pointer files) decide availability.

@@ -59,7 +59,7 @@ def test_tmp_voice_pack_reports_available(tmp_path: Path) -> None:
     assert pack_ready(tmp_path) is True
     voices = {voice["id"]: voice for voice in list_installed_voices(tmp_path)}
     assert voices["telugu_srinivas"]["available"] is True
-    assert voices["telugu_srinivas"]["backend"] == "hima-onnx-int8"
+    assert voices["telugu_srinivas"]["backend"] == "vaanix-voice-onnx-int8"
     # Both default voices share the one int8 pack; they are not two engines.
     assert voices["telugu_srinivas"]["shared_weights"] is True
     assert voices["telugu_sravani"]["shared_weights"] is True
@@ -87,7 +87,7 @@ def test_backend_for_known_voice_is_lazy(tmp_path: Path) -> None:
     _make_pack(tmp_path)
     backend = backend_for_voice("telugu_srinivas", tmp_path)
     assert backend is not None
-    assert backend.name.startswith("hima-onnx-int8:")
+    assert backend.name.startswith("vaanix-voice-onnx-int8:")
     assert backend.sample_rate_hz == 24000
     # Synthesizing needs the real ONNX engine, which is not in tmp_path:
     # it must raise ModelUnavailable, not crash or return fake audio.

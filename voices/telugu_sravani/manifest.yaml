@@ -3,7 +3,7 @@
 # (see configs/voices/README.md). Do NOT edit the registry or core to add a voice.
 #
 # VERIFIED 2026-11-21 from the Mac (tts/voices.py, lite pack README):
-#   engine hima-nano = ENGINE_ID hima-onnx-int8, Prahaladha hima-tts-nano-te,
+#   engine vaanix-voice = ENGINE_ID vaanix-voice-onnx-int8 (older name: hima-nano),
 #   62M params, ONNX int8, 24 kHz, speaker "Sravani", seed 0.
 #   model file: onnx/voices/step_int8.onnx ; config: voices/voices.json
 #   licence: other (see the lite pack README)
@@ -16,7 +16,7 @@ id: telugu_sravani
 name: Sravani
 gender: female
 language: te
-engine: hima-nano
+engine: vaanix-voice
 model_path: ../../lite/models/vaanix-voice-te/onnx/voices/step_int8.onnx
 config_path: ../../lite/models/vaanix-voice-te/voices/voices.json
 sample_rate: 24000

@@ -85,7 +85,8 @@ class ASRBackend(Protocol):
 
 # engine name (manifest) -> "module:Class" — imported lazily, never at startup.
 _BACKENDS: dict[str, str] = {
-    "hima-nano": "telugu_speech.tts.providers.hima_nano:HimaNanoBackend",
+    "vaanix-voice": "telugu_speech.tts.providers.hima_nano:HimaNanoBackend",
+    "hima-nano": "telugu_speech.tts.providers.hima_nano:HimaNanoBackend",  # older alias
     "piper": "telugu_speech.tts.providers.piper:PiperBackend",
     "onnx-vits": "telugu_speech.tts.providers.onnx_vits:OnnxVitsBackend",
 }

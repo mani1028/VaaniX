@@ -21,7 +21,7 @@ Health needs no key:
 
 ```bash
 curl -s http://127.0.0.1:8030/health
-# {"status":"ok","version":"0.3.0","auth_mode":"required",
+# {"status":"ok","version":"0.3.1","auth_mode":"required",
 #  "voices":["telugu_srinivas","telugu_sravani"],
 #  "models":["vaani-tts","vaani-tts-nano","vaani-tts-piper","vaani-asr-small","vaani-asr"],
 #  "slots":8,"asr_backend":"faster_whisper"}

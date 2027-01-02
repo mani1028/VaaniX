@@ -144,7 +144,7 @@ def voices() -> dict[str, object]:
         "styles": sorted(SUPPORTED_STYLES),
         "providers": [
             {
-                "id": public_engine("hima-onnx-int8"),
+                "id": public_engine("vaanix-voice-onnx-int8"),
                 "license": "other",
                 "role": "low-memory voices shipped with the code",
             },

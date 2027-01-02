@@ -1,35 +1,42 @@
 """Neutral public names for API responses.
 
 The installed voice engine and its pack folder keep their upstream names
-internally (module names, engine ids, paths) so loading keeps working.
-Responses shown to callers use VaaniX names instead.
+internally only where renaming would be risky (module and folder
+names) so loading keeps working. Responses shown to callers use VaaniX
+names instead: engine vaanix-voice, backend vaanix-voice-onnx-int8.
 """
 
 from __future__ import annotations
 
-PUBLIC_TTS_ENGINE = "vaani-tts-nano"
+PUBLIC_TTS_ENGINE = "vaanix-voice"
+PUBLIC_TTS_BACKEND = "vaanix-voice-onnx-int8"
 PUBLIC_VOICE_PACK = "vaanix-voices"
 
 _REPLACEMENTS = (
     ("lite/models/hima-tts-nano-te", "the VaaniX voice pack"),
     ("hima-tts-nano-te", PUBLIC_VOICE_PACK),
-    ("hima-onnx-int8", PUBLIC_TTS_ENGINE),
+    ("hima-onnx-int8", PUBLIC_TTS_BACKEND),
     ("vaani-tts-hima", PUBLIC_TTS_ENGINE),
     ("hima-nano", PUBLIC_TTS_ENGINE),
+    ("hima-int8", PUBLIC_TTS_BACKEND),
 )
 
 
 def public_engine(name: object) -> str:
     """Map an internal engine/backend label to its public VaaniX name.
 
-    hima-onnx-int8:Sravani becomes vaani-tts-nano:Sravani.
+    hima-onnx-int8:Sravani becomes vaanix-voice-onnx-int8:Sravani,
+    hima-nano becomes vaanix-voice.
     """
     text = str(name)
     if "hima" not in text.lower():
         return text
     if ":" in text:
-        _engine, _sep, speaker = text.partition(":")
-        return f"{PUBLIC_TTS_ENGINE}:{speaker}"
+        engine, _sep, speaker = text.partition(":")
+        public = PUBLIC_TTS_BACKEND if "int8" in engine.lower() else PUBLIC_TTS_ENGINE
+        return f"{public}:{speaker}"
+    if "int8" in text.lower():
+        return PUBLIC_TTS_BACKEND
     return PUBLIC_TTS_ENGINE
 
 

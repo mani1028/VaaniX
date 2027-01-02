@@ -45,7 +45,7 @@ from .base import BaseTTSBackend
 class HimaNanoBackend(BaseTTSBackend):
     """Adapter for the hima-nano lite TTS engine (ENGINE_ID hima-onnx-int8)."""
 
-    engine_name = "hima-nano"
+    engine_name = "vaanix-voice"
     sample_rate_hz = 24000
 
     def __init__(self, pack: VoicePack) -> None:
@@ -69,7 +69,7 @@ class HimaNanoBackend(BaseTTSBackend):
             self._impl = HimaTeluguBackend(str(checkpoint), pack.name, 0)
         except Exception as exc:
             raise EngineNotLoadedError(
-                f"hima-nano backend for voice '{pack.id}' failed to initialise: {exc}"
+                f"vaanix-voice backend for voice '{pack.id}' failed to initialise: {exc}"
             )
 
     # -- helpers -----------------------------------------------------------
@@ -101,7 +101,7 @@ class HimaNanoBackend(BaseTTSBackend):
                 self._impl.synthesize(text, None, "", out)
             except Exception as exc:
                 raise EngineNotLoadedError(
-                    f"hima-nano backend for voice '{voice.id}' failed to synthesise: {exc}"
+                    f"vaanix-voice backend for voice '{voice.id}' failed to synthesise: {exc}"
                 )
             return out.read_bytes()
 
@@ -112,7 +112,7 @@ class HimaNanoBackend(BaseTTSBackend):
                 yield self._float32_to_wav(piece, self.sample_rate_hz)
         except Exception as exc:
             raise EngineNotLoadedError(
-                f"hima-nano backend for voice '{voice.id}' failed to stream: {exc}"
+                f"vaanix-voice backend for voice '{voice.id}' failed to stream: {exc}"
             )
 
     def close(self) -> None:

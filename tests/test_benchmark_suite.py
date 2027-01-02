@@ -23,7 +23,7 @@ def test_missing_models_are_not_scored(tmp_path: Path) -> None:
     rows = {row["model"]: row for row in model_catalog(tmp_path)}
     assert rows["chatterbox"]["status"] == "not_installed"
     assert rows["whisper.cpp"]["status"] == "not_installed"
-    assert rows["hima-int8"]["bytes"] is None
+    assert rows["vaanix-voice-onnx-int8"]["bytes"] is None
 
 
 def test_report_does_not_invent_a_listening_score() -> None:

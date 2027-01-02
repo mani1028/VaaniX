@@ -1,0 +1,30 @@
+{
+  "model": "vaani-asr-accurate",
+  "decoding": "lm",
+  "clips": 120,
+  "wer": 0.4355,
+  "word_errors": 604,
+  "reference_words": 1387,
+  "slices": {
+    "fleurs_te_test": {
+      "wer": 0.2639,
+      "word_errors": 133,
+      "reference_words": 504
+    },
+    "openslr66_te": {
+      "wer": 0.3113,
+      "word_errors": 47,
+      "reference_words": 151
+    },
+    "vaani_andhra_codemix": {
+      "wer": 0.5792,
+      "word_errors": 424,
+      "reference_words": 732
+    }
+  },
+  "lm_file": "telugu_3gram.bin",
+  "elapsed_s": 40.6,
+  "platform": "Darwin arm64, Python 3.11.15",
+  "manifest": "bench/gate/manifest.jsonl",
+  "note": "Real run of scripts/check_bench_gate.py on the committed bench/gate clips. Do not edit by hand."
+}

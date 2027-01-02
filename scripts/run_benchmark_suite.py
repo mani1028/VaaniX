@@ -107,7 +107,7 @@ def _attach_phase2(report: dict[str, object]) -> None:
         {"status": "not_measured"},
     )
     report["decision"]["reason"] = (
-        "Production stays on the 42 MB recognizer and Hima at two threads. "
+        "Production stays on the 42 MB recognizer and the VaaniX voice engine at two threads. "
         "No competitor has a score on this machine."
     )
 
@@ -206,7 +206,7 @@ def _tts() -> list[dict[str, object]]:
     if not pack.is_file() and (ROOT / "lite/models/hima-tts-nano-te/onnx/voices/step_int8.onnx").is_file():
         pack = ROOT / "lite/models/hima-tts-nano-te/onnx/voices/step_int8.onnx"
     if not pack.is_file():
-        return [{"voice": "hima-int8", "status": "not_measured", "reason": "voice pack missing"}]
+        return [{"voice": "vaanix-voice-onnx-int8", "status": "not_measured", "reason": "voice pack missing"}]
     from telugu_speech.tts.runtime import clear_shared_engines
     from telugu_speech.tts.voices import backend_for_voice
 

@@ -10,7 +10,7 @@ Manifest contract (exact — the API, engine and test agents code against it):
     name:         Srinivas
     gender:       male                   # male | female | neutral
     language:     te                     # Telugu only in v2 Part 1
-    engine:       hima-nano              # hima-nano | piper | onnx-vits
+    engine:       vaanix-voice           # vaanix-voice | piper | onnx-vits
     model_path:   model.onnx             # relative to the pack folder
     config_path:  config.json            # relative to the pack folder
     sample_rate:  22050                  # Hz, int
@@ -48,7 +48,21 @@ from .errors import VoiceNotFoundError, VoicePackError
 
 log = logging.getLogger("vaani.core.registry")
 
-SUPPORTED_ENGINES = ("hima-nano", "piper", "onnx-vits")
+ENGINE_ALIASES = {
+    # Older engine names, still accepted in manifests.
+    "hima-nano": "vaanix-voice",
+    "hima-onnx-int8": "vaanix-voice",
+    "vaani-tts-nano": "vaanix-voice",
+    "vaani-tts-hima": "vaanix-voice",
+    "vaani-tts": "vaanix-voice",
+}
+SUPPORTED_ENGINES = ("vaanix-voice", "piper", "onnx-vits")
+
+
+def canonical_engine(name: str) -> str:
+    """Map an engine name (including older aliases) to its VaaniX name."""
+    key = str(name).strip()
+    return ENGINE_ALIASES.get(key.lower(), key)
 REQUIRED_FIELDS = (
     "id", "name", "gender", "language", "engine",
     "model_path", "config_path", "sample_rate",
@@ -165,7 +179,7 @@ def _validate_manifest(raw: dict, pack_dir: Path) -> VoicePack:
         raise VoicePackError(f"{where}: gender must be male|female|neutral, got {raw['gender']!r}")
     if str(raw["language"]) != "te":
         raise VoicePackError(f"{where}: language must be 'te' in v2 Part 1, got {raw['language']!r}")
-    if str(raw["engine"]) not in SUPPORTED_ENGINES:
+    if canonical_engine(str(raw["engine"])) not in SUPPORTED_ENGINES:
         raise VoicePackError(
             f"{where}: engine must be one of {', '.join(SUPPORTED_ENGINES)}, got {raw['engine']!r}"
         )
@@ -202,7 +216,7 @@ def _validate_manifest(raw: dict, pack_dir: Path) -> VoicePack:
         tags = [tags]
     pack = VoicePack(
         id=str(raw["id"]), name=str(raw["name"]), gender=str(raw["gender"]),
-        language="te", engine=str(raw["engine"]), model_path=model_path,
+        language="te", engine=canonical_engine(str(raw["engine"])), model_path=model_path,
         config_path=config_path, sample_rate=sample_rate,
         licence=str(raw["licence"]), licence_url=str(raw["licence_url"]),
         sha256=str(raw["sha256"]).lower(), version=str(raw["version"]),

@@ -259,6 +259,7 @@
     .static-api label { font-weight: 600; font-size: 0.92rem; }
     .static-api input { flex: 1 1 14rem; min-width: 0; min-height: 38px; padding: 0.45rem 0.7rem; border: 1px solid var(--line-strong); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; font-size: 0.95rem; }
     .static-api p { margin: 0.55rem 0 0; color: var(--muted); font-size: 0.86rem; overflow-wrap: anywhere; }
+    .static-api .static-api-note { margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px solid var(--line); }
     .conn { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.9rem; color: var(--muted); margin: 0 0 0.9rem; }
     .dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: #9ca3af; }
     .dot.ok { background: #16a34a; }
@@ -434,6 +435,7 @@
             <a class="btn secondary small" id="api-open" href="http://127.0.0.1:8030/" target="_blank" rel="noopener">Open server website</a>
           </div>
           <p id="api-cors"></p>
+          <p class="static-api-note">VaaniX runs on your own computer or server, not on this website. To start it, run <code>pip install vaanix</code> and then <code>vaanix serve</code> in a terminal (see <a href="#install">Install and run</a>). It listens at <code>http://127.0.0.1:8030</code>. To use the studio on this page, the server must allow this site's address: start it with <code>VAANI_CORS_ORIGINS=https://vaanix.vercel.app vaanix serve</code> (use your own site address if it is different), or <code>vaanix serve --cors-origin</code> followed by that address. Then press Connect.</p>
         </form>
         <div class="studio">
           <div class="tabs" role="tablist" aria-label="Studio mode">
@@ -862,7 +864,7 @@ vaanix serve</pre></div>
           <div class="card">
             <h3>With Docker</h3>
             <p>Weights are mounted from the host, never baked into the image.</p>
-            <div class="code"><button type="button" class="copy">Copy</button><pre>docker build -t vaani-x:0.3.0-slim .
+            <div class="code"><button type="button" class="copy">Copy</button><pre>docker build -t vaani-x:0.3.1-slim .
 printf 'TELUGU_API_KEYS=choose-a-long-random-key\n' > .env
 docker compose up --build -d</pre></div>
             <p>Compose publishes <code>127.0.0.1:8030</code> and runs with <code>TELUGU_SPEECH_AUTH=required</code>.</p>
@@ -1070,7 +1072,7 @@ cp "$B.orig"/model.int8.onnx "$B.orig"/vocab.txt "$B.orig"/config.json "$B"/</pr
     <div class="wrap">
       <div class="foot-grid">
         <div>
-          <h2>Vaani X 0.3.0</h2>
+          <h2>Vaani X 0.3.1</h2>
           <p style="margin:0">Free, open-source Telugu and Tenglish speech-to-text and text-to-speech you host yourself. Not a Sarvam product.</p>
         </div>
         <div>

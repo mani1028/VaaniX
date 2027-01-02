@@ -25,7 +25,7 @@ id: telugu_srinivas
 name: Srinivas
 gender: male            # male | female | neutral
 language: te            # Telugu only in v2 Part 1
-engine: hima-nano       # hima-nano | piper | onnx-vits
+engine: vaanix-voice    # vaanix-voice | piper | onnx-vits
 model_path: model.onnx
 config_path: config.json
 sample_rate: 22050      # Hz, int
@@ -74,8 +74,8 @@ and never silently substitutes another voice.
 
 | id | name | gender | engine | status in Part 1 |
 |---|---|---|---|---|
-| `telugu_srinivas` | Srinivas | male | `hima-nano` | Manifest template in `configs/voices/srinivas.yaml` — `sha256` / `licence` / `sample_rate` are **TBD** (Mac offline, pack unread). Fill them from `lite/models/vaanix-voice-te/` before shipping. |
-| `telugu_sravani` | Sravani | female | `hima-nano` | Same as above — `configs/voices/sravani.yaml`. |
+| `telugu_srinivas` | Srinivas | male | `vaanix-voice` | Manifest template in `configs/voices/srinivas.yaml` — `sha256` / `licence` / `sample_rate` are **TBD** (Mac offline, pack unread). Fill them from `lite/models/vaanix-voice-te/` before shipping. |
+| `telugu_sravani` | Sravani | female | `vaanix-voice` | Same as above — `configs/voices/sravani.yaml`. |
 
 Default voice is `telugu_sravani`, style
 `conversational` only. Any other style is a 400, not a silent mapping.

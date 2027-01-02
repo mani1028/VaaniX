@@ -57,3 +57,9 @@ eval/**/*.before*
 # Vercel static build output
 /public/
 .vercel/
+
+# Benchmark-gate clips (committed so CI can score them)
+!bench/gate/audio/*.wav
+
+# Downloaded bench-gate models
+bench/gate/.models/

@@ -17,7 +17,7 @@ import threading
 
 _ENGINES: dict[tuple[object, ...], object] = {}
 _LOCK = threading.Condition()
-_VOICE_PACKS = frozenset({"hima-int8", "indic-tiny"})
+_VOICE_PACKS = frozenset({"vaanix-voice-int8", "hima-int8", "indic-tiny"})
 _POOLS: dict[tuple[object, ...], _Pool] = {}
 
 

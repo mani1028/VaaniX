@@ -36,9 +36,9 @@ def test_asr_default_is_int8_tiny() -> None:
 
 def test_tts_default_chain_is_hima_int8() -> None:
     cfg = load_config(env={})
-    assert list(cfg.tts_chain) == ["hima-nano"]
+    assert list(cfg.tts_chain) == ["vaanix-voice"]
     assert cfg.default_voice == "telugu_sravani"
-    assert cfg.default_engine == "hima-nano"
+    assert cfg.default_engine == "vaanix-voice"
     if not pack_ready(ROOT):
         pytest.skip("voice pack weights not present (e.g. CI checkout without Git LFS)")
 

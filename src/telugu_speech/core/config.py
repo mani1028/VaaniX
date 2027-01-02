@@ -250,9 +250,9 @@ _DEFAULTS: dict[str, Any] = {
     "asr.model": "models/telugu-asr-micro",
     "asr.backend": "faster-whisper",
     "asr.decoding": "ctc",
-    "tts.chain": ["hima-nano"],
+    "tts.chain": ["vaanix-voice"],
     "tts.default_voice": "telugu_sravani",
-    "tts.default_engine": "hima-nano",
+    "tts.default_engine": "vaanix-voice",
     "limits.tts_slots": 2,
     "limits.tts_queue": 128,
     "limits.asr_slots": 1,
@@ -454,9 +454,9 @@ class EffectiveConfig:
     asr_model: str = "models/telugu-asr-micro"
     asr_backend: str = "faster-whisper"
     asr_decoding: str = "ctc"
-    tts_chain: tuple[str, ...] = ("hima-nano",)
+    tts_chain: tuple[str, ...] = ("vaanix-voice",)
     default_voice: str = "telugu_sravani"
-    default_engine: str = "hima-nano"
+    default_engine: str = "vaanix-voice"
     tts_slots: int = 2
     tts_queue: int = 128
     asr_slots: int = 1
@@ -586,6 +586,12 @@ def load_config(config_path: str | Path | None = None,
             value = -(-raw_bytes // (1024 * 1024)) or 1
         resolved[key] = _validate_value(key, value, source)
         sources[key] = source
+    # Older engine names (hima-nano, ...) are accepted and shown under
+    # their VaaniX name.
+    from telugu_speech.core.registry import canonical_engine
+
+    resolved["tts.chain"] = list(dict.fromkeys(canonical_engine(e) for e in resolved["tts.chain"]))
+    resolved["tts.default_engine"] = canonical_engine(resolved["tts.default_engine"])
     # Cross-field checks.
     if resolved["tts.default_engine"] not in resolved["tts.chain"]:
         raise ConfigError(
