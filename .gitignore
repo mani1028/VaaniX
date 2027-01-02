@@ -53,3 +53,7 @@ eval/nofinetune/
 .mypy_cache/
 .ruff_cache/
 eval/**/*.before*
+
+# Vercel static build output
+/public/
+.vercel/

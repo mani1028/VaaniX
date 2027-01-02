@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from telugu_speech.tts.runtime import borrow_engine, clear_shared_engines, shared_engine
-from telugu_speech.tts.voices import VOICES, backend_for_voice, list_installed_voices, sample_names
+from telugu_speech.tts.voices import VOICES, backend_for_voice, list_installed_voices, pack_ready, sample_names
 
 
 def test_listed_voices_are_spread_across_one_pack() -> None:
@@ -19,9 +19,8 @@ def test_listed_voices_are_spread_across_one_pack() -> None:
     assert catalog["telugu_sravani"]["compatibility"] == ["hima-onnx-int8"]
     assert catalog["telugu_srinivas"]["shared_weights"] is True
     assert catalog["telugu_sravani"]["gender"] == "female"
-    assert catalog["telugu_srinivas"]["available"] is (
-        Path("lite/models/vaanix-voice-te/onnx/voices/step_int8.onnx").is_file()
-    )
+    # Real weights (not Git LFS pointer files) decide availability.
+    assert catalog["telugu_srinivas"]["available"] is pack_ready(Path("."))
     assert not Path("pro").exists()
     default = backend_for_voice("telugu_default")
     assert default is not None

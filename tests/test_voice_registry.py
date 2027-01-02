@@ -119,6 +119,10 @@ def test_lfs_pointer_is_not_a_voice_file(tmp_path: Path) -> None:
 def test_v1_voices_lists_both_shipped_voices(tmp_path: Path) -> None:
     if not _v1_routes_present():
         pytest.skip("openai compat router not wired yet (Part 2)")
+    from telugu_speech.tts.voices import pack_ready
+
+    if not pack_ready(Path(__file__).resolve().parents[1]):
+        pytest.skip("voice pack weights not present (e.g. CI checkout without Git LFS)")
     from fastapi.testclient import TestClient
 
     from telugu_speech.api.auth import Settings

@@ -1,0 +1,10 @@
+# Vercel hosts only the static website (index.html + the two voice samples).
+# The speech API runs from the Docker image elsewhere, so upload nothing else.
+/*
+!/index.html
+!/vercel.json
+!/lite
+/lite/*
+!/lite/voices
+/lite/voices/*
+!/lite/voices/samples
