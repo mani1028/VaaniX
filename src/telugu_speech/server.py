@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import os
+from pathlib import Path
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -24,7 +25,30 @@ def main(argv: list[str] | None = None) -> None:
         metavar="ORIGIN",
         help="Allow a website on this origin to call the API. Repeat for several origins.",
     )
+    download = commands.add_parser(
+        "download-voices",
+        help="Download the Sravani and Srinivas voice files now (done automatically on first speech use)",
+    )
+    download.add_argument("--dir", help="Folder to put the voices in (default: the VaaniX cache)")
+    download.add_argument("--force", action="store_true", help="Download again even if the voices are already installed")
     args = parser.parse_args(argv)
+    if args.command == "download-voices":
+        import sys
+
+        from telugu_speech.asr.infer import ModelUnavailable
+        from telugu_speech.tts import voices
+
+        target = Path(args.dir).expanduser() if args.dir else voices._voice_cache()
+        if not args.force and voices._pack_complete(target):
+            print(f"Voices already installed in {target}")
+            return
+        try:
+            folder = voices.download_voice_pack(target, force=args.force)
+        except ModelUnavailable as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            raise SystemExit(1)
+        print(f"Voices ready in {folder}")
+        return
     if args.host:
         os.environ["VAANI_HOST"] = args.host
     if args.port is not None:

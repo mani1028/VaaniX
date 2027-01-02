@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vaanix"
-version = "0.3.2"
+version = "0.4.0"
 description = "Self-hosted low-memory Telugu speech-to-text and text-to-speech API."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -83,7 +83,14 @@ where = ["src", "platform/src"]
 "bhasha_platform" = ["models.yaml"]
 
 [tool.setuptools.exclude-package-data]
-"telugu_speech" = ["**/__pycache__/*", "**/*.pyc"]
+# The voice weights are downloaded on first use (release voices-v1), not bundled.
+"telugu_speech" = [
+  "**/__pycache__/*",
+  "**/*.pyc",
+  "_voices/**/*.onnx",
+  "_voices/**/*.safetensors",
+  "_voices/**/*.model",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

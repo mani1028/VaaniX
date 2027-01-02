@@ -2,6 +2,16 @@
 
 All dates 2026. Unverified items are marked as such — nothing here claims a test run that did not happen.
 
+## 0.4.0 — Voices download on first use (2 Jan 2027)
+
+- The pip package no longer bundles the voice weights. The wheel drops from about 86 MB to under 1 MB. On the first speech call, VaaniX downloads the voice pack once (about 139 MB) from the `voices-v1` GitHub release, checks its SHA-256, unpacks it safely into the cache (`~/.cache/vaanix/vaanix-voice-te`, or `VAANI_CACHE_DIR`), and reuses it after that. The download includes `onnx/base`, the graph used when no speaker is named.
+- Voice lookup order: `VAANI_VOICE_DIR` (or the older `VAANIX_VOICE_DIR`), the checkout folder `lite/models/vaanix-voice-te`, voices bundled in an older install, the cache, then the download. `VAANI_VOICE_URL` changes the download address.
+- New command `vaanix download-voices` downloads the voices ahead of time, for Docker builds and offline computers. `--dir` picks the folder and `--force` downloads again.
+- Clear errors when the download fails, when the checksum does not match, or when `VAANI_OFFLINE=1` (or `VAANIX_NO_VOICE_DOWNLOAD=1`) stops downloads. Simultaneous first calls download only once.
+- Importing `telugu_speech` no longer downloads voices; the download happens on first speech use.
+- Docker: the image keeps the voice pack (copied from the checkout, or downloaded during the build), including `onnx/base`, so containers can speak offline.
+- README: the 3-step start explains the one-time voice download.
+
 ## 0.3.2 — Audit fixes (2 Jan 2027)
 
 - Security: `GET /api/v1/tts/voices/download` and `GET /api/v1/tts/voices/download/{voice_id}` now require the same API key as the other TTS routes. In `required` mode, callers that are not on this computer get 401 without a key.

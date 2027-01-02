@@ -25,6 +25,15 @@ from telugu_speech.asr.infer import ModelUnavailable
 
 log = logging.getLogger("vaani.tts.voices")
 
+
+def _say(message: str, *args: object) -> None:
+    """Log progress and also show it on the terminal when nothing configures logging."""
+    import sys
+
+    log.info(message, *args)
+    if not logging.getLogger("vaani").hasHandlers() and not logging.getLogger().hasHandlers():
+        print("vaanix: " + (message % args if args else message), file=sys.stderr, flush=True)
+
 PACK = Path("lite/models/vaanix-voice-te")
 # Older checkouts and caches used this folder name; still read it.
 LEGACY_PACK_NAME = "hima-tts-nano-te"
@@ -92,18 +101,32 @@ def _choose_pack(base: Path) -> Path:
 
 
 def pack_dir(root: Path | None = None) -> Path:
-    """Voice folder. A project checkout wins. Otherwise use the files shipped in the wheel."""
+    """Voice folder.
+
+    Order: an explicit ``root``; ``VAANI_VOICE_DIR`` (or the older
+    ``VAANIX_VOICE_DIR``); a project checkout (``lite/models/vaanix-voice-te``);
+    voices bundled in an older wheel; the user cache (including the older
+    folder name). When none of them has the files, the checkout path is
+    returned and the first speech call downloads the voices into the cache.
+    """
     if root is not None:
         return _choose_pack(root)
-    local = Path(".") / PACK
     marker = _WEIGHT_MARKER
+    explicit = _explicit_voice_dir()
+    if explicit is not None and _usable_weight(explicit / marker):
+        return explicit
     chosen = _choose_pack(Path("."))
     if _usable_weight(chosen / marker):
         return chosen
     bundled = _bundled_pack()
     if _usable_weight(bundled / marker):
         return bundled
-    return local
+    cached = _voice_cache()
+    if _usable_weight(cached / marker):
+        return cached
+    if explicit is not None:
+        return explicit
+    return chosen
 
 
 def sample_dir(root: Path | None = None) -> Path:
@@ -119,7 +142,33 @@ def sample_dir(root: Path | None = None) -> Path:
 
 
 _WEIGHT_MARKER = Path("onnx") / "voices" / "step_int8.onnx"
-_HF_PACK = "https://huggingface.co/Prahaladha/hima-tts-nano-te-ONNX/resolve/main/"
+# Files the speech engine needs. onnx/base is the graph used when no speaker
+# is named; it is part of the download so that path keeps working.
+_REQUIRED_FILES = (
+    "hima_onnx/__init__.py",
+    "text/normalize.py",
+    "text/indic_languages.py",
+    "tokenizer.model",
+    "prefix.safetensors",
+    "voices/voices.json",
+    "voices/voices.safetensors",
+    "onnx/decoder_int8.onnx",
+    "onnx/voices/frame_int8.onnx",
+    "onnx/voices/step_int8.onnx",
+)
+
+# Voice pack published as a GitHub release asset (see scripts/build_voice_pack.py).
+VOICE_PACK_TAG = "voices-v1"
+VOICE_PACK_FILENAME = "vaanix-voice-te.tar.gz"
+DEFAULT_VOICE_URL = (
+    "https://github.com/mani1028/VaaniX/releases/download/"
+    f"{VOICE_PACK_TAG}/{VOICE_PACK_FILENAME}"
+)
+VOICE_PACK_SHA256 = "ee7d234a280565959c72c7dc85577b65860f8caf78bdb80e366f9fa12a11b16f"
+VOICE_PACK_DOWNLOAD_MB = 139
+
+
+# Kept for the release workflow, which copies these files when needed.
 _WEIGHT_FILES = (
     "config.yaml",
     "prefix.safetensors",
@@ -150,54 +199,214 @@ def _usable_weight(path: Path) -> bool:
     return path.is_file() and path.stat().st_size > 0 and not _is_lfs_pointer(path)
 
 
-def _voice_cache() -> Path:
-    override = os.environ.get("VAANIX_VOICE_DIR", "").strip()
+def _explicit_voice_dir() -> Path | None:
+    for name in ("VAANI_VOICE_DIR", "VAANIX_VOICE_DIR"):
+        value = os.environ.get(name, "").strip()
+        if value:
+            return Path(value).expanduser()
+    return None
+
+
+def _cache_root() -> Path:
+    override = os.environ.get("VAANI_CACHE_DIR", "").strip()
     if override:
-        return Path(override)
-    base = Path.home() / ".cache" / "vaanix"
+        return Path(override).expanduser()
+    return Path.home() / ".cache" / "vaanix"
+
+
+def _voice_cache() -> Path:
+    """Where downloaded voices live (or the explicit voice folder)."""
+    explicit = _explicit_voice_dir()
+    if explicit is not None:
+        return explicit
+    base = _cache_root()
     current = base / PACK.name
     legacy = base / LEGACY_PACK_NAME
     if not _usable_weight(current / _WEIGHT_MARKER) and _usable_weight(legacy / _WEIGHT_MARKER):
         return legacy
+    # Older releases downloaded into ~/.cache/vaanix even when VAANI_CACHE_DIR was set.
+    old = Path.home() / ".cache" / "vaanix" / LEGACY_PACK_NAME
+    if not _usable_weight(current / _WEIGHT_MARKER) and _usable_weight(old / _WEIGHT_MARKER):
+        return old
     return current
 
 
-def ensure_voice_weights() -> Path:
-    """Return a folder of real Hima files.
+def _download_disabled() -> str | None:
+    if os.environ.get("VAANI_OFFLINE", "").strip().lower() in {"1", "true", "yes"}:
+        return "VAANI_OFFLINE is set"
+    if os.environ.get("VAANIX_NO_VOICE_DOWNLOAD", "").strip().lower() in {"1", "true", "yes"}:
+        return "VAANIX_NO_VOICE_DOWNLOAD is set"
+    return None
 
-    A checkout or wheel that still contains Git LFS pointers is not usable.
-    The real files are downloaded once into the user cache.
-    """
-    cached = _voice_cache()
-    marker = cached / _WEIGHT_MARKER
-    if _usable_weight(marker):
-        return cached
-    if os.environ.get("VAANIX_NO_VOICE_DOWNLOAD", "").strip() in {"1", "true", "yes"}:
-        raise ModelUnavailable("Voice files are Git LFS pointers and automatic download is off.")
-    cached.mkdir(parents=True, exist_ok=True)
-    for name in _WEIGHT_FILES:
-        dest = cached / name
-        if _usable_weight(dest):
-            continue
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        url = _HF_PACK + name
-        tmp = dest.with_suffix(dest.suffix + ".part")
-        log.info("downloading voice file %s", name)
-        request = urllib.request.Request(url, headers={"User-Agent": "vaanix"})
+
+def _pack_complete(folder: Path) -> bool:
+    return all(_usable_weight(folder / name) for name in _REQUIRED_FILES)
+
+
+def _sha256(path: Path) -> str:
+    import hashlib
+
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for block in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+class _DirLock:
+    """A lock that works across processes and threads (atomic mkdir)."""
+
+    def __init__(self, path: Path, timeout: float = 1800.0) -> None:
+        self.path = path
+        self.timeout = timeout
+
+    def __enter__(self) -> "_DirLock":
+        import time
+
+        deadline = time.monotonic() + self.timeout
+        waited = False
+        while True:
+            try:
+                self.path.mkdir(parents=False)
+                return self
+            except FileExistsError:
+                try:
+                    age = time.time() - self.path.stat().st_mtime
+                except OSError:
+                    continue
+                if age > 3600:  # left behind by a crashed process
+                    try:
+                        self.path.rmdir()
+                    except OSError:
+                        pass
+                    continue
+                if not waited:
+                    _say("waiting for another VaaniX process to finish downloading the voices")
+                    waited = True
+                if time.monotonic() > deadline:
+                    raise ModelUnavailable(
+                        f"Timed out waiting for the voice download lock {self.path}. "
+                        "If no other VaaniX process is running, delete that folder."
+                    )
+                time.sleep(0.5)
+
+    def __exit__(self, *exc: object) -> None:
         try:
-            with urllib.request.urlopen(request, timeout=120) as response, tmp.open("wb") as handle:
-                while True:
-                    block = response.read(1024 * 1024)
-                    if not block:
-                        break
-                    handle.write(block)
-        except OSError as exc:
-            tmp.unlink(missing_ok=True)
-            raise ModelUnavailable(f"Could not download voice file {name}.") from exc
-        tmp.replace(dest)
-    if not _usable_weight(marker):
-        raise ModelUnavailable("Voice download finished but the speech graph is still missing.")
-    return cached
+            self.path.rmdir()
+        except OSError:
+            pass
+
+
+def _safe_extract(archive: Path, dest: Path) -> None:
+    import tarfile
+
+    dest = dest.resolve()
+    with tarfile.open(archive, "r:gz") as tar:
+        for member in tar.getmembers():
+            name = member.name
+            target = (dest / name).resolve()
+            if name.startswith("/") or (target != dest and dest not in target.parents):
+                raise ModelUnavailable(f"Voice archive has an unsafe path: {name}")
+            if not (member.isfile() or member.isdir()):
+                raise ModelUnavailable(f"Voice archive has an unsupported entry: {name}")
+        try:
+            tar.extractall(dest, filter="data")  # Python 3.11.4+
+        except TypeError:
+            tar.extractall(dest)
+
+
+def download_voice_pack(dest: Path | None = None, url: str | None = None, force: bool = False) -> Path:
+    """Download, check and unpack the voice pack into ``dest`` (default: the cache).
+
+    The archive is checked against its SHA-256 and unpacked into a temporary
+    folder that is renamed into place only when complete, so a failed or
+    interrupted download never leaves a half-installed pack.
+    """
+    import shutil
+    import tempfile
+    import time
+
+    dest = Path(dest) if dest is not None else _voice_cache()
+    if not force and _pack_complete(dest):
+        return dest
+    reason = _download_disabled()
+    custom_url = url or os.environ.get("VAANI_VOICE_URL", "").strip()
+    url = custom_url or DEFAULT_VOICE_URL
+    expected = os.environ.get("VAANI_VOICE_SHA256", "").strip().lower() or VOICE_PACK_SHA256
+    if reason:
+        raise ModelUnavailable(
+            f"The VaaniX voices are not installed and cannot be downloaded because {reason}. "
+            "Connect to the internet and run `vaanix download-voices`, or copy the voice pack "
+            "folder and point VAANI_VOICE_DIR at it."
+        )
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    lock = dest.parent / f".{dest.name}.download-lock"
+    with _DirLock(lock):
+        if not force and _pack_complete(dest):
+            return dest
+        work = Path(tempfile.mkdtemp(prefix=f".{dest.name}.download-", dir=dest.parent))
+        archive = work / VOICE_PACK_FILENAME
+        try:
+            _say("Downloading the VaaniX voices (about %s MB) from %s", VOICE_PACK_DOWNLOAD_MB, url)
+            request = urllib.request.Request(url, headers={"User-Agent": "vaanix"})
+            try:
+                with urllib.request.urlopen(request, timeout=60) as response, archive.open("wb") as out:
+                    total = int(response.headers.get("Content-Length") or 0)
+                    done = 0
+                    step = max(total // 10, 8 * 1024 * 1024)
+                    next_report = step
+                    while True:
+                        block = response.read(1024 * 1024)
+                        if not block:
+                            break
+                        out.write(block)
+                        done += len(block)
+                        if done >= next_report:
+                            if total:
+                                _say("voice download %d%% (%d of %d MB)", done * 100 // total, done >> 20, total >> 20)
+                            else:
+                                _say("voice download %d MB", done >> 20)
+                            next_report += step
+            except OSError as exc:
+                raise ModelUnavailable(
+                    f"Could not download the VaaniX voices from {url} ({exc}). "
+                    "Check the internet connection, or run `vaanix download-voices` later. "
+                    "Offline computers can copy the voice pack and set VAANI_VOICE_DIR."
+                ) from exc
+            actual = _sha256(archive)
+            if actual != expected:
+                raise ModelUnavailable(
+                    f"The downloaded voice pack failed its checksum check (expected {expected[:12]}..., "
+                    f"got {actual[:12]}...). Nothing was installed; try again."
+                )
+            unpacked = work / "unpacked"
+            unpacked.mkdir()
+            _safe_extract(archive, unpacked)
+            source = unpacked / PACK.name
+            if not source.is_dir():
+                source = unpacked
+            if not _pack_complete(source):
+                raise ModelUnavailable("The downloaded voice pack is incomplete. Nothing was installed.")
+            if dest.exists() or dest.is_symlink():
+                old = dest.parent / f".{dest.name}.old-{os.getpid()}-{int(time.time())}"
+                dest.rename(old)
+                if old.is_symlink() or old.is_file():
+                    old.unlink()
+                else:
+                    shutil.rmtree(old, ignore_errors=True)
+            source.rename(dest)
+            _say("VaaniX voices installed in %s", dest)
+            return dest
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+
+
+def ensure_voice_weights() -> Path:
+    """Return a folder with the voice files, downloading them on first use."""
+    folder = pack_dir(None)
+    if _usable_weight(folder / _WEIGHT_MARKER):
+        return folder
+    return download_voice_pack(_voice_cache())
 
 
 def pack_ready(root: Path | None = None) -> bool:

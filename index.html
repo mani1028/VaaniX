@@ -612,7 +612,7 @@
             </tbody>
           </table>
         </div>
-        <p class="hint">The voices ship inside the <code>vaanix</code> package. From a clone, fetch a missing pack with <code>python scripts/fetch_lite_voice.py</code>.</p>
+        <p class="hint">The voices download once (about 139 MB) on the first speech call. From a clone, fetch a missing pack with <code>python scripts/fetch_lite_voice.py</code>.</p>
       </div>
     </section>
 
@@ -805,7 +805,7 @@ with open("clip.wav", "rb") as audio:
         <div class="sec-head">
           <p class="kicker">Python package</p>
           <h2 class="sec" id="python-title">Use it without a server</h2>
-          <p>Install <code>vaanix</code> and import <code>telugu_speech</code>. The voices are inside the package. The recognizer weights are not: the accurate model downloads on first transcription, and the optional micro model lives in <code>models/telugu-asr-micro</code>.</p>
+          <p>Install <code>vaanix</code> and import <code>telugu_speech</code>. The voices download once, about 139 MB, on the first speech call. The recognizer weights are not: the accurate model downloads on first transcription, and the optional micro model lives in <code>models/telugu-asr-micro</code>.</p>
         </div>
         <div class="grid g2">
           <div class="card">
@@ -841,7 +841,7 @@ print(engine.transcribe(Path("clip.wav")))
         <div class="sec-head">
           <p class="kicker">Install</p>
           <h2 class="sec" id="install-title">Install and run</h2>
-          <p>Use Python 3.11. The voices ship in the package. The default accurate recognizer downloads 131 MB on the first transcription, so it does not need the micro model. Put the optional micro recognizer in <code>models/telugu-asr-micro</code> to use it or keep it as a fallback. Transcription routes return 503 only when the selected recognizer, including any fallback, is unavailable. See <a href="#choose-asr-model">Choose a speech-to-text model</a>.</p>
+          <p>Use Python 3.11. The voices download once, about 139 MB, on the first speech call. The default accurate recognizer downloads 131 MB on the first transcription, so it does not need the micro model. Put the optional micro recognizer in <code>models/telugu-asr-micro</code> to use it or keep it as a fallback. Transcription routes return 503 only when the selected recognizer, including any fallback, is unavailable. See <a href="#choose-asr-model">Choose a speech-to-text model</a>.</p>
         </div>
         <div class="grid g2">
           <div class="card">
@@ -864,7 +864,7 @@ vaanix serve</pre></div>
           <div class="card">
             <h3>With Docker</h3>
             <p>Weights are mounted from the host, never baked into the image.</p>
-            <div class="code"><button type="button" class="copy">Copy</button><pre>docker build -t vaani-x:0.3.2-slim .
+            <div class="code"><button type="button" class="copy">Copy</button><pre>docker build -t vaani-x:0.4.0-slim .
 printf 'TELUGU_API_KEYS=choose-a-long-random-key\n' > .env
 docker compose up --build -d</pre></div>
             <p>Compose publishes <code>127.0.0.1:8030</code> and runs with <code>TELUGU_SPEECH_AUTH=required</code>.</p>
@@ -1072,7 +1072,7 @@ cp "$B.orig"/model.int8.onnx "$B.orig"/vocab.txt "$B.orig"/config.json "$B"/</pr
     <div class="wrap">
       <div class="foot-grid">
         <div>
-          <h2>VaaniX 0.3.2</h2>
+          <h2>VaaniX 0.4.0</h2>
           <p style="margin:0">Free, open-source Telugu and Tenglish speech-to-text and text-to-speech you host yourself. Not a Sarvam product.</p>
         </div>
         <div>

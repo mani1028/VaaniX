@@ -4,7 +4,7 @@ Open-source Telugu speech, offered free. One package. Two ways to use it.
 
 Host it as an API, and every site you run calls that one server. Or import the same package inside a Python program and speak or transcribe with no HTTP server. Both ways use Srinivas, Sravani (the default voice), and the accurate Telugu recognizer, with a low-memory micro recognizer available as an option.
 
-Telugu only. CPU. No GPU required. The server code is MIT. The voice weights are stored in Git LFS and included in the built Python package; their card licence is `other` — read it before redistributing.
+Telugu only. CPU. No GPU required. The server code is MIT. The voice weights are stored in Git LFS in this repository. The pip package downloads them once, on first use. Their card licence is `other` — read it before redistributing.
 
 This is a usable self-hosted prototype. It is not a measured match for Sarvam, and it is not 100% accurate.
 
@@ -12,7 +12,7 @@ This is a usable self-hosted prototype. It is not a measured match for Sarvam, a
 
 You need Python 3.11 or newer. These commands are for macOS and Linux.
 
-**1. Install VaaniX.** It is best to use a virtual environment.
+**1. Install VaaniX.** It is best to use a virtual environment. The download is small (under 1 MB).
 
 ```bash
 pip install vaanix
@@ -26,7 +26,7 @@ vaanix serve
 
 **3. Call it.** Leave the server running. Open a second terminal and run these commands.
 
-Text to speech, with Sravani (the default voice). This saves the sound as `speech.wav`:
+Text to speech, with Sravani (the default voice). This saves the sound as `speech.wav`. The first speech call needs internet once, to download the voice files (about 139 MB). After that, the voices are kept on your computer and work offline:
 
 ```bash
 curl -s http://127.0.0.1:8030/v1/audio/speech -H "Content-Type: application/json" -d '{"voice":"sravani","input":"నమస్కారం, మీరు ఎలా ఉన్నారు?","response_format":"wav"}' -o speech.wav
@@ -290,7 +290,7 @@ print(recognizer.transcribe(Path("clip.wav")))
 
 `IndicConformerOnnxBackend()` does not fall back to micro. Use `AccurateWithMicroFallback()` from the same module for the server's default behaviour with automatic fallback. Direct Python classes choose their own backend; `VAANI_ASR_MODEL` selects the server's recognizer.
 
-`pip install vaanix` installs the speech libraries. Srinivas and Sravani are inside the wheel (licence `other`), so speaking does not use the network after that install. The recognizer weights are not in the package: the accurate model downloads on first transcription, and the optional micro model must be provided in `models/telugu-asr-micro`. The Python import stays `telugu_speech`. Start the server with `vaanix serve`; `vaani-api` and `telugu-api` still work.
+`pip install vaanix` installs the speech libraries (under 1 MB). The Srinivas and Sravani voice files (licence `other`) download once, about 139 MB, on the first speech call, so that first call needs the network. The recognizer weights are not in the package: the accurate model downloads on first transcription, and the optional micro model must be provided in `models/telugu-asr-micro`. The Python import stays `telugu_speech`. Start the server with `vaanix serve`; `vaani-api` and `telugu-api` still work.
 
 ```bash
 pip install build
@@ -304,7 +304,26 @@ python -m build
 | `telugu_srinivas` | `srinivas` | Male. [sample](lite/voices/samples/srinivas.wav) |
 | `telugu_sravani` | `sravani` | Female. Default. [sample](lite/voices/samples/sravani.wav) |
 
-Both voices share the VaaniX voice pack in `lite/models/vaanix-voice-te`. Existing installs that use the previous folder name or user cache continue to work. Fetch that pack when the folder is missing:
+Both voices share the VaaniX voice pack in `lite/models/vaanix-voice-te`. Existing installs that use the previous folder name or user cache continue to work.
+
+**Where the voices come from.** A Git checkout uses the files in `lite/models/vaanix-voice-te`. A pip install does not include the voice files. On the first speech call, VaaniX downloads them once (about 139 MB) from the `voices-v1` release on GitHub, checks them, and saves them in `~/.cache/vaanix/vaanix-voice-te`. Later calls use the saved copy.
+
+VaaniX looks for the voices in this order:
+
+1. The folder in `VAANI_VOICE_DIR` (the older name `VAANIX_VOICE_DIR` also works).
+2. `lite/models/vaanix-voice-te` in the current folder (a Git checkout).
+3. Voices saved in the cache: `VAANI_CACHE_DIR` if set, otherwise `~/.cache/vaanix`.
+4. Download on first use.
+
+To download the voices ahead of time, for example before going offline:
+
+```bash
+vaanix download-voices
+```
+
+For an offline computer, run that on a computer with internet and copy the cache folder across, or copy the unpacked `vaanix-voice-te` folder across and set `VAANI_VOICE_DIR` to it. `VAANI_VOICE_URL` changes where the download comes from. With `VAANI_OFFLINE=1`, VaaniX never downloads and shows a clear message if the voices are missing.
+
+The older fetch script still works in a Git checkout:
 
 ```bash
 .venv311/bin/python scripts/fetch_lite_voice.py
@@ -347,6 +366,8 @@ Set `VAANI_TTS_SLOTS=1` on a 1 GB machine.
 | `VAANI_ASR_ACCURATE_MEM_ARENA` | `0` | Set `1` to turn the onnxruntime CPU memory arena back on for accurate. Leave off to use less memory. |
 | `VAANI_OFFLINE` | `0` | Set `1` to prevent downloads. Cached and local models still work. |
 | `VAANI_ASR_LM` | on | Language-model beam search for accurate. Set `0` to use greedy decoding. Needs `pyctcdecode`, `kenlm` and the LM file; otherwise greedy decoding is used. |
+| `VAANI_VOICE_DIR` | unset | Folder that holds the voice pack. Checked before the checkout, the cache and any download. |
+| `VAANI_VOICE_URL` | GitHub release asset `voices-v1/vaanix-voice-te.tar.gz` | Where the voice files are downloaded from on first use when they are not found locally. The download is checked with SHA-256. |
 | `VAANI_ASR_LM_URL` | GitHub release asset `asr-lm-v1/telugu_3gram.bin` | Where the LM file is downloaded from on first use when it is not found locally. |
 | `VAANI_ASR_LM_PATH` | unset | Path to the language-model file. |
 | `VAANI_CUSTOM_WORDS` | unset | File with one custom word or phrase per line, used for every transcription by accurate. |
@@ -359,7 +380,7 @@ Copy names from `.env.example`. Do not commit real keys. More details: [docs/CON
 
 ## Docker
 
-The image is CPU-only and runs as a non-root user on port 8030. It includes the voice pack when you build from a checkout with the real Git LFS files. If those files are absent, the container downloads the voice pack once into its cache volume. By default, speech recognition downloads the accurate model on the first transcription and stores it in the cache volume.
+The image is CPU-only and runs as a non-root user on port 8030. It includes the voice pack: copied from the checkout when it has the real Git LFS files, otherwise downloaded during the build. So the container can speak offline. With `--build-arg VAANIX_INCLUDE_VOICES=0`, the voices are left out and download once into the cache volume on first start. By default, speech recognition downloads the accurate model on the first transcription and stores it in the cache volume.
 
 Containers require an API key by default. Generate a long random key and pass it in `TELUGU_API_KEYS`:
 

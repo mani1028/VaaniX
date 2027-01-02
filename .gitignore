@@ -66,3 +66,6 @@ bench/gate/.models/
 
 # Scratch benchmark logs and predictions from ASR optimization runs
 eval/asr_opt/
+
+# Voice pack release asset built by scripts/build_voice_pack.py
+dist-voices/

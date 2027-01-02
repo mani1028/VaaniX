@@ -10,8 +10,10 @@
 #     -v "$PWD/models:/app/models:ro" \
 #     vaanix:local
 #
-# The voice pack is included when the checkout has the real Git LFS files.
-# Otherwise it is downloaded once into the cache volume on first start.
+# The voice pack is copied into the image when the checkout has the real Git LFS
+# files. Otherwise it is downloaded from the voices-v1 release during the build,
+# so the container works offline. With --build-arg VAANIX_INCLUDE_VOICES=0 it is
+# downloaded once into the cache volume on first start instead.
 # The speech recognizer is mounted from the host or placed in the cache volume.
 
 FROM python:3.11-slim AS builder
@@ -32,19 +34,21 @@ COPY configs ./configs
 COPY lite ./lite
 
 ARG VAANIX_INCLUDE_VOICES=1
+ARG VAANI_VOICE_URL=
 RUN python - <<'PY'
 import os, shutil
 from pathlib import Path
 
 pack = "vaanix-voice-te"
 files = [
-    "config.yaml", "prefix.safetensors", "tokenizer.model", "requirements.txt",
+    "prefix.safetensors", "tokenizer.model",
     "hima_onnx/__init__.py", "text/indic_languages.py", "text/normalize.py",
     "voices/voices.json", "voices/voices.safetensors",
     "onnx/decoder_int8.onnx", "onnx/voices/frame_int8.onnx", "onnx/voices/step_int8.onnx",
 ]
 root = Path("/build")
 bundle = root / "src/telugu_speech/_voices"
+stage = root / "voice-pack"
 
 def usable(path):
     if not path.is_file() or path.stat().st_size == 0:
@@ -52,22 +56,26 @@ def usable(path):
     with path.open("rb") as handle:
         return not handle.read(80).startswith(b"version https://git-lfs.github.com/spec/v1")
 
-# Replace checkout symlinks with real files, or leave the voice pack out so
-# the container downloads it at runtime.
-source = next((root / "lite/models" / name for name in (pack, "hima-tts-nano-te")
-               if all(usable(root / "lite/models" / name / f) for f in files)), None)
+# The wheel no longer carries the voices. Keep the sample clips, and stage the
+# voice pack so the final image can copy it to /app/lite/models/vaanix-voice-te.
 shutil.rmtree(bundle, ignore_errors=True)
-(bundle / pack).mkdir(parents=True)
-(bundle / "samples").mkdir()
-if source is not None and os.environ.get("VAANIX_INCLUDE_VOICES", "1") == "1":
-    for name in files:
-        target = bundle / pack / name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source / name, target)
-else:
-    print("Voice pack will be downloaded or mounted at runtime.")
+(bundle / "samples").mkdir(parents=True)
 for sample in (root / "lite/voices/samples").glob("*.wav"):
     shutil.copyfile(sample, bundle / "samples" / sample.name)
+stage.mkdir(exist_ok=True)
+if os.environ.get("VAANIX_INCLUDE_VOICES", "1") == "1":
+    source = next((root / "lite/models" / name for name in (pack, "hima-tts-nano-te")
+                   if all(usable(root / "lite/models" / name / f) for f in files)), None)
+    if source is not None:
+        shutil.copytree(source, stage / pack, ignore=shutil.ignore_patterns("__pycache__"))
+        print("Voice pack copied from the checkout.")
+    else:
+        from telugu_speech.tts import voices
+
+        voices.download_voice_pack(stage / pack, url=os.environ.get("VAANI_VOICE_URL") or None)
+        print("Voice pack downloaded during the build.")
+else:
+    print("Voice pack will be downloaded or mounted at runtime.")
 PY
 
 RUN /opt/venv/bin/pip install -c requirements.lock ".[host]" \
@@ -98,6 +106,7 @@ RUN useradd --create-home --uid 10001 vaani \
 
 WORKDIR /app
 COPY --from=builder /opt/venv /opt/venv
+COPY --from=builder --chown=vaani:vaani /build/voice-pack/ /app/lite/models/
 COPY --chmod=755 scripts/docker-entrypoint.sh /app/docker-entrypoint.sh
 
 USER 10001

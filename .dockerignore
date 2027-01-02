@@ -25,5 +25,3 @@
 **/.DS_Store
 **/*.egg-info
 src/telugu_speech/_voices
-lite/models/vaanix-voice-te/onnx/base
-lite/models/hima-tts-nano-te/onnx/base
